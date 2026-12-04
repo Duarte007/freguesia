@@ -2,11 +2,15 @@ import "server-only";
 import { auth, currentUser } from "@clerk/nextjs/server";
 import {
   BecomeStoreOwner,
+  CancelSale,
   EnsureUserFromAuth,
+  ManageCatalog,
+  ManageCustomers,
   RegisterSale,
   SaveCustomer,
   SaveProduct,
   SyncUserFromAuth,
+  UpdateStoreSettings,
   parsePlatformRole,
   type User,
 } from "@freguesia/core";
@@ -52,7 +56,7 @@ export interface AppContext {
  * on the webhook and builds repositories with the user's token (RLS applies to everything).
  */
 export const appContext = cache(async (): Promise<AppContext | null> => {
-  const { userId, getToken, sessionClaims, actor } = await auth();
+  const { userId, getToken, actor } = await auth();
   if (!userId) return null;
   const clerkUser = await currentUser();
   if (!clerkUser) return null;
@@ -65,9 +69,8 @@ export const appContext = cache(async (): Promise<AppContext | null> => {
       email,
       phoneE164: clerkUser.primaryPhoneNumber?.phoneNumber ?? null,
     },
-    (sessionClaims as { platformRole?: unknown } | null)?.platformRole === undefined
-      ? null
-      : parsePlatformRole((sessionClaims as { platformRole?: unknown }).platformRole),
+    // compare with the role stored at Clerk, not the (possibly stale) session token
+    clerkUser.publicMetadata?.platformRole === undefined ? null : parsePlatformRole(clerkUser.publicMetadata.platformRole),
   );
 
   const db = createUserClient(supabaseEnv(), () => getToken());
@@ -77,7 +80,7 @@ export const appContext = cache(async (): Promise<AppContext | null> => {
     impersonatorId: (actor as { sub?: string } | undefined)?.sub ?? null,
     stores: new SupabaseStoreRepository(db, uid),
     catalog: new SupabaseCatalogRepository(db),
-    customers: new SupabaseCustomerRepository(db, uid),
+    customers: new SupabaseCustomerRepository(db),
     sales: new SupabaseSalesRepository(db),
   };
 });
@@ -89,4 +92,8 @@ export const useCases = {
   saveProduct: (ctx: AppContext) => new SaveProduct(ctx.catalog),
   saveCustomer: (ctx: AppContext) => new SaveCustomer(ctx.customers),
   registerSale: (ctx: AppContext) => new RegisterSale(ctx.sales),
+  manageCatalog: (ctx: AppContext) => new ManageCatalog(ctx.catalog),
+  manageCustomers: (ctx: AppContext) => new ManageCustomers(ctx.customers),
+  cancelSale: (ctx: AppContext) => new CancelSale(ctx.sales),
+  updateStoreSettings: (ctx: AppContext) => new UpdateStoreSettings(ctx.stores),
 };

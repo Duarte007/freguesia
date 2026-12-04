@@ -5,6 +5,7 @@ import { EnsureUserFromAuth } from "./EnsureUserFromAuth";
 import { RegisterSale } from "./RegisterSale";
 import { SaveCustomer } from "./SaveCustomer";
 import { SaveProduct } from "./SaveProduct";
+import { CancelSale, UpdateStoreSettings } from "./StoreAdmin";
 
 const profile = { authUserId: "user_1", name: "Duarte", email: "d@x.com", phoneE164: null };
 
@@ -167,5 +168,46 @@ describe("RegisterSale", () => {
     await expect(uc.execute({ ...base, items: one, discountCents: -1 })).rejects.toThrow(/Desconto/);
     await expect(uc.execute({ ...base, items: one, discountPercent: 120 })).rejects.toThrow(/Desconto/);
     await expect(uc.execute({ ...base, items: one, deliveryFeeCents: -5 })).rejects.toThrow(/Taxa/);
+  });
+});
+
+describe("UpdateStoreSettings", () => {
+  const base = {
+    name: "Marmitas",
+    description: null,
+    phone: "(31) 99999-0000",
+    city: null,
+    neighborhood: null,
+    visibility: "customers_only" as const,
+    pixKeyType: null,
+    pixKey: null,
+    pixReceiverName: null,
+    pixReceiverCity: null,
+    defaultPaymentTermDays: 30,
+    defaultDeliveryFeeCents: 0,
+  };
+
+  it("normalizes the phone and saves", async () => {
+    const stores = new InMemoryStores();
+    const created = await stores.create({ ownerUserId: "u1", slug: "m", name: "M", description: null, phone: null, city: null, neighborhood: null, visibility: "customers_only" });
+    const saved = await new UpdateStoreSettings(stores).execute(created.id, base);
+    expect(saved.phone).toBe("+5531999990000");
+  });
+
+  it("requires pix type and key together, a valid term and fee", async () => {
+    const uc = new UpdateStoreSettings(new InMemoryStores());
+    await expect(uc.execute("s", { ...base, pixKeyType: "cpf" })).rejects.toThrow("Pix");
+    await expect(uc.execute("s", { ...base, pixKey: "abc" })).rejects.toThrow("Pix");
+    await expect(uc.execute("s", { ...base, defaultPaymentTermDays: 400 })).rejects.toThrow("Prazo");
+    await expect(uc.execute("s", { ...base, defaultDeliveryFeeCents: -1 })).rejects.toThrow("Taxa");
+    await expect(uc.execute("s", { ...base, name: " " })).rejects.toThrow("nome");
+  });
+});
+
+describe("Store admin commands", () => {
+  it("delegate to the repositories", async () => {
+    const sales = new FakeSales();
+    await new CancelSale(sales).execute("o1", "  ");
+    expect(sales.cancelled).toEqual([{ orderId: "o1", reason: null }]);
   });
 });

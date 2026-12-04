@@ -12,15 +12,14 @@ export const metadata = { title: "Início" };
 async function Dashboard({ storeId }: { storeId: string }) {
   const { ctx, store } = await requireStore(storeId);
   const now = DateTime.now();
-  const [monthOrders, balances, customers, products] = await Promise.all([
-    ctx.sales.list({ storeId, from: now.startOfMonth().toISO(), limit: 1000 }),
+  const [recent, month, today, balances, customers, products] = await Promise.all([
+    ctx.sales.list({ storeId, limit: 5 }),
+    ctx.sales.summary(storeId, now.startOfMonth().toISO(), now.addMonths(1).startOfMonth().toISO()),
+    ctx.sales.summary(storeId, now.startOfDay().toISO(), now.addDays(1).startOfDay().toISO()),
     ctx.customers.balances(storeId),
     ctx.customers.list(storeId),
     ctx.catalog.listProducts(storeId),
   ]);
-  const confirmed = monthOrders.filter((o) => o.status === "confirmed");
-  const today = confirmed.filter((o) => DateTime.parse(o.orderedAt).isSameDay(now));
-  const sum = (xs: typeof confirmed) => xs.reduce((a, o) => a + o.totalCents, 0);
   const owed = balances.reduce((a, b) => a + b.unbilledCents, 0);
   const names = new Map(customers.map((c) => [c.id, c.displayName]));
   const topDebtors = [...balances].filter((b) => b.unbilledCents > 0).sort((a, b) => b.unbilledCents - a.unbilledCents).slice(0, 5);
@@ -32,13 +31,13 @@ async function Dashboard({ storeId }: { storeId: string }) {
       <section className="grid grid-cols-3 gap-2">
         <Card className="p-3">
           <p className="text-xs text-muted">Hoje</p>
-          <p className="text-lg font-semibold">{brl(sum(today))}</p>
-          <p className="text-xs text-muted">{today.length} vendas</p>
+          <p className="text-lg font-semibold">{brl(today.totalCents)}</p>
+          <p className="text-xs text-muted">{today.confirmedOrders} vendas</p>
         </Card>
         <Card className="p-3">
           <p className="text-xs text-muted">No mês</p>
-          <p className="text-lg font-semibold">{brl(sum(confirmed))}</p>
-          <p className="text-xs text-muted">{confirmed.length} vendas</p>
+          <p className="text-lg font-semibold">{brl(month.totalCents)}</p>
+          <p className="text-xs text-muted">{month.confirmedOrders} vendas</p>
         </Card>
         <Card className="p-3">
           <p className="text-xs text-muted">A receber</p>
@@ -94,11 +93,11 @@ async function Dashboard({ storeId }: { storeId: string }) {
             Ver todas
           </Link>
         </div>
-        {monthOrders.length === 0 ? (
+        {recent.length === 0 ? (
           <EmptyState title="Nenhuma venda este mês ainda" />
         ) : (
           <Card className="divide-y divide-border p-0">
-            {monthOrders.slice(0, 5).map((o) => (
+            {recent.map((o) => (
               <OrderRow key={o.id} order={o} />
             ))}
           </Card>

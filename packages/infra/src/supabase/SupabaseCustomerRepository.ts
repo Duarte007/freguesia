@@ -1,4 +1,4 @@
-import type { CustomerBalance, CustomerRepository, InvitePreview, SaveCustomerInput, StoreCustomer } from "@freguesia/core";
+import type { CustomerAccount, CustomerBalance, CustomerRepository, InvitePreview, SaveCustomerInput, StoreCustomer } from "@freguesia/core";
 import { DateTime } from "@freguesia/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { check, checkOne } from "./errors";
@@ -33,10 +33,7 @@ const toCustomer = (r: CustomerRow): StoreCustomer => ({
 });
 
 export class SupabaseCustomerRepository implements CustomerRepository {
-  constructor(
-    private readonly db: SupabaseClient,
-    private readonly currentUserId: () => Promise<string | null>,
-  ) {}
+  constructor(private readonly db: SupabaseClient) {}
 
   async list(storeId: string): Promise<StoreCustomer[]> {
     const rows = check(
@@ -84,13 +81,27 @@ export class SupabaseCustomerRepository implements CustomerRepository {
     }));
   }
 
-  async listMine(): Promise<Array<StoreCustomer & { storeName: string; storeSlug: string }>> {
-    const uid = await this.currentUserId();
-    if (!uid) return [];
-    const rows = check(
-      await this.db.from("store_customers").select(`${COLS}, stores(name, slug)`).eq("user_id", uid).is("deleted_at", null),
-    ) as unknown as Array<CustomerRow & { stores: { name: string; slug: string } }>;
-    return rows.map((r) => ({ ...toCustomer(r), storeName: r.stores.name, storeSlug: r.stores.slug }));
+  async myAccounts(): Promise<CustomerAccount[]> {
+    const rows = check(await this.db.rpc("my_customer_accounts")) as Array<{
+      store_customer_id: string;
+      store_id: string;
+      store_name: string;
+      store_slug: string;
+      display_name: string;
+      unbilled_cents: number;
+      unbilled_orders: number;
+      last_order_at: string | null;
+    }>;
+    return rows.map((r) => ({
+      storeCustomerId: r.store_customer_id,
+      storeId: r.store_id,
+      storeName: r.store_name,
+      storeSlug: r.store_slug,
+      displayName: r.display_name,
+      unbilledCents: r.unbilled_cents,
+      unbilledOrders: r.unbilled_orders,
+      lastOrderAt: r.last_order_at,
+    }));
   }
 
   async previewInvite(token: string): Promise<InvitePreview | null> {

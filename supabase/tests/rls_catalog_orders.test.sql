@@ -1,6 +1,6 @@
 -- Phase 1 tests: customers, menu and sales.
 begin;
-select plan(22);
+select plan(28);
 
 insert into public.users (id, clerk_user_id, name, platform_role) values
   ('00000000-0000-0000-0000-000000000001', 'user_tia', 'Tia', 'store_owner'),
@@ -76,13 +76,31 @@ select throws_ok($$ insert into public.orders (store_id, store_customer_id, sour
 select is((select unbilled_cents from public.v_customer_balance where store_customer_id = '20000000-0000-0000-0000-000000000001'),
   5250, 'balance sums confirmed, not invoiced sales');
 
+select throws_ok($$ insert into public.store_customers (store_id, display_name, user_id)
+  values ('10000000-0000-0000-0000-000000000001', 'Forced link', '00000000-0000-0000-0000-000000000003') $$,
+  '42501', null, 'owner cannot link a user to a customer record without an invite');
+update public.products set is_active = false where id = '30000000-0000-0000-0000-000000000001';
+select throws_ok($$ select public.register_sale('10000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001',
+  '[{"variant_id":"40000000-0000-0000-0000-000000000001","quantity":1}]') $$, '23514', null, 'paused products cannot be sold');
+update public.products set is_active = true where id = '30000000-0000-0000-0000-000000000001';
+select results_eq($$ select confirmed_orders, total_cents::int from public.sales_summary('10000000-0000-0000-0000-000000000001',
+  now() - interval '1 day', now() + interval '1 day') $$, $$ values (2, 5250) $$, 'sales summary sums confirmed sales in the period');
+select throws_ok($$ select public.save_product('10000000-0000-0000-0000-000000000001', '30000000-0000-0000-0000-000000000001',
+  null, null, 'Marmita', null, true,
+  '[{"id":"40000000-0000-0000-0000-000000000003","name":"x","price_cents":1,"is_default":true,"is_active":true}]') $$,
+  'P0001', null, 'save_product cannot touch another product''s variant');
+select is((select count(*)::int from public.product_variants where product_id = '30000000-0000-0000-0000-000000000001' and deleted_at is null),
+  2, 'failed save_product leaves the variants untouched (atomic)');
+
 -- ===== Customer Ana =====
 select pg_temp.login('user_ana');
 select is((select count(*)::int from public.orders), 1, 'customer only sees their own orders');
 select is((select count(*)::int from public.order_items), 2, 'customer sees their own order items');
 select results_eq($$ select slug from public.stores $$, array['tia'], 'customer sees the private store they belong to');
 select results_eq($$ select name from public.products $$, array['Marmita'], 'customer only sees active products');
-select is((select count(*)::int from public.store_customers), 1, 'customer only sees their own record');
+select is((select count(*)::int from public.store_customers), 0, 'customer cannot read store_customers (owner notes stay private)');
+select results_eq($$ select store_name, unbilled_cents from public.my_customer_accounts() $$,
+  $$ values ('Marmitas da Tia'::text, 5250) $$, 'customer reads their own account and balance through the function');
 select throws_ok($$ select public.register_sale('10000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001',
   '[{"variant_id":"40000000-0000-0000-0000-000000000001","quantity":1}]') $$, '42501', null,
   'customer cannot register a sale as owner');

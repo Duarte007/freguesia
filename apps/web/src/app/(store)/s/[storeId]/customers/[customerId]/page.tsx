@@ -13,6 +13,8 @@ import { InviteLink } from "./invite-link";
 
 export const metadata = { title: "Cliente" };
 
+const HISTORY_LIMIT = 300;
+
 async function Detail({ storeId, customerId, edit }: { storeId: string; customerId: string; edit: boolean }) {
   const { ctx, store } = await requireStore(storeId);
   const customer = await ctx.customers.findById(customerId);
@@ -20,7 +22,7 @@ async function Detail({ storeId, customerId, edit }: { storeId: string; customer
   if (edit) return <CustomerForm storeId={storeId} customer={customer} defaultTerm={store.defaultPaymentTermDays} />;
 
   const [orders, balances] = await Promise.all([
-    ctx.sales.list({ storeId, storeCustomerId: customerId, limit: 300 }),
+    ctx.sales.list({ storeId, storeCustomerId: customerId, limit: HISTORY_LIMIT }),
     ctx.customers.balances(storeId),
   ]);
   const b = balances.find((x) => x.storeCustomerId === customerId);
@@ -69,6 +71,9 @@ async function Detail({ storeId, customerId, edit }: { storeId: string; customer
 
       <section className="grid gap-3">
         <h2 className="font-semibold">Histórico</h2>
+        {orders.length === HISTORY_LIMIT ? (
+          <p className="text-xs text-muted">Mostrando as {HISTORY_LIMIT} compras mais recentes.</p>
+        ) : null}
         {orders.length === 0 ? (
           <EmptyState title="Nenhuma compra ainda" />
         ) : (

@@ -1,4 +1,4 @@
-import type { ListOrdersFilter, Order, OrderSource, OrderStatus, RegisterSaleInput, SalesRepository } from "@freguesia/core";
+import type { ListOrdersFilter, Order, OrderSource, OrderStatus, RegisterSaleInput, SalesRepository, SalesSummary } from "@freguesia/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { check } from "./errors";
 
@@ -83,5 +83,14 @@ export class SupabaseSalesRepository implements SalesRepository {
     if (filter.to) q = q.lt("ordered_at", filter.to);
     const rows = check(await q.order("ordered_at", { ascending: false }).limit(filter.limit ?? 200)) as unknown as OrderRow[];
     return rows.map(toOrder);
+  }
+
+  async summary(storeId: string, from: string, to: string): Promise<SalesSummary> {
+    const rows = check(await this.db.rpc("sales_summary", { p_store_id: storeId, p_from: from, p_to: to })) as Array<{
+      confirmed_orders: number;
+      total_cents: number | string;
+    }>;
+    const r = rows[0];
+    return { confirmedOrders: r?.confirmed_orders ?? 0, totalCents: Number(r?.total_cents ?? 0) };
   }
 }

@@ -179,9 +179,10 @@ alter table public.product_variants enable row level security;
 alter table public.orders enable row level security;
 alter table public.order_items enable row level security;
 
--- store_customers: members manage them; the customer sees their own record.
+-- store_customers: only members (and super admin) read the table, because it holds the owner's private
+-- notes. Customers read their own accounts through public.my_customer_accounts().
 create policy store_customers_select on public.store_customers for select to authenticated
-  using (private.is_store_member(store_id) or user_id = private.current_user_id() or private.is_super_admin());
+  using (private.is_store_member(store_id) or private.is_super_admin());
 create policy store_customers_insert on public.store_customers for insert to authenticated
   with check (private.is_store_member(store_id));
 create policy store_customers_update on public.store_customers for update to authenticated
@@ -236,7 +237,10 @@ revoke insert, update, delete on public.orders, public.order_items from anon, au
 revoke all on public.store_customers, public.product_categories, public.products, public.product_variants,
   public.orders, public.order_items from anon;
 -- columns that cannot change through the API
-revoke update on public.store_customers from authenticated;
+revoke insert, update on public.store_customers from authenticated;
+-- user_id and invite_token are set only by accept_store_invite / defaults, never by members
+grant insert (store_id, display_name, email, phone_e164, payment_term_days, default_discount_percent, notes,
+  notify_email, notify_whatsapp) on public.store_customers to authenticated;
 grant update (display_name, email, phone_e164, payment_term_days, default_discount_percent, notes,
   notify_email, notify_whatsapp, deleted_at) on public.store_customers to authenticated;
 revoke update on public.products from authenticated;
@@ -299,9 +303,9 @@ begin
     select v.id, v.name, v.price_cents, p.id as product_id, p.name as product_name into v_variant
     from public.product_variants v join public.products p on p.id = v.product_id
     where v.id = (v_item ->> 'variant_id')::uuid and v.store_id = p_store_id
-      and v.deleted_at is null and p.deleted_at is null;
+      and v.deleted_at is null and p.deleted_at is null and v.is_active and p.is_active;
     if not found then
-      raise exception 'variação não encontrada nesta loja' using errcode = '23514';
+      raise exception 'produto fora do cardápio ou de outra loja' using errcode = '23514';
     end if;
     insert into public.order_items (order_id, product_id, variant_id, product_name_snapshot, variant_name_snapshot,
       unit_price_cents_snapshot, quantity, line_total_cents)
@@ -431,3 +435,105 @@ revoke execute on function public.preview_store_invite(text) from public, anon;
 grant execute on function public.preview_store_invite(text) to authenticated;
 revoke execute on function public.accept_store_invite(text) from public, anon;
 grant execute on function public.accept_store_invite(text) to authenticated;
+
+-- ---------- menu writes ----------
+-- Saves a product and its variants in one transaction (security invoker: RLS and column grants apply).
+-- p_variants: [{"id": uuid|null, "name": text, "price_cents": int, "is_default": bool, "is_active": bool}, ...]
+-- Variants missing from the list are soft-deleted. Optionally creates a new category first.
+create or replace function public.save_product(
+  p_store_id uuid,
+  p_product_id uuid,
+  p_category_id uuid,
+  p_new_category text,
+  p_name text,
+  p_description text,
+  p_is_active boolean,
+  p_variants jsonb
+) returns uuid
+language plpgsql security invoker set search_path = '' as $$
+declare
+  v_id uuid := p_product_id;
+  v_category uuid := p_category_id;
+  v_keep uuid[];
+  v jsonb;
+  v_pos int := 0;
+begin
+  if p_variants is null or jsonb_typeof(p_variants) <> 'array' or jsonb_array_length(p_variants) = 0 then
+    raise exception 'cadastre ao menos um tamanho/preço' using errcode = 'P0001';
+  end if;
+  if nullif(trim(coalesce(p_new_category, '')), '') is not null then
+    insert into public.product_categories (store_id, name) values (p_store_id, trim(p_new_category))
+    returning id into v_category;
+  end if;
+
+  if v_id is null then
+    insert into public.products (store_id, category_id, name, description, is_active)
+    values (p_store_id, v_category, p_name, p_description, p_is_active)
+    returning id into v_id;
+  else
+    update public.products
+    set category_id = v_category, name = p_name, description = p_description, is_active = p_is_active
+    where id = v_id and store_id = p_store_id and deleted_at is null;
+    if not found then
+      raise exception 'produto não encontrado' using errcode = 'P0001';
+    end if;
+  end if;
+
+  select coalesce(array_agg((e ->> 'id')::uuid) filter (where nullif(e ->> 'id', '') is not null), '{}')
+  into v_keep from jsonb_array_elements(p_variants) e;
+
+  update public.product_variants set deleted_at = now(), is_default = false
+  where product_id = v_id and deleted_at is null and not (id = any (v_keep));
+  update public.product_variants set is_default = false where product_id = v_id and is_default;
+
+  for v in select * from jsonb_array_elements(p_variants) loop
+    if nullif(v ->> 'id', '') is not null then
+      update public.product_variants
+      set name = v ->> 'name', price_cents = (v ->> 'price_cents')::int, is_default = (v ->> 'is_default')::boolean,
+          is_active = (v ->> 'is_active')::boolean, sort_order = v_pos
+      where id = (v ->> 'id')::uuid and product_id = v_id and deleted_at is null;
+      if not found then
+        raise exception 'tamanho/preço não encontrado neste produto' using errcode = 'P0001';
+      end if;
+    else
+      insert into public.product_variants (product_id, store_id, name, price_cents, is_default, is_active, sort_order)
+      values (v_id, p_store_id, v ->> 'name', (v ->> 'price_cents')::int, (v ->> 'is_default')::boolean,
+              (v ->> 'is_active')::boolean, v_pos);
+    end if;
+    v_pos := v_pos + 1;
+  end loop;
+  return v_id;
+end $$;
+revoke execute on function public.save_product(uuid, uuid, uuid, text, text, text, boolean, jsonb) from public, anon;
+grant execute on function public.save_product(uuid, uuid, uuid, text, text, text, boolean, jsonb) to authenticated;
+
+-- ---------- aggregates ----------
+-- Month/period totals computed in the database so lists can stay paginated.
+create or replace function public.sales_summary(p_store_id uuid, p_from timestamptz, p_to timestamptz)
+returns table (confirmed_orders int, total_cents bigint)
+language sql stable security invoker set search_path = '' as $$
+  select count(*)::int, coalesce(sum(o.total_cents), 0)::bigint
+  from public.orders o
+  where o.store_id = p_store_id and o.status = 'confirmed' and o.ordered_at >= p_from and o.ordered_at < p_to
+$$;
+revoke execute on function public.sales_summary(uuid, timestamptz, timestamptz) from public, anon;
+grant execute on function public.sales_summary(uuid, timestamptz, timestamptz) to authenticated;
+
+-- The signed-in customer's accounts (one per store) with balances, without exposing the owner's notes.
+create or replace function public.my_customer_accounts()
+returns table (store_customer_id uuid, store_id uuid, store_name text, store_slug text, display_name text,
+  unbilled_cents int, unbilled_orders int, last_order_at timestamptz)
+language sql stable security definer set search_path = '' as $$
+  select c.id, s.id, s.name, s.slug, c.display_name,
+    coalesce(sum(o.total_cents) filter (where o.status = 'confirmed' and o.invoice_id is null), 0)::int,
+    (count(o.id) filter (where o.status = 'confirmed' and o.invoice_id is null))::int,
+    max(o.ordered_at) filter (where o.status = 'confirmed')
+  from public.store_customers c
+  join public.stores s on s.id = c.store_id and s.deleted_at is null
+  left join public.orders o on o.store_customer_id = c.id
+  where c.user_id = private.current_user_id() and c.deleted_at is null
+  group by c.id, s.id
+  order by s.name
+$$;
+revoke execute on function public.my_customer_accounts() from public, anon;
+grant execute on function public.my_customer_accounts() to authenticated;

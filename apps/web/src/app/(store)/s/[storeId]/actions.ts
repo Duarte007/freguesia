@@ -7,8 +7,10 @@ import { parseMoneyInput } from "@/lib/format";
 import { assertNotImpersonating, requireStore } from "@/server/auth";
 import { useCases } from "@/server/container";
 
+const id = z.string().uuid();
+
 async function storeCtx(storeId: string) {
-  const { ctx, store } = await requireStore(storeId);
+  const { ctx, store } = await requireStore(id.parse(storeId));
   assertNotImpersonating(ctx);
   return { ctx, store };
 }
@@ -20,6 +22,22 @@ const optText = (max = 500) =>
     .max(max)
     .optional()
     .transform((v) => v || null);
+
+/** Optional numeric text field ("" -> null). Accepts a comma as decimal separator; rejects garbage. */
+const optNumber = (message: string) =>
+  z
+    .string()
+    .trim()
+    .optional()
+    .transform((v, c) => {
+      if (!v) return null;
+      const n = Number(v.replace(",", "."));
+      if (!Number.isFinite(n)) {
+        c.addIssue({ code: "custom", message });
+        return z.NEVER;
+      }
+      return n;
+    });
 
 // ---------- menu ----------
 const variantSchema = z.object({
@@ -46,12 +64,11 @@ export async function saveProductAction(storeId: string, payload: ProductPayload
     const parsed = productSchema.safeParse(payload);
     if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
     const p = parsed.data;
-    let categoryId = p.categoryId;
-    if (p.newCategory) categoryId = (await ctx.catalog.createCategory(storeId, p.newCategory)).id;
     await useCases.saveProduct(ctx).execute({
       id: p.id,
       storeId,
-      categoryId,
+      categoryId: p.newCategory ? null : p.categoryId,
+      newCategory: p.newCategory,
       name: p.name,
       description: p.description,
       isActive: p.isActive,
@@ -72,13 +89,13 @@ export async function saveProductAction(storeId: string, payload: ProductPayload
 
 export async function toggleProductAction(storeId: string, productId: string, active: boolean): Promise<void> {
   const { ctx } = await storeCtx(storeId);
-  await ctx.catalog.setProductActive(productId, active);
+  await useCases.manageCatalog(ctx).setActive(id.parse(productId), z.boolean().parse(active));
   revalidatePath(`/s/${storeId}/menu`);
 }
 
 export async function deleteProductAction(storeId: string, productId: string): Promise<void> {
   const { ctx } = await storeCtx(storeId);
-  await ctx.catalog.softDeleteProduct(productId);
+  await useCases.manageCatalog(ctx).remove(id.parse(productId));
   revalidatePath(`/s/${storeId}/menu`);
   redirect(`/s/${storeId}/menu`);
 }
@@ -89,16 +106,8 @@ const customerSchema = z.object({
   displayName: z.string().trim().min(1, "Informe o nome do cliente.").max(80),
   phone: optText(30),
   email: optText(120),
-  paymentTermDays: z
-    .string()
-    .trim()
-    .optional()
-    .transform((v) => (v ? Number(v) : null)),
-  defaultDiscountPercent: z
-    .string()
-    .trim()
-    .optional()
-    .transform((v) => (v ? Number(v.replace(",", ".")) : null)),
+  paymentTermDays: optNumber("Prazo deve ser um número de dias."),
+  defaultDiscountPercent: optNumber("Desconto deve ser um número, por exemplo 10."),
   notes: optText(300),
   next: z.string().optional(),
 });
@@ -121,7 +130,7 @@ export async function saveCustomerAction(storeId: string, _: ActionState, form: 
 
 export async function deleteCustomerAction(storeId: string, customerId: string): Promise<void> {
   const { ctx } = await storeCtx(storeId);
-  await ctx.customers.softDelete(customerId);
+  await useCases.manageCustomers(ctx).remove(id.parse(customerId));
   revalidatePath(`/s/${storeId}/customers`);
   redirect(`/s/${storeId}/customers`);
 }
@@ -150,14 +159,16 @@ export async function registerSaleAction(storeId: string, payload: SalePayload):
     const discountCents = s.discountMode === "amount" ? parseMoneyInput(s.discountValue) : null;
     const discountPercent =
       s.discountMode === "percent" && s.discountValue ? Number(s.discountValue.replace(",", ".")) : null;
+    if (discountPercent !== null && !Number.isFinite(discountPercent)) return { error: "Desconto inválido." };
     const orderId = await useCases.registerSale(ctx).execute({
       storeId,
       storeCustomerId: s.storeCustomerId,
       items: s.items,
       discountCents,
-      discountPercent: Number.isFinite(discountPercent) ? discountPercent : null,
+      discountPercent,
       discountReason: s.discountReason,
-      deliveryFeeCents: parseMoneyInput(s.deliveryFee),
+      // an empty field means "no fee" (what the screen shows), not "store default"
+      deliveryFeeCents: parseMoneyInput(s.deliveryFee) ?? 0,
       orderedAt: s.orderedAt || null,
       notes: s.notes,
     });
@@ -170,7 +181,7 @@ export async function registerSaleAction(storeId: string, payload: SalePayload):
 
 export async function cancelOrderAction(storeId: string, orderId: string): Promise<void> {
   const { ctx } = await storeCtx(storeId);
-  await ctx.sales.cancel(orderId, null);
+  await useCases.cancelSale(ctx).execute(id.parse(orderId));
   revalidatePath(`/s/${storeId}`, "layout");
 }
 
@@ -198,13 +209,8 @@ export async function updateStoreAction(storeId: string, _: ActionState, form: F
     const parsed = storeSchema.safeParse(Object.fromEntries(form));
     if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
     const { defaultDeliveryFee, ...d } = parsed.data;
-    if ((d.pixKeyType && !d.pixKey) || (!d.pixKeyType && d.pixKey)) {
-      return { error: "Informe o tipo e a chave Pix juntos." };
-    }
-    const { normalizePhoneBr } = await import("@freguesia/core");
-    await ctx.stores.update(storeId, {
+    await useCases.updateStoreSettings(ctx).execute(storeId, {
       ...d,
-      phone: normalizePhoneBr(d.phone),
       defaultDeliveryFeeCents: parseMoneyInput(defaultDeliveryFee) ?? 0,
     });
   } catch (e) {

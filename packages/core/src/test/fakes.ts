@@ -7,7 +7,7 @@ import type { AuthDirectory } from "../application/ports/AuthDirectory";
 import type { CatalogRepository, SaveProductInput } from "../application/ports/CatalogRepository";
 import type { CustomerRepository, SaveCustomerInput } from "../application/ports/CustomerRepository";
 import type { RegisterSaleInput, SalesRepository } from "../application/ports/SalesRepository";
-import type { CreateStoreInput, StoreRepository } from "../application/ports/StoreRepository";
+import type { CreateStoreInput, StoreRepository, UpdateStoreInput } from "../application/ports/StoreRepository";
 import type { UpsertUserInput, UserRepository } from "../application/ports/UserRepository";
 
 export class InMemoryUsers implements UserRepository {
@@ -63,8 +63,12 @@ export class InMemoryStores implements StoreRepository {
     this.rows.push(store);
     return store;
   }
-  async update(): Promise<Store> {
-    throw new Error("not used");
+  async update(id: string, input: UpdateStoreInput): Promise<Store> {
+    const i = this.rows.findIndex((s) => s.id === id);
+    if (i < 0) throw new Error("not found");
+    const store = { ...this.rows[i]!, ...input };
+    this.rows[i] = store;
+    return store;
   }
 }
 
@@ -115,7 +119,7 @@ export class InMemoryCustomers implements CustomerRepository {
   async balances() {
     return [];
   }
-  async listMine() {
+  async myAccounts() {
     return [];
   }
   async previewInvite() {
@@ -132,8 +136,14 @@ export class FakeSales implements SalesRepository {
     this.registered.push(input);
     return "o-1";
   }
-  async cancel() {}
+  cancelled: Array<{ orderId: string; reason: string | null }> = [];
+  async cancel(orderId: string, reason: string | null) {
+    this.cancelled.push({ orderId, reason });
+  }
   async list() {
     return [];
+  }
+  async summary() {
+    return { confirmedOrders: 0, totalCents: 0 };
   }
 }

@@ -87,40 +87,25 @@ export class SupabaseCatalogRepository implements CatalogRepository {
   }
 
   async saveProduct(input: SaveProductInput): Promise<Product> {
-    const fields = {
-      category_id: input.categoryId,
-      name: input.name,
-      description: input.description,
-      is_active: input.isActive,
-    };
-    let productId = input.id;
-    if (productId) {
-      check(await this.db.from("products").update(fields).eq("id", productId).select("id").single());
-    } else {
-      const created = checkOne(await this.db.from("products").insert({ ...fields, store_id: input.storeId }).select("id").single());
-      productId = created.id as string;
-    }
-
-    const existing = check(
-      await this.db.from("product_variants").select("id").eq("product_id", productId).is("deleted_at", null),
-    ) as Array<{ id: string }>;
-    const keep = new Set(input.variants.map((v) => v.id).filter(Boolean));
-    const removed = existing.filter((e) => !keep.has(e.id)).map((e) => e.id);
-    if (removed.length) {
-      check(
-        await this.db
-          .from("product_variants")
-          .update({ deleted_at: DateTime.now().toISO(), is_default: false })
-          .in("id", removed),
-      );
-    }
-    // clear the default flag first so there are never two defaults mid-swap
-    check(await this.db.from("product_variants").update({ is_default: false }).eq("product_id", productId));
-    for (const [i, v] of input.variants.entries()) {
-      const row = { name: v.name, price_cents: v.priceCents, is_default: v.isDefault, is_active: v.isActive, sort_order: i };
-      if (v.id) check(await this.db.from("product_variants").update(row).eq("id", v.id));
-      else check(await this.db.from("product_variants").insert({ ...row, product_id: productId, store_id: input.storeId }));
-    }
+    // One RPC = one transaction: a failure leaves the product and its variants untouched.
+    const productId = checkOne(
+      await this.db.rpc("save_product", {
+        p_store_id: input.storeId,
+        p_product_id: input.id ?? null,
+        p_category_id: input.categoryId,
+        p_new_category: input.newCategory ?? null,
+        p_name: input.name,
+        p_description: input.description,
+        p_is_active: input.isActive,
+        p_variants: input.variants.map((v) => ({
+          id: v.id ?? null,
+          name: v.name,
+          price_cents: v.priceCents,
+          is_default: v.isDefault,
+          is_active: v.isActive,
+        })),
+      }),
+    ) as string;
     const saved = await this.findProduct(productId);
     if (!saved) throw new Error("Product not found after save");
     return saved;

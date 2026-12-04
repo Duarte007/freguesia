@@ -18,14 +18,26 @@ export interface InvitePreview {
   linkedToOther: boolean;
 }
 
+/** A customer's view of their account in one store (never includes the owner's notes). */
+export interface CustomerAccount {
+  storeCustomerId: string;
+  storeId: string;
+  storeName: string;
+  storeSlug: string;
+  displayName: string;
+  unbilledCents: number;
+  unbilledOrders: number;
+  lastOrderAt: string | null;
+}
+
 export interface CustomerRepository {
   list(storeId: string): Promise<StoreCustomer[]>;
   findById(id: string): Promise<StoreCustomer | null>;
   save(input: SaveCustomerInput): Promise<StoreCustomer>;
   softDelete(id: string): Promise<void>;
   balances(storeId: string): Promise<CustomerBalance[]>;
-  /** Customer records of the current user (across all stores). */
-  listMine(): Promise<Array<StoreCustomer & { storeName: string; storeSlug: string }>>;
+  /** The current user's customer accounts across all stores. */
+  myAccounts(): Promise<CustomerAccount[]>;
   /** null when the token does not exist. */
   previewInvite(token: string): Promise<InvitePreview | null>;
   /** Links the current user to the invited customer record. Returns the store id. */

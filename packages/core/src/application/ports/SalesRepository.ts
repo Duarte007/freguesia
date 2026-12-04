@@ -23,9 +23,16 @@ export interface ListOrdersFilter {
   limit?: number;
 }
 
+export interface SalesSummary {
+  confirmedOrders: number;
+  totalCents: number;
+}
+
 export interface SalesRepository {
   /** Stores the sale atomically; the database recomputes prices and totals. Returns the id. */
   registerSale(input: RegisterSaleInput): Promise<string>;
   cancel(orderId: string, reason: string | null): Promise<void>;
   list(filter: ListOrdersFilter): Promise<Order[]>;
+  /** Confirmed sales in [from, to), aggregated in the database. */
+  summary(storeId: string, from: string, to: string): Promise<SalesSummary>;
 }

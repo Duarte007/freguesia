@@ -29,7 +29,7 @@ export class SaveCustomer {
       throw new DomainError("customer.invalid_term", "Prazo deve ser entre 0 e 365 dias.");
     }
     const discount = cmd.defaultDiscountPercent ?? null;
-    if (discount !== null && (discount < 0 || discount > 100)) {
+    if (discount !== null && (!Number.isFinite(discount) || discount < 0 || discount > 100)) {
       throw new DomainError("customer.invalid_discount", "Desconto deve ser entre 0% e 100%.");
     }
     return this.customers.save({

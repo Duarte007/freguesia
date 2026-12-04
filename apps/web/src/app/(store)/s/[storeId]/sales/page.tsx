@@ -10,17 +10,21 @@ import { CancelOrder } from "./cancel-order";
 
 export const metadata = { title: "Vendas" };
 
+const LIST_LIMIT = 500;
 const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 async function Sales({ storeId, month }: { storeId: string; month: string }) {
   const { ctx } = await requireStore(storeId);
   const start = DateTime.parse(`${month}-01`).startOfMonth();
-  const orders = await ctx.sales.list({ storeId, from: start.toISO(), to: start.addMonths(1).toISO(), limit: 1000 });
+  const end = start.addMonths(1);
+  const [orders, summary] = await Promise.all([
+    ctx.sales.list({ storeId, from: start.toISO(), to: end.toISO(), limit: LIST_LIMIT }),
+    ctx.sales.summary(storeId, start.toISO(), end.toISO()),
+  ]);
   if (orders.length === 0)
     return (
       <EmptyState title="Nenhuma venda neste mês" action={<LinkButton href={`/s/${storeId}/sell`}>Lançar venda</LinkButton>} />
     );
-  const confirmed = orders.filter((o) => o.status === "confirmed");
   const byDay = new Map<string, typeof orders>();
   for (const o of orders) {
     const k = DateTime.parse(o.orderedAt).toDateString();
@@ -31,13 +35,16 @@ async function Sales({ storeId, month }: { storeId: string; month: string }) {
       <Card className="grid grid-cols-2 gap-2 bg-brand-soft">
         <div>
           <p className="text-sm text-muted">Total do mês</p>
-          <p className="text-2xl font-semibold">{brl(confirmed.reduce((a, o) => a + o.totalCents, 0))}</p>
+          <p className="text-2xl font-semibold">{brl(summary.totalCents)}</p>
         </div>
         <div className="text-right">
           <p className="text-sm text-muted">Vendas</p>
-          <p className="text-2xl font-semibold">{confirmed.length}</p>
+          <p className="text-2xl font-semibold">{summary.confirmedOrders}</p>
         </div>
       </Card>
+      {orders.length === LIST_LIMIT ? (
+        <p className="text-center text-xs text-muted">Mostrando as {LIST_LIMIT} vendas mais recentes do mês. Os totais acima incluem todas.</p>
+      ) : null}
       {[...byDay].map(([day, list]) => (
         <section key={day} className="grid gap-1">
           <div className="flex justify-between text-sm">

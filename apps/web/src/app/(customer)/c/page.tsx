@@ -8,23 +8,17 @@ export const metadata = { title: "Minhas compras" };
 
 async function MyPurchases() {
   const ctx = await requireArea("customer");
-  const records = await ctx.customers.listMine();
-  if (records.length === 0)
+  const accounts = await ctx.customers.myAccounts();
+  if (accounts.length === 0)
     return (
       <EmptyState title="Nenhuma loja ainda">
         Quando uma loja te mandar o link de convite, suas compras aparecem aqui.
       </EmptyState>
     );
   const data = await Promise.all(
-    records.map(async (r) => {
-      const [balances, orders] = await Promise.all([
-        ctx.customers.balances(r.storeId),
-        ctx.sales.list({ storeCustomerId: r.id, limit: 50 }),
-      ]);
-      return { record: r, balance: balances.find((b) => b.storeCustomerId === r.id), orders };
-    }),
+    accounts.map(async (account) => ({ account, orders: await ctx.sales.list({ storeCustomerId: account.storeCustomerId, limit: 50 }) })),
   );
-  const totalOwed = data.reduce((a, d) => a + (d.balance?.unbilledCents ?? 0), 0);
+  const totalOwed = accounts.reduce((a, acc) => a + acc.unbilledCents, 0);
   return (
     <div className="grid gap-5">
       <Card className="grid gap-1 bg-brand-soft">
@@ -32,11 +26,11 @@ async function MyPurchases() {
         <p className="text-3xl font-semibold">{brl(totalOwed)}</p>
         <p className="text-sm text-muted">Compras ainda não faturadas, somando todas as lojas.</p>
       </Card>
-      {data.map(({ record, balance, orders }) => (
-        <section key={record.id} className="grid gap-2">
+      {data.map(({ account, orders }) => (
+        <section key={account.storeCustomerId} className="grid gap-2">
           <div className="flex items-baseline justify-between">
-            <h2 className="font-semibold">{record.storeName}</h2>
-            <span className="text-sm text-muted">{brl(balance?.unbilledCents ?? 0)} em aberto</span>
+            <h2 className="font-semibold">{account.storeName}</h2>
+            <span className="text-sm text-muted">{brl(account.unbilledCents)} em aberto</span>
           </div>
           {orders.length === 0 ? (
             <p className="text-sm text-muted">Nenhuma compra ainda.</p>

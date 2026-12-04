@@ -74,9 +74,13 @@ export function QuickSale({
   function pickCustomer(id: string) {
     setCustomerId(id);
     const c = customers.find((x) => x.id === id);
+    // each customer starts with their own default discount (or none)
     if (c?.discountPercent) {
       setDiscountMode("percent");
       setDiscountValue(String(c.discountPercent));
+    } else {
+      setDiscountMode("none");
+      setDiscountValue("");
     }
   }
 
