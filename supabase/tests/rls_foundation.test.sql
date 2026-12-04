@@ -1,6 +1,6 @@
 -- Foundation RLS tests: users and stores.
 begin;
-select plan(14);
+select plan(15);
 
 -- Test data (as superuser, without RLS)
 insert into public.users (id, clerk_user_id, name, platform_role) values
@@ -38,6 +38,8 @@ select throws_ok($$ update public.stores set owner_user_id = '00000000-0000-0000
   'store owner cannot be changed through the API');
 select lives_ok($$ insert into public.stores (owner_user_id, slug, name) values ('00000000-0000-0000-0000-000000000001', 'segunda-loja', 'Segunda loja') $$,
   'owner creates a second store (N stores per owner)');
+select lives_ok($$ insert into public.stores (owner_user_id, slug, name) values ('00000000-0000-0000-0000-000000000001', 'terceira-loja', 'Terceira loja') returning id $$,
+  'owner creates a store and reads it back in the same statement (insert ... returning, as the API does)');
 
 -- Customer
 select pg_temp.login('user_cliente');
@@ -51,7 +53,7 @@ select throws_ok($$ insert into public.stores (owner_user_id, slug, name) values
 
 -- Super admin
 select pg_temp.login('user_admin');
-select is((select count(*)::int from public.stores), 3, 'super admin sees every store');
+select is((select count(*)::int from public.stores), 4, 'super admin sees every store');
 
 -- Anonymous
 reset role;

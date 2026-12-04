@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { LinkButton } from "@/components/ui/button";
 import { Card, EmptyState } from "@/components/ui/card";
 import { OrderRow } from "@/components/store/order-row";
-import { brl } from "@/lib/format";
+import { brl, salesCount } from "@/lib/format";
 import { requireStore } from "@/server/auth";
 
 export const metadata = { title: "Início" };
@@ -32,12 +32,12 @@ async function Dashboard({ storeId }: { storeId: string }) {
         <Card className="p-3">
           <p className="text-xs text-muted">Hoje</p>
           <p className="text-lg font-semibold">{brl(today.totalCents)}</p>
-          <p className="text-xs text-muted">{today.confirmedOrders} vendas</p>
+          <p className="text-xs text-muted">{salesCount(today.confirmedOrders)}</p>
         </Card>
         <Card className="p-3">
           <p className="text-xs text-muted">No mês</p>
           <p className="text-lg font-semibold">{brl(month.totalCents)}</p>
-          <p className="text-xs text-muted">{month.confirmedOrders} vendas</p>
+          <p className="text-xs text-muted">{salesCount(month.confirmedOrders)}</p>
         </Card>
         <Card className="p-3">
           <p className="text-xs text-muted">A receber</p>

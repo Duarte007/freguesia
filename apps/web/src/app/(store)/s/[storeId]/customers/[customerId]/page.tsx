@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { OrderRow } from "@/components/store/order-row";
 import { LinkButton } from "@/components/ui/button";
 import { Card, EmptyState } from "@/components/ui/card";
-import { brl, phoneBr } from "@/lib/format";
+import { brl, phoneBr, salesCount } from "@/lib/format";
 import { requireStore } from "@/server/auth";
 import { CustomerForm } from "../customer-form";
 import { DeleteCustomer } from "./delete-customer";
@@ -47,7 +47,7 @@ async function Detail({ storeId, customerId, edit }: { storeId: string; customer
         <p className="text-sm text-muted">Em aberto (ainda não faturado)</p>
         <p className="text-3xl font-semibold">{brl(b?.unbilledCents ?? 0)}</p>
         <p className="text-sm text-muted">
-          {b?.unbilledOrders ?? 0} vendas · prazo {customer.paymentTermDays ?? store.defaultPaymentTermDays} dias
+          {salesCount(b?.unbilledOrders ?? 0)} · prazo {customer.paymentTermDays ?? store.defaultPaymentTermDays} dias
           {customer.defaultDiscountPercent ? ` · desconto ${customer.defaultDiscountPercent}%` : ""}
         </p>
       </Card>

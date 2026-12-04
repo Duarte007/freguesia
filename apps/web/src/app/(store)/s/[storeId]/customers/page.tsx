@@ -25,7 +25,7 @@ async function Customers({ storeId, q }: { storeId: string; q: string }) {
         const b = bal.get(c.id);
         return (
           <Link key={c.id} href={`/s/${storeId}/customers/${c.id}`} className="flex items-center justify-between gap-3 px-4 py-3">
-            <div className="min-w-0">
+            <div className="w-0 min-w-0 flex-1">
               <p className="truncate font-medium">{c.displayName}</p>
               <p className="text-sm text-muted">{phoneBr(c.phoneE164) || c.email || "sem contato"}</p>
             </div>

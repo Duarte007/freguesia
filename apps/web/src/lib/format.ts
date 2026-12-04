@@ -15,3 +15,6 @@ export function centsToInput(cents: number | null | undefined): string {
   if (cents === null || cents === undefined) return "";
   return (cents / 100).toFixed(2).replace(".", ",");
 }
+
+/** "1 venda", "3 vendas". */
+export const salesCount = (n: number) => `${n} ${n === 1 ? "venda" : "vendas"}`;
