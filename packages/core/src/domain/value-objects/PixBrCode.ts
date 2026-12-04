@@ -41,7 +41,8 @@ export function normalizePixKey(type: PixKeyType, key: string): string {
       return k.replace(/\D/g, "");
     case "phone": {
       const digits = k.replace(/\D/g, "");
-      return `+${digits.startsWith("55") ? digits : `55${digits}`}`;
+      // 10-11 digits = national number (DDD + phone; DDD 55 exists). 12-13 already carry the country code.
+      return `+${digits.length >= 12 && digits.startsWith("55") ? digits : `55${digits}`}`;
     }
     case "email":
       return k.toLowerCase();
@@ -73,7 +74,7 @@ export function buildPixPayload(input: PixPayloadInput): string {
   const description = input.description ? clean(input.description, 40) : "";
 
   const account = field("00", "br.gov.bcb.pix") + field("01", key) + (description ? field("02", description) : "");
-  const amount = input.amountCents ? field("54", (input.amountCents / 100).toFixed(2)) : "";
+  const amount = input.amountCents ? field("54", `${Math.floor(input.amountCents / 100)}.${String(input.amountCents % 100).padStart(2, "0")}`) : "";
   const body =
     field("00", "01") +
     field("26", account) +

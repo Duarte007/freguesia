@@ -28,7 +28,7 @@ export function ReportPayment({ invoiceId, balance, today }: { invoiceId: string
             <Input name="paidOn" type="date" defaultValue={today} max={today} required />
           </Field>
         </div>
-        <Field label="Comprovante" hint="Foto ou PDF, até 5 MB.">
+        <Field label="Comprovante" hint="Foto ou PDF, até 4 MB.">
           <Input name="receipt" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required className="py-2" />
         </Field>
         <SubmitButton pending={pending} pendingText="Enviando…">

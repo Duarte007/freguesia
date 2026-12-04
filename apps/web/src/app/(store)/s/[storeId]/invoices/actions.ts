@@ -46,6 +46,7 @@ export async function closeInvoiceAction(storeId: string, _: ActionState, form: 
     if (!parsed.success) return firstError(parsed.error);
     const d = parsed.data;
     const amount = d.adjustmentKind === "none" ? 0 : (parseMoneyInput(d.adjustment) ?? 0);
+    if (d.adjustmentKind !== "none" && amount <= 0) return { error: "Informe o valor do desconto ou acréscimo." };
     invoiceId = await useCases.manageInvoices(ctx).close({
       storeId,
       storeCustomerId: d.storeCustomerId,

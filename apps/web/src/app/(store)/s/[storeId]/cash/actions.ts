@@ -37,8 +37,13 @@ export async function addCashEntryAction(storeId: string, _: ActionState, form: 
   return { ok: true, message: "Lançamento salvo." };
 }
 
-export async function removeCashEntryAction(storeId: string, entryId: string): Promise<void> {
-  const { ctx } = await requireStoreForWrite(id.parse(storeId));
-  await useCases.manageCash(ctx).remove(id.parse(entryId));
+export async function removeCashEntryAction(storeId: string, entryId: string): Promise<ActionState> {
+  try {
+    const { ctx } = await requireStoreForWrite(id.parse(storeId));
+    await useCases.manageCash(ctx).remove(id.parse(entryId));
+  } catch (e) {
+    return toActionError(e);
+  }
   revalidatePath(`/s/${storeId}/cash`);
+  return { ok: true };
 }

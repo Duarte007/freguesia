@@ -8,7 +8,7 @@
 
 - **Faturas:** fechar a fatura de um cliente (com desconto/acréscimo e vencimento) ou o mês inteiro de uma vez. Entram todas as vendas em aberto até o fim do mês escolhido. Venda faturada não pode ser cancelada.
 - **Pix:** QR Code e copia e cola (BR Code estático com o valor que falta pagar), a partir da chave cadastrada nos Ajustes.
-- **Pagamentos:** o cliente informa o pagamento com comprovante (foto ou PDF, até 5 MB, guardado em bucket privado). A dona confirma ou recusa com motivo. A dona também registra pagamento sem comprovante (dinheiro, Pix ou outro), que já entra confirmado.
+- **Pagamentos:** o cliente informa o pagamento com comprovante (foto ou PDF, até 4 MB, guardado em bucket privado). A dona confirma ou recusa com motivo. A dona também registra pagamento sem comprovante (dinheiro, Pix ou outro), que já entra confirmado.
 - **Caixa:** cada pagamento confirmado vira uma entrada automática. A dona lança despesas (ingredientes, embalagens, gás, entrega, outra) e outras entradas. Totais do mês: entradas, saídas e resultado.
 - **Email (fila + cron):** fatura emitida (cliente), pagamento informado (dona), pagamento recusado (cliente), fatura quitada (os dois). A fila é processada logo depois de cada ação e por um cron diário, que também marca faturas vencidas.
 - **Navegação da loja:** Início · Clientes · Vender · Faturas · Mais (Vendas, Cardápio, Caixa, Ajustes).

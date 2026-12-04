@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import type { Invoice } from "../../domain/entities/Invoice";
+import type { Invoice, Payment } from "../../domain/entities/Invoice";
 import { DateTime, FixedClock } from "../../shared/date";
 import type { InvoiceRepository } from "../ports/InvoiceRepository";
 import type { EmailMessage, InvoiceNotificationContext, OutboxEvent } from "../ports/Notifications";
@@ -12,11 +12,12 @@ const invoice: Invoice = {
   issuedAt: "2026-12-01T12:00:00Z", dueDate: "2026-12-31", paidAt: null, cancelledAt: null, cancelReason: null,
 };
 
-function fakeRepo(found: Invoice | null = invoice) {
+function fakeRepo(found: Invoice | null = invoice, pending: Payment[] = []) {
   const calls: Record<string, unknown[]> = {};
   const rec = (k: string) => (...a: unknown[]) => { calls[k] = a; return Promise.resolve("id" as never); };
   const repo = {
     findById: () => Promise.resolve(found),
+    payments: () => Promise.resolve(pending),
     reportPayment: rec("reportPayment"),
     registerOwnerPayment: rec("registerOwnerPayment"),
     close: rec("close"),
@@ -26,7 +27,12 @@ function fakeRepo(found: Invoice | null = invoice) {
 }
 const storage = () => {
   const uploads: string[] = [];
-  return { uploads, s: { upload: async (p: string) => void uploads.push(p), signedUrl: async () => null } };
+  const removed: string[] = [];
+  return {
+    uploads,
+    removed,
+    s: { upload: async (p: string) => void uploads.push(p), remove: async (p: string) => void removed.push(p), signedUrl: async () => null },
+  };
 };
 const png = { bytes: new Uint8Array([1, 2, 3]), contentType: "image/png" };
 
@@ -51,6 +57,26 @@ describe("ReportPayment", () => {
     await expect(uc.execute({ invoiceId: "inv1", amountCents: 100, paidOn: "2026-12-04", receipt: { ...png, contentType: "text/html" } })).rejects.toThrow("PDF");
     await expect(new ReportPayment(fakeRepo(null).repo, st.s, () => "r").execute({ invoiceId: "x", amountCents: 1, paidOn: "2026-12-04", receipt: png })).rejects.toThrow("não encontrada");
     expect(st.uploads).toEqual([]);
+  });
+});
+
+describe("ReportPayment pending and cleanup", () => {
+  afterEach(() => DateTime.resetClock());
+
+  it("counts payments waiting for review against the balance", async () => {
+    DateTime.useClock(FixedClock.at("2026-12-04T15:00:00Z"));
+    const reported = { id: "p1", status: "reported", amountCents: 4000 } as Payment;
+    const uc = new ReportPayment(fakeRepo(invoice, [reported]).repo, storage().s, () => "r");
+    await expect(uc.execute({ invoiceId: "inv1", amountCents: 1001, paidOn: "2026-12-04", receipt: png })).rejects.toThrow("saldo");
+  });
+
+  it("removes the uploaded receipt when saving the payment fails", async () => {
+    DateTime.useClock(FixedClock.at("2026-12-04T15:00:00Z"));
+    const { repo } = fakeRepo();
+    (repo as { reportPayment: unknown }).reportPayment = () => Promise.reject(new Error("db"));
+    const st = storage();
+    await expect(new ReportPayment(repo, st.s, () => "r1").execute({ invoiceId: "inv1", amountCents: 100, paidOn: "2026-12-04", receipt: png })).rejects.toThrow("db");
+    expect(st.removed).toEqual(["st1/inv1/r1.png"]);
   });
 });
 

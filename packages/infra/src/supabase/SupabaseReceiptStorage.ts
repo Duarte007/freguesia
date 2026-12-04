@@ -14,6 +14,10 @@ export class SupabaseReceiptStorage implements ReceiptStorage {
     if (error) throw new DomainError("storage_error", "Não foi possível enviar o comprovante. Tente de novo.");
   }
 
+  async remove(path: string): Promise<void> {
+    await this.service.storage.from(this.bucket).remove([path]);
+  }
+
   async signedUrl(path: string, expiresInSeconds = 600): Promise<string | null> {
     const { data, error } = await this.service.storage.from(this.bucket).createSignedUrl(path, expiresInSeconds);
     return error ? null : data.signedUrl;

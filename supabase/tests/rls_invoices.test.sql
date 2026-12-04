@@ -1,6 +1,6 @@
 -- Phase 2 tests: invoices, payments, cash book and outbox.
 begin;
-select plan(44);
+select plan(45);
 
 insert into public.users (id, clerk_user_id, name, platform_role) values
   ('00000000-0000-0000-0000-000000000001', 'user_tia', 'Tia', 'store_owner'),
@@ -92,6 +92,9 @@ select lives_ok($$ select public.report_payment((select id from public.invoices 
   '10000000-0000-0000-0000-000000000001/' || (select id from public.invoices where number = 1) || '/r.png') $$,
   'Ana reports a partial payment with a receipt');
 select is((select status::text from public.invoices where number = 1), 'payment_reported', 'invoice shows payment reported');
+select throws_ok($$ select public.report_payment((select id from public.invoices where number = 1), 5000, (now() at time zone 'America/Sao_Paulo')::date,
+  '10000000-0000-0000-0000-000000000001/' || (select id from public.invoices where number = 1) || '/r2.png') $$,
+  'P0001', 'o valor é maior que o saldo da fatura', 'payments waiting for review count against the balance');
 select throws_ok($$ select public.review_payment((select id from public.payments limit 1), true) $$, '42501', null,
   'customer cannot confirm her own payment');
 select throws_ok($$ insert into public.cash_entries (store_id, kind, category, amount_cents, occurred_on)

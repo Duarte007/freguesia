@@ -64,7 +64,7 @@ export function RegisterPayment({ storeId, invoiceId, balance, today }: { storeI
         <Field label="Observação">
           <Input name="note" maxLength={200} placeholder="Opcional" />
         </Field>
-        <Field label="Comprovante" hint="Opcional. Foto ou PDF até 5 MB.">
+        <Field label="Comprovante" hint="Opcional. Foto ou PDF até 4 MB.">
           <Input name="receipt" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="py-2" />
         </Field>
         <SubmitButton pending={pending}>Registrar pagamento</SubmitButton>

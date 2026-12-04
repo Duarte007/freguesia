@@ -36,6 +36,8 @@ describe("PixBrCode", () => {
     expect(normalizePixKey("cpf", "123.456.789-09")).toBe("12345678909");
     expect(normalizePixKey("email", " Tia@Email.com ")).toBe("tia@email.com");
     expect(normalizePixKey("phone", "+55 31 98888-1234")).toBe("+5531988881234");
+    expect(normalizePixKey("phone", "(55) 99999-1234")).toBe("+5555999991234");
+    expect(normalizePixKey("phone", "55 55 99999-1234")).toBe("+5555999991234");
   });
 
   it("requires key, receiver and a positive amount", () => {

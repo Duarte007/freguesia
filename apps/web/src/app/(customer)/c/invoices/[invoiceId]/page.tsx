@@ -12,6 +12,17 @@ import { CopyPix, ReportPayment } from "./report-payment";
 
 export const metadata = { title: "Fatura" };
 
+/** null when the store's Pix data can't form a valid code (the page then asks to arrange payment). */
+async function pixFor(input: Parameters<typeof buildPixPayload>[0]): Promise<{ code: string; svg: string } | null> {
+  try {
+    const code = buildPixPayload(input);
+    return { code, svg: await QRCode.toString(code, { type: "svg", margin: 1, errorCorrectionLevel: "M" }) };
+  } catch (e) {
+    console.error("pix", e);
+    return null;
+  }
+}
+
 async function Detail({ invoiceId }: { invoiceId: string }) {
   const ctx = await requireArea("customer");
   // RLS: a customer only finds their own invoices
@@ -34,7 +45,7 @@ async function Detail({ invoiceId }: { invoiceId: string }) {
 
   let pix: { code: string; svg: string } | null = null;
   if (canPay && info?.pixKey && info.pixKeyType && info.pixReceiverName && info.pixReceiverCity) {
-    const code = buildPixPayload({
+    pix = await pixFor({
       keyType: info.pixKeyType,
       key: info.pixKey,
       receiverName: info.pixReceiverName,
@@ -42,7 +53,6 @@ async function Detail({ invoiceId }: { invoiceId: string }) {
       amountCents: toPay,
       txid: `FAT${invoice.number}`,
     });
-    pix = { code, svg: await QRCode.toString(code, { type: "svg", margin: 1, errorCorrectionLevel: "M" }) };
   }
 
   return (
@@ -113,7 +123,7 @@ async function Detail({ invoiceId }: { invoiceId: string }) {
         </Card>
       ) : canPay ? (
         <p className="rounded-xl border border-border px-3 py-2 text-sm text-muted">
-          A loja ainda não cadastrou a chave Pix. Combine o pagamento com ela.
+          A loja ainda não tem um Pix válido cadastrado. Combine o pagamento com ela.
         </p>
       ) : null}
 

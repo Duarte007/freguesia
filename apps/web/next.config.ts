@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   experimental: {
-    // payment receipts (up to 5 MB) are uploaded through Server Actions
+    // payment receipts (up to 4 MB, under the 4.5 MB Vercel request limit) are uploaded through Server Actions
     serverActions: { bodySizeLimit: "6mb" },
   },
   transpilePackages: ["@freguesia/core", "@freguesia/infra"],

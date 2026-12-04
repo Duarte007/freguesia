@@ -1,4 +1,5 @@
 import { DateTime } from "@freguesia/core/date";
+import { DomainError } from "@freguesia/core";
 import type { AddCashEntryInput, CashCategory, CashEntry, CashKind, CashRepository, CashSummary } from "@freguesia/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { check } from "./errors";
@@ -65,6 +66,6 @@ export class SupabaseCashRepository implements CashRepository {
     const rows = check(
       await this.db.from("cash_entries").update({ deleted_at: DateTime.now().toISO() }).eq("id", entryId).is("payment_id", null).select("id"),
     ) as unknown[];
-    if (rows.length === 0) throw new Error("cash entry not found or automatic");
+    if (rows.length === 0) throw new DomainError("cash.not_found", "Lançamento não encontrado ou automático.");
   }
 }

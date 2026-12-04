@@ -1,4 +1,4 @@
-import { CASH_EXPENSE_CATEGORIES, CASH_INCOME_CATEGORIES, type PaymentMethod } from "../../domain/entities/Invoice";
+import { CASH_EXPENSE_CATEGORIES, CASH_INCOME_CATEGORIES, acceptsPayment, invoiceBalanceCents, type PaymentMethod } from "../../domain/entities/Invoice";
 import { DateTime } from "../../shared/date";
 import { DomainError } from "../../shared/result";
 import type { AddCashEntryInput, CashRepository } from "../ports/CashRepository";
@@ -13,7 +13,8 @@ export const RECEIPT_TYPES: Record<string, string> = {
   "image/webp": "webp",
   "application/pdf": "pdf",
 };
-export const RECEIPT_MAX_BYTES = 5 * 1024 * 1024;
+/** 4 MB: Vercel caps function request bodies at 4.5 MB. */
+export const RECEIPT_MAX_BYTES = 4 * 1024 * 1024;
 
 export interface ReceiptFile {
   bytes: Uint8Array;
@@ -38,13 +39,23 @@ function validateReceipt(file: ReceiptFile): string {
   const ext = RECEIPT_TYPES[file.contentType];
   if (!ext) throw new DomainError("receipt.invalid_type", "Envie uma foto (JPG, PNG ou WebP) ou um PDF.");
   if (file.bytes.byteLength === 0) throw new DomainError("receipt.empty", "O arquivo está vazio.");
-  if (file.bytes.byteLength > RECEIPT_MAX_BYTES) throw new DomainError("receipt.too_large", "O arquivo passa de 5 MB.");
+  if (file.bytes.byteLength > RECEIPT_MAX_BYTES) throw new DomainError("receipt.too_large", "O arquivo passa de 4 MB.");
   return ext;
 }
 
 /** "store/invoice/<random>.<ext>": the database checks the first two segments. */
 function receiptPath(storeId: string, invoiceId: string, ext: string, randomId: string): string {
   return `${storeId}/${invoiceId}/${randomId}.${ext}`;
+}
+
+/** Saves the payment; if that fails, the uploaded receipt is removed so no orphan file stays behind. */
+async function withReceiptCleanup<T>(storage: ReceiptStorage, path: string | null, save: () => Promise<T>): Promise<T> {
+  try {
+    return await save();
+  } catch (e) {
+    if (path) await storage.remove(path).catch(() => {});
+    throw e;
+  }
 }
 
 /** Owner side: closing invoices and handling payments. */
@@ -92,20 +103,29 @@ export class ManageInvoices {
   }): Promise<string> {
     assertAmount(input.amountCents);
     assertPaidOn(input.paidOn);
+    const ext = input.receipt ? validateReceipt(input.receipt) : null;
+    // RLS: only members find the invoice; check before storing anything
+    const invoice = await this.invoices.findById(input.invoiceId);
+    if (!invoice || invoice.storeId !== input.storeId) throw new DomainError("invoice.not_found", "Fatura não encontrada.");
+    if (!acceptsPayment(invoice.status)) throw new DomainError("invoice.closed", "Esta fatura não aceita pagamento.");
+    if (input.amountCents > invoiceBalanceCents(invoice)) {
+      throw new DomainError("payment.above_balance", "O valor é maior que o saldo da fatura.");
+    }
     let path: string | null = null;
-    if (input.receipt) {
-      const ext = validateReceipt(input.receipt);
+    if (input.receipt && ext) {
       path = receiptPath(input.storeId, input.invoiceId, ext, this.newId());
       await this.storage.upload(path, input.receipt.bytes, input.receipt.contentType);
     }
-    return this.invoices.registerOwnerPayment({
-      invoiceId: input.invoiceId,
-      amountCents: input.amountCents,
-      paidOn: input.paidOn,
-      method: input.method,
-      note: input.note?.trim() || null,
-      receiptPath: path,
-    });
+    return withReceiptCleanup(this.storage, path, () =>
+      this.invoices.registerOwnerPayment({
+        invoiceId: input.invoiceId,
+        amountCents: input.amountCents,
+        paidOn: input.paidOn,
+        method: input.method,
+        note: input.note?.trim() || null,
+        receiptPath: path,
+      }),
+    );
   }
 }
 
@@ -127,12 +147,18 @@ export class ReportPayment {
     if (invoice.status === "paid" || invoice.status === "cancelled") {
       throw new DomainError("invoice.closed", "Esta fatura não aceita pagamento.");
     }
-    if (input.amountCents > invoice.totalCents - invoice.paidCents) {
+    // payments still waiting for the owner's review count against the balance
+    const pending = (await this.invoices.payments(invoice.id))
+      .filter((p) => p.status === "reported")
+      .reduce((a, p) => a + p.amountCents, 0);
+    if (input.amountCents + pending > invoiceBalanceCents(invoice)) {
       throw new DomainError("payment.above_balance", "O valor é maior que o saldo da fatura.");
     }
     const path = receiptPath(invoice.storeId, invoice.id, ext, this.newId());
     await this.storage.upload(path, input.receipt.bytes, input.receipt.contentType);
-    return this.invoices.reportPayment({ invoiceId: invoice.id, amountCents: input.amountCents, paidOn: input.paidOn, receiptPath: path });
+    return withReceiptCleanup(this.storage, path, () =>
+      this.invoices.reportPayment({ invoiceId: invoice.id, amountCents: input.amountCents, paidOn: input.paidOn, receiptPath: path }),
+    );
   }
 }
 
