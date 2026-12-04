@@ -12,6 +12,7 @@ import { CustomerForm } from "../customer-form";
 import { CloseInvoice } from "./close-invoice";
 import { DeleteCustomer } from "./delete-customer";
 import { InviteLink } from "./invite-link";
+import { BackLink } from "@/components/ui/back-link";
 
 export const metadata = { title: "Cliente" };
 
@@ -125,7 +126,7 @@ async function Detail({ storeId, customerId, edit }: { storeId: string; customer
             return (
               <div key={month} className="grid gap-1">
                 <div className="flex justify-between text-sm">
-                  <span className="font-medium capitalize">{DateTime.parse(`${month}-01`).format("MM/YYYY")}</span>
+                  <span className="font-medium first-letter:uppercase">{monthLabel(month)}</span>
                   <span className="text-muted">{brl(total)}</span>
                 </div>
                 <Card className="divide-y divide-border p-0">
@@ -148,9 +149,7 @@ async function PageBody({ params, searchParams }: PageProps<"/s/[storeId]/custom
   const edit = Boolean((await searchParams).edit);
   return (
     <div className="grid gap-5">
-      <Link href={edit ? `/s/${storeId}/customers/${customerId}` : `/s/${storeId}/customers`} className="text-sm text-muted">
-        ← {edit ? "Voltar" : "Clientes"}
-      </Link>
+      <BackLink href={edit ? `/s/${storeId}/customers/${customerId}` : `/s/${storeId}/customers`}>{edit ? "Voltar" : "Clientes"}</BackLink>
       <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-foreground/5" />}>
         <Detail storeId={storeId} customerId={customerId} edit={edit} />
       </Suspense>

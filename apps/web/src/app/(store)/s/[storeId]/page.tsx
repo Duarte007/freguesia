@@ -33,17 +33,17 @@ async function Dashboard({ storeId }: { storeId: string }) {
       <section className="grid grid-cols-3 gap-2">
         <Card className="p-3">
           <p className="text-xs text-muted">Hoje</p>
-          <p className="text-lg font-semibold">{brl(today.totalCents)}</p>
+          <p className="whitespace-nowrap text-base font-semibold tracking-tight">{brl(today.totalCents)}</p>
           <p className="text-xs text-muted">{salesCount(today.confirmedOrders)}</p>
         </Card>
         <Card className="p-3">
           <p className="text-xs text-muted">No mês</p>
-          <p className="text-lg font-semibold">{brl(month.totalCents)}</p>
+          <p className="whitespace-nowrap text-base font-semibold tracking-tight">{brl(month.totalCents)}</p>
           <p className="text-xs text-muted">{salesCount(month.confirmedOrders)}</p>
         </Card>
         <Card className="p-3">
           <p className="text-xs text-muted">A receber</p>
-          <p className="text-lg font-semibold text-brand">{brl(owed)}</p>
+          <p className="whitespace-nowrap text-base font-semibold tracking-tight text-brand">{brl(owed)}</p>
           <p className={`text-xs ${overdue ? "text-danger" : "text-muted"}`}>
             {overdue ? `${overdue} fatura(s) vencida(s)` : "fiado + faturas"}
           </p>

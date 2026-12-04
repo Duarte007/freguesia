@@ -91,14 +91,32 @@ async function MyPurchases() {
   );
 }
 
+/** Store owners also buy on credit elsewhere: give them a way back to their store. */
+async function MyStoreLink() {
+  const ctx = await requireArea("customer");
+  if (ctx.user.platformRole === "customer") return null;
+  const stores = await ctx.stores.listMine();
+  if (stores.length === 0) return null;
+  return (
+    <Link href="/s" className="rounded-lg px-2 py-1 text-sm font-medium text-brand hover:bg-brand-soft">
+      {stores.length > 1 ? "Minhas lojas" : "Minha loja"}
+    </Link>
+  );
+}
+
 export default function Page() {
   return (
     <main className="mx-auto grid max-w-xl gap-5 px-4 py-6">
       <header className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold tracking-tight">Minhas compras</h1>
-        <Suspense fallback={<span className="size-7" />}>
-          <UserButton />
-        </Suspense>
+        <div className="flex items-center gap-2">
+          <Suspense fallback={null}>
+            <MyStoreLink />
+          </Suspense>
+          <Suspense fallback={<span className="size-7" />}>
+            <UserButton />
+          </Suspense>
+        </div>
       </header>
       <Suspense fallback={<div className="h-64 animate-pulse rounded-2xl bg-foreground/5" />}>
         <MyPurchases />

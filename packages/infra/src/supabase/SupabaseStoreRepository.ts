@@ -63,6 +63,13 @@ export class SupabaseStoreRepository implements StoreRepository {
     return rows.map(toStore);
   }
 
+  async listReadable(limit: number): Promise<Store[]> {
+    const rows = check(
+      await this.db.from("stores").select(COLS).is("deleted_at", null).order("created_at", { ascending: false }).limit(limit),
+    ) as unknown as StoreRow[];
+    return rows.map(toStore);
+  }
+
   async findById(id: string): Promise<Store | null> {
     const row = check(await this.db.from("stores").select(COLS).eq("id", id).is("deleted_at", null).maybeSingle<StoreRow>());
     return row ? toStore(row) : null;

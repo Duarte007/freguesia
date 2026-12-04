@@ -42,6 +42,9 @@ export class InMemoryStores implements StoreRepository {
   async listMine() {
     return this.rows;
   }
+  async listReadable(limit: number) {
+    return this.rows.slice(0, limit);
+  }
   async findById(id: string) {
     return this.rows.find((s) => s.id === id) ?? null;
   }

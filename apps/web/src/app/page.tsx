@@ -1,6 +1,17 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { Show, SignInButton, UserButton } from "@clerk/nextjs";
+import { appContext } from "@/server/container";
+
+async function AdminLink() {
+  const ctx = await appContext();
+  if (ctx?.user.platformRole !== "super_admin") return null;
+  return (
+    <Link href="/admin" className="flex h-12 items-center justify-center rounded-xl border border-foreground/20 font-medium">
+      Painel do admin
+    </Link>
+  );
+}
 
 export default function Home() {
   return (
@@ -37,6 +48,7 @@ export default function Home() {
           <Link href="/s" className="flex h-12 items-center justify-center rounded-xl border border-foreground/20 font-medium">
             Minha loja
           </Link>
+          <AdminLink />
         </Show>
       </nav>
       </Suspense>

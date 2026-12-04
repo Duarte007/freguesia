@@ -6,6 +6,7 @@ import { Field, FormMessage, Input } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { useFormAction } from "@/lib/use-form-action";
 import { reportPaymentAction } from "./actions";
+import { FileInput } from "@/components/ui/file-input";
 
 export function ReportPayment({ invoiceId, balance, today }: { invoiceId: string; balance: string; today: string }) {
   const { state, action, onSubmit, pending } = useFormAction(reportPaymentAction.bind(null, invoiceId));
@@ -29,7 +30,7 @@ export function ReportPayment({ invoiceId, balance, today }: { invoiceId: string
           </Field>
         </div>
         <Field label="Comprovante" hint="Foto ou PDF, até 4 MB.">
-          <Input name="receipt" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" required className="py-2" />
+          <FileInput name="receipt" accept="image/jpeg,image/png,image/webp,application/pdf" required />
         </Field>
         <SubmitButton pending={pending} pendingText="Enviando…">
           Enviar comprovante

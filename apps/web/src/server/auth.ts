@@ -1,6 +1,7 @@
 import "server-only";
 import { canAccessArea, DomainError, type AppArea, type Store } from "@freguesia/core";
 import { notFound, redirect } from "next/navigation";
+import { cache } from "react";
 import { appContext, type AppContext } from "./container";
 
 /**
@@ -20,7 +21,9 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
  * Requires store membership. A super admin who is not a member can open any store in read-only
  * mode (support): RLS lets them read every store, and `readOnly` blocks writes in Server Actions.
  */
-export async function requireStore(storeId: string): Promise<{ ctx: AppContext; store: Store; readOnly: boolean }> {
+export const requireStore = cache(async function requireStore(
+  storeId: string,
+): Promise<{ ctx: AppContext; store: Store; readOnly: boolean }> {
   if (!UUID.test(storeId)) notFound();
   const ctx = await requireArea("store");
   const mine = await ctx.stores.listMine();
@@ -31,7 +34,7 @@ export async function requireStore(storeId: string): Promise<{ ctx: AppContext; 
     if (store) return { ctx, store, readOnly: true };
   }
   notFound();
-}
+});
 
 /** Like requireStore, for writes: blocks impersonation and the super admin's read-only view. */
 export async function requireStoreForWrite(storeId: string): Promise<{ ctx: AppContext; store: Store }> {
