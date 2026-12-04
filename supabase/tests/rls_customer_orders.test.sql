@@ -1,6 +1,6 @@
 -- Phase 4 tests: orders placed by customers through the app and the store's review.
 begin;
-select plan(20);
+select plan(22);
 
 insert into public.users (id, clerk_user_id, name, email, platform_role) values
   ('00000000-0000-0000-0000-000000000001', 'user_tia', 'Tia', 'tia@x.com', 'store_owner'),
@@ -19,6 +19,11 @@ insert into public.products (id, store_id, name, is_active) values
 insert into public.product_variants (id, product_id, store_id, name, price_cents, is_default) values
   ('40000000-0000-0000-0000-000000000001', '30000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', 'P', 2000, true),
   ('40000000-0000-0000-0000-000000000003', '30000000-0000-0000-0000-000000000003', '10000000-0000-0000-0000-000000000003', 'Único', 800, true);
+
+-- Bia is already in the store's notebook (no account linked yet), and was removed from "outro".
+insert into public.store_customers (id, store_id, user_id, display_name, email, deleted_at) values
+  ('20000000-0000-0000-0000-000000000009', '10000000-0000-0000-0000-000000000001', null, 'Bia do caderno', 'BIA@x.com', null::timestamptz),
+  ('20000000-0000-0000-0000-000000000008', '10000000-0000-0000-0000-000000000003', '00000000-0000-0000-0000-000000000003', 'Bia', null, now());
 
 create function pg_temp.login(sub text) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', sub, 'role', 'authenticated')::text, true);
@@ -70,10 +75,18 @@ select public.place_order('10000000-0000-0000-0000-000000000001', '[{"variant_id
 select lives_ok($$ select public.cancel_my_order((select id from public.orders where status = 'pending')) $$, 'the customer cancels a pending order');
 select throws_ok($$ select public.cancel_my_order((select id from t_order)) $$, 'P0001', null, 'a confirmed order cannot be cancelled by the customer');
 
+select pg_temp.login('user_bia');
+select public.place_order('10000000-0000-0000-0000-000000000001', '[{"variant_id":"40000000-0000-0000-0000-000000000001","quantity":1}]');
+select is((select store_customer_id from public.orders where created_by = '00000000-0000-0000-0000-000000000003'),
+  '20000000-0000-0000-0000-000000000009'::uuid, 'the order links the existing customer record with the same email');
+select throws_ok($$ select public.place_order('10000000-0000-0000-0000-000000000003',
+  '[{"variant_id":"40000000-0000-0000-0000-000000000003","quantity":1}]') $$, 'P0001', null,
+  'a customer the store removed cannot come back by ordering');
+
 reset role;
 set local role service_role;
 select is((select array_agg(type order by type)::text from public.outbox_events where type like 'order.%'),
-  '{order.confirmed,order.placed,order.placed}', 'placing and accepting orders queue notifications');
+  '{order.confirmed,order.placed,order.placed,order.placed}', 'placing and accepting orders queue notifications');
 select is((select count(*)::int from public.v_customer_balance where unbilled_cents = 3500), 1, 'only the confirmed order counts in the balance');
 
 select * from finish();

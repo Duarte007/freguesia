@@ -66,9 +66,15 @@ export function SettingsForm({ store }: { store: Store }) {
         <fieldset className="grid gap-2">
           <legend className="mb-1.5 text-sm font-medium">Cor da loja</legend>
           <div className="flex flex-wrap gap-2">
+            <label className="cursor-pointer" title="Padrão">
+              <input type="radio" name="brandColor" value="" defaultChecked={!store.brandColor} className="peer sr-only" />
+              <span className="grid h-9 place-items-center rounded-full border border-border px-3 text-sm ring-offset-2 ring-offset-surface peer-checked:ring-2 peer-checked:ring-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-brand">
+                Padrão
+              </span>
+            </label>
             {BRAND_COLORS.map((color) => (
               <label key={color} className="cursor-pointer" title={color}>
-                <input type="radio" name="brandColor" value={color} defaultChecked={(store.brandColor ?? BRAND_COLORS[0]) === color} className="peer sr-only" />
+                <input type="radio" name="brandColor" value={color} defaultChecked={store.brandColor === color} className="peer sr-only" />
                 <span
                   className="block size-9 rounded-full ring-offset-2 ring-offset-surface peer-checked:ring-2 peer-checked:ring-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-brand"
                   style={{ backgroundColor: color }}

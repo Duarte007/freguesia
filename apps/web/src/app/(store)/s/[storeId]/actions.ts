@@ -204,8 +204,8 @@ const storeSchema = z.object({
     .regex(/^(#[0-9a-fA-F]{6})?$/, "Cor inválida.")
     .optional()
     .transform((v) => v || null),
-  opensAt: z.string().regex(/^(\d{2}:\d{2})?$/).optional(),
-  closesAt: z.string().regex(/^(\d{2}:\d{2})?$/).optional(),
+  opensAt: z.string().regex(/^(\d{2}:\d{2})?$/, "Horário inválido.").optional(),
+  closesAt: z.string().regex(/^(\d{2}:\d{2})?$/, "Horário inválido.").optional(),
 });
 
 export async function updateStoreAction(storeId: string, _: ActionState, form: FormData): Promise<ActionState> {

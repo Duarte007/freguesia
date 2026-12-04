@@ -24,8 +24,9 @@ export async function reviewOrderAction(storeId: string, orderId: string, _: Act
       orderId: z.string().uuid().parse(orderId),
       accept: d.decision === "accept",
       reason: d.reason || null,
-      deliveryFeeCents: parseMoneyInput(d.deliveryFee),
-      discountCents: parseMoneyInput(d.discount),
+      // the fields exist only in "Ajustar valores": there, a cleared field means zero
+      deliveryFeeCents: d.deliveryFee === undefined ? null : (parseMoneyInput(d.deliveryFee) ?? 0),
+      discountCents: d.discount === undefined ? null : (parseMoneyInput(d.discount) ?? 0),
     });
     processOutboxAfterResponse();
   } catch (e) {

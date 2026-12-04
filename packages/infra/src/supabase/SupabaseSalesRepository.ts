@@ -131,6 +131,7 @@ export class SupabaseSalesRepository implements SalesRepository {
     if (filter.storeCustomerId) q = q.eq("store_customer_id", filter.storeCustomerId);
     if (filter.invoiceId) q = q.eq("invoice_id", filter.invoiceId);
     if (filter.statuses) q = q.in("status", filter.statuses);
+    if (filter.salesOnly) q = q.in("status", ["confirmed", "cancelled"]).or("source.eq.owner,reviewed_by.not.is.null");
     if (filter.source) q = q.eq("source", filter.source);
     if (filter.from) q = q.gte("ordered_at", filter.from);
     if (filter.to) q = q.lt("ordered_at", filter.to);

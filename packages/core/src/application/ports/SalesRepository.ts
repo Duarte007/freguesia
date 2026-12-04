@@ -32,6 +32,11 @@ export interface ReviewOrderInput {
 
 export interface ListOrdersFilter {
   storeId?: string;
+  /**
+   * Sales history: confirmed sales and cancelled ones that were real sales (app orders the store
+   * never accepted stay out).
+   */
+  salesOnly?: boolean;
   /** Only these statuses (default: all). */
   statuses?: OrderStatus[];
   /** Only orders placed through the app (`customer`) or by the store (`owner`). */

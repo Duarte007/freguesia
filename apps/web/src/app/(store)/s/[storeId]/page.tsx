@@ -1,4 +1,3 @@
-import { SALE_STATUSES } from "@/lib/orders";
 import { DateTime } from "@freguesia/core";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -14,7 +13,7 @@ async function Dashboard({ storeId }: { storeId: string }) {
   const { ctx, store } = await requireStore(storeId);
   const now = DateTime.now();
   const [recent, month, today, balances, customers, products, pendingOrders] = await Promise.all([
-    ctx.sales.list({ storeId, statuses: SALE_STATUSES, limit: 5 }),
+    ctx.sales.list({ storeId, salesOnly: true, limit: 5 }),
     ctx.sales.summary(storeId, now.startOfMonth().toISO(), now.addMonths(1).startOfMonth().toISO()),
     ctx.sales.summary(storeId, now.startOfDay().toISO(), now.addDays(1).startOfDay().toISO()),
     ctx.customers.balances(storeId),

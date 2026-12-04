@@ -1,4 +1,3 @@
-import { SALE_STATUSES } from "@/lib/orders";
 import { DateTime, invoiceBalanceCents } from "@freguesia/core";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -26,7 +25,7 @@ async function Detail({ storeId, customerId, edit }: { storeId: string; customer
   if (edit) return <CustomerForm storeId={storeId} customer={customer} defaultTerm={store.defaultPaymentTermDays} />;
 
   const [orders, balances, invoices] = await Promise.all([
-    ctx.sales.list({ storeId, storeCustomerId: customerId, statuses: SALE_STATUSES, limit: HISTORY_LIMIT }),
+    ctx.sales.list({ storeId, storeCustomerId: customerId, salesOnly: true, limit: HISTORY_LIMIT }),
     ctx.customers.balances(storeId),
     ctx.invoices.list({ storeId, storeCustomerId: customerId, limit: 12 }),
   ]);

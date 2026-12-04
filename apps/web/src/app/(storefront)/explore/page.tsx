@@ -12,6 +12,16 @@ export const metadata = { title: "Explorar lojas" };
 
 type Search = { q?: string; cuisine?: string; neighborhood?: string; open?: string };
 
+/** One string per param (repeated keys arrive as arrays). */
+async function readSearch(searchParams: Promise<Record<string, string | string[] | undefined>>): Promise<Search> {
+  const sp = await searchParams;
+  const one = (k: string) => {
+    const v = sp[k];
+    return (Array.isArray(v) ? v[0] : v)?.slice(0, 80) || undefined;
+  };
+  return { q: one("q"), cuisine: one("cuisine"), neighborhood: one("neighborhood"), open: one("open") };
+}
+
 function chipHref(current: Search, patch: Partial<Search>) {
   const next = new URLSearchParams();
   for (const [k, v] of Object.entries({ ...current, ...patch })) if (v) next.set(k, v);
@@ -104,7 +114,7 @@ async function Results({ searchParams }: { searchParams: Promise<Search> }) {
           ) : null
         }
       >
-        {filtered ? "Tente outro nome, prato ou neighborhood." : "Quando uma loja abrir as portas para todo mundo, ela aparece aqui."}
+        {filtered ? "Tente outro nome, prato ou bairro." : "Quando uma loja abrir as portas para todo mundo, ela aparece aqui."}
       </EmptyState>
     );
   return (
@@ -128,7 +138,7 @@ const ListSkeleton = () => (
 );
 
 export default function ExplorePage({ searchParams }: PageProps<"/explore">) {
-  const sp = searchParams as Promise<Search>;
+  const sp = readSearch(searchParams);
   return (
     <main className="mx-auto grid max-w-xl gap-5 px-4 py-6">
       <header className="flex items-center justify-between">
