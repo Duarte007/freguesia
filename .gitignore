@@ -1,0 +1,15 @@
+node_modules/
+.next/
+out/
+dist/
+coverage/
+.turbo/
+*.log
+.env
+.env.local
+.env.*.local
+.vercel
+supabase/.temp/
+playwright-report/
+test-results/
+.DS_Store
