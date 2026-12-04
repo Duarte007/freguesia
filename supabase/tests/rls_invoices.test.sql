@@ -141,7 +141,7 @@ select is((select count(*)::int from public.orders where store_customer_id = '20
   'the cancelled invoice releases its sales');
 
 reset role;
-select bag_eq($$ select type from public.outbox_events $$,
+select bag_eq($$ select type from public.outbox_events where type <> 'receipt.validate' $$,
   $$ select unnest(array['invoice.issued', 'invoice.issued', 'invoice.issued', 'payment.reported', 'invoice.paid']) $$,
   'events are enqueued in the outbox');
 

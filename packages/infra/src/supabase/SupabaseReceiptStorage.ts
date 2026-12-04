@@ -18,8 +18,19 @@ export class SupabaseReceiptStorage implements ReceiptStorage {
     await this.service.storage.from(this.bucket).remove([path]);
   }
 
+  async download(path: string): Promise<{ bytes: Uint8Array; mimeType: string } | null> {
+    const { data, error } = await this.service.storage.from(this.bucket).download(path);
+    if (error || !data) return null;
+    return { bytes: new Uint8Array(await data.arrayBuffer()), mimeType: data.type || mimeFromPath(path) };
+  }
+
   async signedUrl(path: string, expiresInSeconds = 600): Promise<string | null> {
     const { data, error } = await this.service.storage.from(this.bucket).createSignedUrl(path, expiresInSeconds);
     return error ? null : data.signedUrl;
   }
+}
+
+function mimeFromPath(path: string): string {
+  const ext = path.split(".").pop()?.toLowerCase();
+  return ext === "pdf" ? "application/pdf" : ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg";
 }

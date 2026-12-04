@@ -62,6 +62,7 @@ export class InMemoryStores implements StoreRepository {
       defaultPaymentTermDays: 30,
       defaultDeliveryFeeCents: 0,
       acceptsCustomerOrders: false,
+      autoConfirmReceipts: false,
     };
     this.rows.push(store);
     return store;

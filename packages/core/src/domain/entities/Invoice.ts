@@ -1,3 +1,4 @@
+import type { ExtractedReceipt, RuleResult, Verdict } from "../receipts/ReceiptValidation";
 export type InvoiceStatus = "open" | "payment_reported" | "partially_paid" | "paid" | "overdue" | "cancelled";
 export type PaymentMethod = "pix" | "cash" | "other";
 export type PaymentSource = "customer_report" | "owner_entry";
@@ -38,6 +39,20 @@ export interface Payment {
   note: string | null;
   rejectionReason: string | null;
   createdAt: string;
+  /** Confirmed by the receipt validation (store setting), not by a person. */
+  autoConfirmed: boolean;
+  /** Receipt validation; null without a receipt or when the viewer can't see it (customers). */
+  validation: ReceiptValidation | null;
+}
+
+/** What the automatic check found in a payment receipt (shown to the store). */
+export interface ReceiptValidation {
+  status: "pending" | "done" | "failed";
+  verdict: Verdict | null;
+  score: number | null;
+  rules: RuleResult[];
+  extracted: Omit<ExtractedReceipt, "method" | "confidence"> & { method: ExtractedReceipt["method"] | "none" | null; confidence: number | null };
+  error: string | null;
 }
 
 /** What is still owed on an invoice. */

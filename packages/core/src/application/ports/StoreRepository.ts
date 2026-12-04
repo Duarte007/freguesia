@@ -24,6 +24,7 @@ export interface UpdateStoreInput {
   pixReceiverCity: string | null;
   defaultPaymentTermDays: number;
   defaultDeliveryFeeCents: number;
+  autoConfirmReceipts: boolean;
 }
 
 export interface StoreRepository {

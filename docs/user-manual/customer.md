@@ -41,8 +41,10 @@ Quando a loja fecha o mês, a fatura aparece em **Minhas compras**, no nome da l
 
 1. Toque na fatura. Você vê o valor, o vencimento e as compras que entraram.
 2. Em **Pague com Pix**, leia o QR Code com o app do seu banco ou toque em **Copiar código Pix** e cole no app do banco (Pix copia e cola). O valor já vem preenchido.
-3. Depois de pagar, em **Já pagou? Informe aqui**, confira o valor e a data, anexe o comprovante (print ou PDF) e toque em **Enviar comprovante**.
-4. A fatura fica como **Pagamento informado** até a loja conferir. Quando a loja confirma, ela fica **Paga**.
+3. Depois de pagar, em **Já pagou? Informe aqui**, confira o valor e a data, toque em **Escolher foto ou PDF** para anexar o comprovante e toque em **Enviar comprovante**. Prefira o PDF que o app do banco gera: a loja confere mais rápido.
+4. A fatura fica como **Pagamento informado** até a loja conferir. Quando a loja confirma, ela fica **Paga**. Algumas lojas confirmam sozinhas quando o comprovante bate certinho.
+
+![Anexar comprovante](../images/phase-3/01-customer-report-pdf.png)
 
 | Fatura | Pagamento informado | Paga |
 |---|---|---|
@@ -61,6 +63,8 @@ O **Quanto devo** soma as faturas em aberto e as compras que ainda não entraram
 **Posso comprar em mais de uma loja?** Sim. Cada loja manda o próprio convite, e todas aparecem em Minhas compras.
 
 **Uma compra está errada.** Fale com a loja: só ela pode cancelar e lançar de novo.
+
+**Posso mandar o mesmo comprovante duas vezes?** Não: cada comprovante vale para um pagamento só. Comprovante repetido é recusado.
 
 **Como pago?** Pela fatura, com Pix (veja o passo 4). Se a loja não cadastrou chave Pix, combine o pagamento com ela.
 

@@ -1,6 +1,6 @@
 # Manual de uso do Freguesia
 
-O Freguesia ajuda pequenos negócios a anotar as vendas fiado e o cliente a acompanhar quanto deve. Este manual cobre o que já existe no app (fase 1: lojas, cardápio, clientes, venda rápida e histórico; fase 2: faturas, Pix, comprovantes, caixa e avisos por email).
+O Freguesia ajuda pequenos negócios a anotar as vendas fiado e o cliente a acompanhar quanto deve. Este manual cobre o que já existe no app (fase 1: lojas, cardápio, clientes, venda rápida e histórico; fase 2: faturas, Pix, comprovantes, caixa e avisos por email; fase 3: conferência automática dos comprovantes).
 
 Escolha o seu papel:
 

@@ -19,10 +19,11 @@ interface StoreRow {
   default_payment_term_days: number;
   default_delivery_fee_cents: number;
   accepts_customer_orders: boolean;
+  auto_confirm_receipts: boolean;
 }
 
 const COLS =
-  "id, owner_user_id, slug, name, description, phone, city, neighborhood, visibility, pix_key_type, pix_key, pix_receiver_name, pix_receiver_city, default_payment_term_days, default_delivery_fee_cents, accepts_customer_orders";
+  "id, owner_user_id, slug, name, description, phone, city, neighborhood, visibility, pix_key_type, pix_key, pix_receiver_name, pix_receiver_city, default_payment_term_days, default_delivery_fee_cents, accepts_customer_orders, auto_confirm_receipts";
 
 const toStore = (r: StoreRow): Store => ({
   id: r.id,
@@ -41,6 +42,7 @@ const toStore = (r: StoreRow): Store => ({
   defaultPaymentTermDays: r.default_payment_term_days,
   defaultDeliveryFeeCents: r.default_delivery_fee_cents,
   acceptsCustomerOrders: r.accepts_customer_orders,
+  autoConfirmReceipts: r.auto_confirm_receipts,
 });
 
 export class SupabaseStoreRepository implements StoreRepository {
@@ -118,6 +120,7 @@ export class SupabaseStoreRepository implements StoreRepository {
           pix_receiver_city: input.pixReceiverCity,
           default_payment_term_days: input.defaultPaymentTermDays,
           default_delivery_fee_cents: input.defaultDeliveryFeeCents,
+          auto_confirm_receipts: input.autoConfirmReceipts,
         })
         .eq("id", id)
         .select(COLS)

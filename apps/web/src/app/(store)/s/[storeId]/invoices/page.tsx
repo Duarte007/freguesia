@@ -6,6 +6,7 @@ import { brl, dateBr } from "@/lib/format";
 import { INVOICE_STATUS, monthLabel, shiftMonth } from "@/lib/invoice";
 import { requireStore } from "@/server/auth";
 import { CloseMonth } from "./close-month";
+import { verdictBadge } from "@/components/store/receipt-check";
 
 export const metadata = { title: "Faturas" };
 
@@ -19,11 +20,12 @@ const FILTERS: { key: string; label: string; statuses?: InvoiceStatus[] }[] = [
 async function Invoices({ storeId, filterKey }: { storeId: string; filterKey: string }) {
   const { ctx } = await requireStore(storeId);
   const filter = FILTERS.find((f) => f.key === filterKey) ?? FILTERS[0];
-  const [invoices, reported, balances] = await Promise.all([
+  const [invoices, queue, balances] = await Promise.all([
     ctx.invoices.list({ storeId, statuses: filter.statuses }),
-    ctx.invoices.countReported(storeId),
+    ctx.invoices.reviewQueue(storeId),
     ctx.customers.balances(storeId),
   ]);
+  const reported = queue.length;
   const toReceive = balances.reduce((a, b) => a + b.invoicedOpenCents, 0);
   const withOpenSales = balances.filter((b) => b.unbilledOrders > 0).length;
 
@@ -37,7 +39,7 @@ async function Invoices({ storeId, filterKey }: { storeId: string; filterKey: st
     <div className="grid gap-5">
       <PageHeader title="Faturas" subtitle={`${brl(toReceive)} a receber em faturas`} />
 
-      {reported > 0 ? (
+      {reported > 0 && filter.key !== "reported" ? (
         <Link href={`?status=reported`} className="rounded-2xl bg-brand-soft px-4 py-3 text-sm font-medium text-brand">
           {reported === 1 ? "1 pagamento informado aguarda" : `${reported} pagamentos informados aguardam`} sua confirmação →
         </Link>
@@ -58,7 +60,36 @@ async function Invoices({ storeId, filterKey }: { storeId: string; filterKey: st
         ))}
       </nav>
 
-      {invoices.length === 0 ? (
+      {filter.key === "reported" ? (
+        queue.length === 0 ? (
+          <EmptyState title="Nada para conferir">Quando um cliente enviar comprovante, ele aparece aqui já conferido.</EmptyState>
+        ) : (
+          <section className="grid gap-2">
+            <p className="text-sm text-muted">Mais antigos primeiro. Toque para ver o comprovante e confirmar ou recusar.</p>
+            <Card className="divide-y divide-border p-0">
+              {queue.map(({ payment: p, invoiceNumber, customerName }) => {
+                const badge = verdictBadge(p.validation);
+                const failed = p.validation?.rules.filter((r) => r.outcome === "fail") ?? [];
+                return (
+                  <Link key={p.id} href={`/s/${storeId}/invoices/${p.invoiceId}`} className="flex items-start justify-between gap-3 px-4 py-3">
+                    <div className="w-0 min-w-0 flex-1">
+                      <p className="truncate font-medium">{customerName}</p>
+                      <p className="text-xs text-muted">
+                        Fatura nº {invoiceNumber} · pago em {dateBr(p.paidOn)}
+                      </p>
+                      {failed.length > 0 ? <p className="mt-0.5 truncate text-xs text-muted">{failed.map((r) => r.label).join(" · ")}</p> : null}
+                    </div>
+                    <div className="grid justify-items-end gap-1">
+                      <span className="font-semibold">{brl(p.amountCents)}</span>
+                      {badge ? <Badge tone={badge.tone}>{badge.label}</Badge> : <Badge tone="neutral">Sem comprovante</Badge>}
+                    </div>
+                  </Link>
+                );
+              })}
+            </Card>
+          </section>
+        )
+      ) : invoices.length === 0 ? (
         <EmptyState title="Nenhuma fatura aqui">Feche o mês acima ou pela página do cliente.</EmptyState>
       ) : (
         <Card className="divide-y divide-border p-0">

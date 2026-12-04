@@ -18,13 +18,13 @@ Os papéis são:
 
 ## A página do admin
 
-Abra `/admin`. Por enquanto ela só confirma o perfil ("Perfil: super_admin"). Clientes e donos que tentam abrir essa página voltam para o início.
+Abra `/admin` (ou toque em **Painel do admin** na tela inicial). A página lista as lojas, das mais novas para as mais antigas (até 200). Clientes e donos que tentam abrir essa página voltam para o início.
 
-![Página do super admin](../images/phase-1/70-admin-home.png)
+![Página do super admin](../images/phase-3/13-nav-admin-stores.png)
 
 ## Ver uma loja (somente leitura)
 
-O super admin pode abrir qualquer loja pelo endereço `/s/<id da loja>` para dar suporte. O topo mostra **Visão do admin · somente leitura**: dá para navegar por Início, Clientes, Faturas (com os comprovantes), Caixa, Vendas, Cardápio e Ajustes, mas os botões e campos ficam desativados e nada pode ser salvo.
+O super admin pode abrir qualquer loja pela lista do `/admin` (ou pelo endereço `/s/<id da loja>`) para dar suporte. **Sair da loja**, no topo, volta para o painel. O topo mostra **Visão do admin · somente leitura**: dá para navegar por Início, Clientes, Faturas (com os comprovantes e a conferência automática), Caixa, Vendas, Cardápio e Ajustes, mas os botões e campos ficam desativados e nada pode ser salvo.
 
 | Loja vista pelo admin | Alteração bloqueada |
 |---|---|
@@ -32,5 +32,4 @@ O super admin pode abrir qualquer loja pelo endereço `/s/<id da loja>` para dar
 
 ## Limitações conhecidas
 
-- Ainda não há lista de lojas no `/admin`: é preciso saber o id da loja.
 - Ainda não há tela para trocar o papel de um usuário nem para suspender uma loja (fase 5).

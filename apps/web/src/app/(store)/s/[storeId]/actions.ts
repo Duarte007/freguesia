@@ -197,6 +197,7 @@ const storeSchema = z.object({
   pixReceiverCity: optText(15),
   defaultPaymentTermDays: z.coerce.number().int().min(0, "Prazo entre 0 e 365 dias.").max(365, "Prazo entre 0 e 365 dias."),
   defaultDeliveryFee: z.string().trim().optional(),
+  autoConfirmReceipts: z.literal("on").optional(),
 });
 
 export async function updateStoreAction(storeId: string, _: ActionState, form: FormData): Promise<ActionState> {
@@ -204,10 +205,11 @@ export async function updateStoreAction(storeId: string, _: ActionState, form: F
     const { ctx } = await storeCtx(storeId);
     const parsed = storeSchema.safeParse(Object.fromEntries(form));
     if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
-    const { defaultDeliveryFee, ...d } = parsed.data;
+    const { defaultDeliveryFee, autoConfirmReceipts, ...d } = parsed.data;
     await useCases.updateStoreSettings(ctx).execute(storeId, {
       ...d,
       defaultDeliveryFeeCents: parseMoneyInput(defaultDeliveryFee) ?? 0,
+      autoConfirmReceipts: autoConfirmReceipts === "on",
     });
   } catch (e) {
     return toActionError(e);
