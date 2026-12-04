@@ -16,4 +16,7 @@ export interface CustomerBalance {
   unbilledCents: number;
   unbilledOrders: number;
   lastOrderAt: string | null;
+  /** Still owed on issued invoices (not paid or cancelled). */
+  invoicedOpenCents: number;
+  overdueInvoices: number;
 }

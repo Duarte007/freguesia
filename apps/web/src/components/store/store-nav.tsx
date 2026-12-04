@@ -4,10 +4,10 @@ import { useParams, usePathname } from "next/navigation";
 
 const items = [
   { href: "", label: "Início", icon: "M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" },
-  { href: "/sales", label: "Vendas", icon: "M4 5h16M4 12h16M4 19h10" },
-  { href: "/sell", label: "Vender", icon: "M12 5v14M5 12h14", primary: true },
   { href: "/customers", label: "Clientes", icon: "M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6M22 19v-1a4 4 0 0 0-3-3.87M16 4.13a3 3 0 0 1 0 5.75" },
-  { href: "/menu", label: "Cardápio", icon: "M4 6h16M4 10h16M4 14h10M4 18h7" },
+  { href: "/sell", label: "Vender", icon: "M12 5v14M5 12h14", primary: true },
+  { href: "/invoices", label: "Faturas", icon: "M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h5" },
+  { href: "/more", label: "Mais", icon: "M5 12h.01M12 12h.01M19 12h.01", also: ["/sales", "/menu", "/cash", "/settings"] },
 ];
 
 export function StoreNav() {
@@ -19,7 +19,8 @@ export function StoreNav() {
       <ul className="mx-auto grid max-w-2xl grid-cols-5">
         {items.map((it) => {
           const href = base + it.href;
-          const active = it.href === "" ? pathname === base : pathname.startsWith(href);
+          const active =
+            it.href === "" ? pathname === base : [it.href, ...(it.also ?? [])].some((h) => pathname.startsWith(base + h));
           return (
             <li key={it.label}>
               <Link

@@ -20,9 +20,11 @@ async function Dashboard({ storeId }: { storeId: string }) {
     ctx.customers.list(storeId),
     ctx.catalog.listProducts(storeId),
   ]);
-  const owed = balances.reduce((a, b) => a + b.unbilledCents, 0);
+  const owedOf = (b: (typeof balances)[number]) => b.unbilledCents + b.invoicedOpenCents;
+  const owed = balances.reduce((a, b) => a + owedOf(b), 0);
+  const overdue = balances.reduce((a, b) => a + b.overdueInvoices, 0);
   const names = new Map(customers.map((c) => [c.id, c.displayName]));
-  const topDebtors = [...balances].filter((b) => b.unbilledCents > 0).sort((a, b) => b.unbilledCents - a.unbilledCents).slice(0, 5);
+  const topDebtors = [...balances].filter((b) => owedOf(b) > 0).sort((a, b) => owedOf(b) - owedOf(a)).slice(0, 5);
 
   const needsSetup = products.length === 0 || customers.length === 0;
 
@@ -42,7 +44,9 @@ async function Dashboard({ storeId }: { storeId: string }) {
         <Card className="p-3">
           <p className="text-xs text-muted">A receber</p>
           <p className="text-lg font-semibold text-brand">{brl(owed)}</p>
-          <p className="text-xs text-muted">fiado em aberto</p>
+          <p className={`text-xs ${overdue ? "text-danger" : "text-muted"}`}>
+            {overdue ? `${overdue} fatura(s) vencida(s)` : "fiado + faturas"}
+          </p>
         </Card>
       </section>
 
@@ -79,7 +83,7 @@ async function Dashboard({ storeId }: { storeId: string }) {
             {topDebtors.map((b) => (
               <Link key={b.storeCustomerId} href={`/s/${storeId}/customers/${b.storeCustomerId}`} className="flex items-center justify-between px-4 py-3">
                 <span>{names.get(b.storeCustomerId)}</span>
-                <span className="font-medium">{brl(b.unbilledCents)}</span>
+                <span className="font-medium">{brl(owedOf(b))}</span>
               </Link>
             ))}
           </Card>

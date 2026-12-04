@@ -1,11 +1,11 @@
 # Manual de uso do Freguesia
 
-O Freguesia ajuda pequenos negócios a anotar as vendas fiado e o cliente a acompanhar quanto deve. Este manual cobre o que já existe no app (fase 1: lojas, cardápio, clientes, venda rápida e histórico).
+O Freguesia ajuda pequenos negócios a anotar as vendas fiado e o cliente a acompanhar quanto deve. Este manual cobre o que já existe no app (fase 1: lojas, cardápio, clientes, venda rápida e histórico; fase 2: faturas, Pix, comprovantes, caixa e avisos por email).
 
 Escolha o seu papel:
 
-- [Dono de loja](store-owner.md): criar a loja, montar o cardápio, cadastrar clientes, lançar e cancelar vendas.
-- [Cliente](customer.md): aceitar o convite da loja e ver as compras e quanto deve.
+- [Dono de loja](store-owner.md): criar a loja, montar o cardápio, cadastrar clientes, lançar e cancelar vendas, fechar faturas, confirmar pagamentos e usar o caixa.
+- [Cliente](customer.md): aceitar o convite da loja, ver as compras e quanto deve, e pagar a fatura com Pix.
 - [Super admin](super-admin.md): administração da plataforma.
 
 ## Entrar no app

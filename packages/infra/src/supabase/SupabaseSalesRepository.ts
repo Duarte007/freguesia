@@ -6,6 +6,7 @@ interface OrderRow {
   id: string;
   store_id: string;
   store_customer_id: string;
+  invoice_id: string | null;
   source: OrderSource;
   status: OrderStatus;
   ordered_at: string;
@@ -26,12 +27,13 @@ interface OrderRow {
 }
 
 const COLS =
-  "id, store_id, store_customer_id, source, status, ordered_at, notes, subtotal_cents, discount_cents, discount_reason, delivery_fee_cents, total_cents, store_customers(display_name), order_items(product_name_snapshot, variant_name_snapshot, unit_price_cents_snapshot, quantity, line_total_cents)";
+  "id, store_id, store_customer_id, invoice_id, source, status, ordered_at, notes, subtotal_cents, discount_cents, discount_reason, delivery_fee_cents, total_cents, store_customers(display_name), order_items(product_name_snapshot, variant_name_snapshot, unit_price_cents_snapshot, quantity, line_total_cents)";
 
 const toOrder = (r: OrderRow): Order => ({
   id: r.id,
   storeId: r.store_id,
   storeCustomerId: r.store_customer_id,
+  invoiceId: r.invoice_id,
   customerName: r.store_customers?.display_name ?? "",
   source: r.source,
   status: r.status,
@@ -79,6 +81,7 @@ export class SupabaseSalesRepository implements SalesRepository {
     let q = this.db.from("orders").select(COLS);
     if (filter.storeId) q = q.eq("store_id", filter.storeId);
     if (filter.storeCustomerId) q = q.eq("store_customer_id", filter.storeCustomerId);
+    if (filter.invoiceId) q = q.eq("invoice_id", filter.invoiceId);
     if (filter.from) q = q.gte("ordered_at", filter.from);
     if (filter.to) q = q.lt("ordered_at", filter.to);
     const rows = check(await q.order("ordered_at", { ascending: false }).limit(filter.limit ?? 200)) as unknown as OrderRow[];

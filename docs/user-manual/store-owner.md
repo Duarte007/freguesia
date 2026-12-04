@@ -140,10 +140,86 @@ Para cancelar uma venda lançada por engano, toque em **Cancelar venda** e confi
 |---|---|
 | ![Vendas](../images/phase-1/50-sales-month.png) | ![Venda cancelada](../images/phase-1/51-sales-after-cancel.png) |
 
+## 8. Faturas
+
+No fim do mês (ou quando quiser), você junta as vendas em aberto de cada cliente numa **fatura**. O cliente vê a fatura no app, com Pix para pagar.
+
+A barra de baixo agora tem **Início · Clientes · Vender · Faturas · Mais**. Vendas, Cardápio, Caixa e Ajustes ficam em **Mais**.
+
+![Mais](../images/phase-2/13-more.png)
+
+### Fechar o mês de todo mundo
+
+1. Abra **Faturas**.
+2. Em **Fechar o mês**, escolha o mês e toque em **Emitir faturas** e confirme.
+3. Sai uma fatura para cada cliente com vendas em aberto até o fim desse mês. O vencimento segue o prazo de cada cliente (ou o da loja).
+
+| Faturas | Mês fechado |
+|---|---|
+| ![Faturas](../images/phase-2/01-invoices-empty.png) | ![Mês fechado](../images/phase-2/04-close-month-done.png) |
+
+### Fechar a fatura de um cliente
+
+Na ficha do cliente, abra **Fechar fatura deste cliente**. Você pode dar um **Desconto** ou um **Acréscimo** (com motivo) e mudar o **Vencimento**. Em branco, vale o prazo do cliente.
+
+| Fechar fatura | Fatura emitida |
+|---|---|
+| ![Fechar fatura](../images/phase-2/02-customer-close-invoice.png) | ![Fatura](../images/phase-2/03-owner-invoice-detail.png) |
+
+Na fatura, **Enviar no WhatsApp** abre uma mensagem pronta com o valor, o vencimento e o link para o cliente pagar.
+
+Os filtros da lista são **A receber**, **A confirmar**, **Pagas** e **Todas**. A ficha do cliente também mostra as faturas dele.
+
+### Confirmar o pagamento do cliente
+
+Quando o cliente informa um pagamento, aparece o aviso **"1 pagamento informado aguarda sua confirmação"** em Faturas.
+
+1. Abra a fatura e toque em **Ver comprovante**.
+2. Confira no seu banco se o dinheiro caiu.
+3. Toque em **Confirmar pagamento**. Se não caiu, toque em **Recusar…**, escreva o motivo (o cliente vê) e **Recusar pagamento**.
+
+| Aviso | Conferir | Paga |
+|---|---|---|
+| ![A confirmar](../images/phase-2/08-invoices-to-confirm.png) | ![Confirmar](../images/phase-2/09-owner-review-payment.png) | ![Paga](../images/phase-2/10-owner-invoice-paid.png) |
+
+| Recusar | Depois de recusar |
+|---|---|
+| ![Recusar](../images/phase-2/20-owner-reject-form.png) | ![Recusado](../images/phase-2/21-owner-after-reject.png) |
+
+### Registrar um pagamento sem comprovante
+
+Recebeu em dinheiro ou o cliente não usa o app? Na fatura, preencha **Registrar pagamento** (valor, data, forma, observação e, se quiser, o comprovante). Já entra como confirmado. Pagamento menor que o total deixa a fatura **Pago em parte**.
+
+![Pago em parte](../images/phase-2/11-owner-partial-payment.png)
+
+### Cancelar uma fatura
+
+Só dá para cancelar fatura sem pagamento confirmado. Abra **Cancelar fatura**, escreva o motivo e confirme. As vendas voltam para a conta do cliente.
+
+![Fatura cancelada](../images/phase-2/23-owner-invoice-cancelled.png)
+
+## 9. Caixa
+
+Em **Mais → Caixa** você vê o dinheiro do mês: **Entradas**, **Saídas** e **Resultado**. Use **←** e **→** para trocar de mês.
+
+- Cada pagamento de fatura confirmado entra sozinho (marcado como "automático").
+- Para lançar uma despesa, escolha **Despesa**, a categoria (ingredientes, embalagens, gás, entrega ou outra), o valor e a data, e toque em **Salvar lançamento**. Use **Entrada** para uma venda à vista ou outra entrada.
+- **Apagar** remove um lançamento feito à mão. Os automáticos não podem ser apagados.
+
+![Caixa](../images/phase-2/12-cash.png)
+
+O **Início** agora mostra em **A receber** o fiado ainda não faturado mais o que falta pagar das faturas.
+
+![Início](../images/phase-2/14-dashboard.png)
+
 ## Perguntas frequentes
 
 **O cliente precisa ter o app?** Não. Você anota tudo pela loja. O convite é para ele acompanhar sozinho.
 
 **Errei o preço de uma venda.** Cancele a venda e lance de novo.
 
-**Onde estão as faturas e os pagamentos?** Chegam na próxima fase. Por enquanto, o valor em aberto aparece no Início, na lista e na ficha de cada cliente.
+**Errei uma fatura.** Se ela ainda não tem pagamento, abra a fatura e use **Cancelar fatura**. As vendas voltam para a conta do cliente e você fecha de novo.
+
+**Por que não consigo cancelar uma venda?** Vendas que já entraram numa fatura mostram o selo "Faturada" e não podem ser canceladas. Cancele a fatura primeiro.
+
+**O cliente recebe email?** Sim, se tiver email no cadastro (ou na conta do app) e o aviso por email ligado: quando a fatura é emitida, quando você recusa um pagamento e quando a fatura é quitada. Você recebe email quando um cliente informa pagamento.

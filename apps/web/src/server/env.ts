@@ -6,6 +6,14 @@ const schema = z.object({
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(1),
   SUPABASE_SECRET_KEY: z.string().min(1),
   CLERK_SECRET_KEY: z.string().min(1),
+  // Email (optional: without a key, emails are only logged)
+  RESEND_API_KEY: z.string().min(1).optional(),
+  EMAIL_FROM: z.string().min(3).default("Freguesia <onboarding@resend.dev>"),
+  // Protects /api/cron/*; Vercel Cron sends it as a Bearer token
+  CRON_SECRET: z.string().min(16).optional(),
+  // Public base URL for links in emails
+  NEXT_PUBLIC_APP_URL: z.url().optional(),
+  VERCEL_PROJECT_PRODUCTION_URL: z.string().optional(),
 });
 
 /** Reads and validates env vars lazily, with a clear error when one is missing. */
@@ -16,4 +24,12 @@ export function serverEnv() {
     throw new Error(`Missing or invalid environment variables: ${missing}`);
   }
   return parsed.data;
+}
+
+/** Base URL for absolute links (emails). */
+export function appUrl(): string {
+  const env = serverEnv();
+  if (env.NEXT_PUBLIC_APP_URL) return env.NEXT_PUBLIC_APP_URL;
+  if (env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${env.VERCEL_PROJECT_PRODUCTION_URL}`;
+  return "http://localhost:3000";
 }

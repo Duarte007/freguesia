@@ -4,7 +4,11 @@ import {
   BecomeStoreOwner,
   CancelSale,
   EnsureUserFromAuth,
+  ManageCash,
   ManageCatalog,
+  ManageInvoices,
+  ProcessOutbox,
+  ReportPayment,
   ManageCustomers,
   RegisterSale,
   SaveCustomer,
@@ -15,9 +19,15 @@ import {
   type User,
 } from "@freguesia/core";
 import { ClerkAuthDirectory } from "@freguesia/infra/clerk";
+import { ConsoleEmailSender, ResendEmailSender } from "@freguesia/infra/email";
 import {
+  SupabaseCashRepository,
   SupabaseCatalogRepository,
   SupabaseCustomerRepository,
+  SupabaseInvoiceRepository,
+  SupabaseNotificationContextLoader,
+  SupabaseOutboxRepository,
+  SupabaseReceiptStorage,
   SupabaseSalesRepository,
   SupabaseStoreRepository,
   SupabaseUserRepository,
@@ -25,7 +35,7 @@ import {
   createUserClient,
 } from "@freguesia/infra/supabase";
 import { cache } from "react";
-import { serverEnv } from "./env";
+import { appUrl, serverEnv } from "./env";
 
 /** Composition root: the only place that wires ports to adapters. */
 function supabaseEnv() {
@@ -38,6 +48,18 @@ export function serviceDb() {
   return createServiceClient(supabaseEnv());
 }
 
+/** Receipts bucket (private). Paths come from rows the user could read through RLS. */
+export function receipts() {
+  return new SupabaseReceiptStorage(serviceDb());
+}
+
+function emailSender() {
+  const env = serverEnv();
+  return env.RESEND_API_KEY ? new ResendEmailSender(env.RESEND_API_KEY, env.EMAIL_FROM) : new ConsoleEmailSender();
+}
+
+const newId = () => crypto.randomUUID();
+
 function directory() {
   return new ClerkAuthDirectory(serverEnv().CLERK_SECRET_KEY);
 }
@@ -49,6 +71,8 @@ export interface AppContext {
   catalog: SupabaseCatalogRepository;
   customers: SupabaseCustomerRepository;
   sales: SupabaseSalesRepository;
+  invoices: SupabaseInvoiceRepository;
+  cash: SupabaseCashRepository;
 }
 
 /**
@@ -82,6 +106,8 @@ export const appContext = cache(async (): Promise<AppContext | null> => {
     catalog: new SupabaseCatalogRepository(db),
     customers: new SupabaseCustomerRepository(db),
     sales: new SupabaseSalesRepository(db),
+    invoices: new SupabaseInvoiceRepository(db),
+    cash: new SupabaseCashRepository(db),
   };
 });
 
@@ -96,4 +122,11 @@ export const useCases = {
   manageCustomers: (ctx: AppContext) => new ManageCustomers(ctx.customers),
   cancelSale: (ctx: AppContext) => new CancelSale(ctx.sales),
   updateStoreSettings: (ctx: AppContext) => new UpdateStoreSettings(ctx.stores),
+  manageInvoices: (ctx: AppContext) => new ManageInvoices(ctx.invoices, receipts(), newId),
+  reportPayment: (ctx: AppContext) => new ReportPayment(ctx.invoices, receipts(), newId),
+  manageCash: (ctx: AppContext) => new ManageCash(ctx.cash),
+  processOutbox: () => {
+    const db = serviceDb();
+    return new ProcessOutbox(new SupabaseOutboxRepository(db), new SupabaseNotificationContextLoader(db, appUrl()), emailSender());
+  },
 };
