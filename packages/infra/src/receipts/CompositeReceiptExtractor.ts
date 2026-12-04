@@ -20,6 +20,11 @@ export class CompositeReceiptExtractor implements ReceiptExtractor {
     }
     if (firstResult && firstResult.confidence >= this.enoughConfidence) return firstResult;
     if (!this.fallback) return firstResult;
-    return (await this.fallback.extract(file)) ?? firstResult;
+    try {
+      return (await this.fallback.extract(file)) ?? firstResult;
+    } catch (e) {
+      if (firstResult) return firstResult; // keep what the PDF text gave us
+      throw e;
+    }
   }
 }

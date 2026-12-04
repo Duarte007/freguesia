@@ -18,11 +18,14 @@ const ctx: ReceiptValidationContext = {
   store: { pixReceiverName: "Ana Souza", pixKey: null },
 };
 
-function setup(opts: { file?: boolean; extract?: () => Promise<unknown>; reuse?: { sameFile: number; sameTxid: number } } = {}) {
+function setup(opts: { loadFails?: boolean; file?: boolean; extract?: () => Promise<unknown>; reuse?: { sameFile: number; sameTxid: number } } = {}) {
   const saved: SavedReceiptValidation[] = [];
   const reuseCalls: unknown[][] = [];
   const repo: ReceiptValidationRepository = {
-    load: async (id) => (id === "p1" ? ctx : null),
+    load: async (id) => {
+      if (opts.loadFails) throw new Error("db down");
+      return id === "p1" ? ctx : null;
+    },
     listStale: async () => ["p1"],
     countReuse: async (...args) => {
       reuseCalls.push(args);
@@ -72,8 +75,23 @@ describe("ValidateReceipt", () => {
 
   it("revalidates stale receipts", async () => {
     const { uc, saved } = setup();
-    expect(await uc.executeStale()).toBe(1);
+    expect(await uc.executeStale()).toEqual({ checked: 1, failed: 0 });
     expect(saved).toHaveLength(1);
+  });
+
+  it("marks a stale receipt that throws as failed instead of stopping the sweep", async () => {
+    const { uc, saved } = setup({ loadFails: true });
+    expect(await uc.executeStale()).toEqual({ checked: 1, failed: 1 });
+    expect(saved[0]).toMatchObject({ status: "failed" });
+    expect(saved[0]!.error).toContain("db down");
+  });
+
+  it("ignores an impossible date read from the receipt", async () => {
+    const { uc, saved } = setup({
+      extract: async () => ({ amountCents: 800, paidOn: "2026-02-31", receiverName: "Ana Souza", receiverKey: null, payerName: null, txid: null, confidence: 1, method: "pdf_text" }),
+    });
+    expect(await uc.execute("p1")).toMatchObject({ verdict: "review" });
+    expect(saved[0]!.extracted!.paidOn).toBeNull();
   });
 
   it("marks a missing file as failed and skips unknown payments", async () => {

@@ -34,7 +34,7 @@ export class ClaudeReceiptExtractor implements ReceiptExtractor {
     apiKey: string,
     private readonly model = "claude-opus-5-5",
   ) {
-    this.client = new Anthropic({ apiKey, timeout: 60_000, maxRetries: 2 });
+    this.client = new Anthropic({ apiKey, timeout: 30_000, maxRetries: 1 });
   }
 
   async extract(file: StoredReceiptFile): Promise<ExtractedReceipt | null> {

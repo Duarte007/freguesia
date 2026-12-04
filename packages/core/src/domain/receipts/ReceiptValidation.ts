@@ -16,6 +16,32 @@ export interface ExtractedReceipt {
   method: "pdf_text" | "llm";
 }
 
+const MAX_CENTS = 2_147_483_647;
+
+/** True for a real calendar date `YYYY-MM-DD` (rejects 2026-02-31, 2026-13-05). */
+export function isCalendarDate(iso: string): boolean {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!m) return false;
+  try {
+    DateTime.parseBr(`${m[3]}/${m[2]}/${m[1]}`);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Drops values an extractor got wrong (impossible dates, absurd amounts) so they count as unread. */
+export function sanitizeExtracted(e: ExtractedReceipt | null): ExtractedReceipt | null {
+  if (!e) return null;
+  const amountOk = e.amountCents !== null && Number.isInteger(e.amountCents) && e.amountCents > 0 && e.amountCents <= MAX_CENTS;
+  return {
+    ...e,
+    amountCents: amountOk ? e.amountCents : null,
+    paidOn: e.paidOn && isCalendarDate(e.paidOn) ? e.paidOn : null,
+    confidence: Math.min(1, Math.max(0, Number.isFinite(e.confidence) ? e.confidence : 0)),
+  };
+}
+
 /** Everything the rules look at. Built by the ValidateReceipt use case. */
 export interface ReceiptValidationInput {
   extracted: ExtractedReceipt | null;
@@ -148,28 +174,37 @@ export class ReceiverRule implements ValidationRule {
   }
 }
 
-/** Keys match ignoring formatting; masked keys (***.456.789-**) match when the visible digits do. */
+/**
+ * Keys match ignoring formatting. A masked key (***.456.789-**) matches only position by position:
+ * same length and every visible character equal, with at least 4 visible digits.
+ */
 function keysMatch(storeKey: string, extractedKey: string): boolean {
   const a = normalizeText(storeKey).replace(/\s/g, "");
   const b = normalizeText(extractedKey).replace(/\s/g, "");
   if (a === b) return true;
   const da = digits(storeKey);
   const db = digits(extractedKey);
-  if (da.length >= 8 && db.length >= 8) {
+  if (!extractedKey.includes("*")) {
+    if (da.length < 8 || db.length < 8) return false;
     // phone keys: +55 prefix optional
     const strip = (d: string) => (d.length >= 12 && d.startsWith("55") ? d.slice(2) : d);
-    if (strip(da) === strip(db)) return true;
+    return strip(da) === strip(db);
   }
-  if (extractedKey.includes("*") && db.length >= 4) return da.includes(db);
-  return false;
+  const masked = extractedKey.replace(/[^0-9*]/g, "");
+  if (db.length < 4 || masked.length !== da.length) return false;
+  return [...masked].every((c, i) => c === "*" || c === da[i]);
 }
 
-/** Partial, accent-insensitive: every word of the shorter name appears in the longer one (banks abbreviate). */
+/**
+ * Accent-insensitive and tolerant to abbreviations (banks shorten names), but needs at least two
+ * matching words: a lone first name ("Ana") would match too many people.
+ */
 function namesMatch(a: string, b: string): boolean {
   const wa = normalizeText(a).split(" ").filter((w) => w.length > 1);
   const wb = normalizeText(b).split(" ").filter((w) => w.length > 1);
   if (wa.length === 0 || wb.length === 0) return false;
   const [short, long] = wa.length <= wb.length ? [wa, wb] : [wb, wa];
+  if (short.length < 2) return wa.join(" ") === wb.join(" ");
   return short.every((w) => long.some((l) => l === w || (w.length >= 3 && l.startsWith(w)) || (l.length >= 3 && w.startsWith(l))));
 }
 

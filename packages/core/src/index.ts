@@ -64,6 +64,8 @@ export { ManageInvoices, ReportPayment, ManageCash, RECEIPT_TYPES, RECEIPT_MAX_B
 export { ProcessOutbox, buildEmails } from "./application/use-cases/ProcessOutbox";
 export {
   validateReceipt,
+  sanitizeExtracted,
+  isCalendarDate,
   normalizeText,
   DEFAULT_RULES,
   DEFAULT_VALIDATION_CONFIG,

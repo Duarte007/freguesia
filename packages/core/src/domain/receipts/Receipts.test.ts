@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseReceiptText } from "./ReceiptTextParser";
-import { validateReceipt, type ExtractedReceipt, type ReceiptValidationInput } from "./ReceiptValidation";
+import { isCalendarDate, sanitizeExtracted, validateReceipt, type ExtractedReceipt, type ReceiptValidationInput } from "./ReceiptValidation";
 
 // Text layouts modelled on common Brazilian bank receipts (synthetic data).
 const NUBANK_LIKE = `
@@ -144,10 +144,19 @@ describe("validateReceipt", () => {
   });
 
   it("matches the receiver by partial name without accents, or by the Pix key", () => {
-    expect(outcome(input({ extracted: extracted({ receiverName: "Ana S" }) }), "receiver")).toBe("pass");
+    expect(outcome(input({ extracted: extracted({ receiverName: "Ana Souz" }) }), "receiver")).toBe("pass");
     expect(outcome(input({ store: { pixReceiverName: "Conceição Lima", pixKey: null }, extracted: extracted({ receiverName: "CONCEICAO LIMA ME" }) }), "receiver")).toBe("pass");
     expect(outcome(input({ extracted: extracted({ receiverName: "Fulano de Tal", receiverKey: "+55 31 98888-1234" }) }), "receiver")).toBe("pass");
     expect(outcome(input({ extracted: extracted({ receiverName: "Fulano de Tal" }) }), "receiver")).toBe("fail");
+  });
+
+  it("does not accept a lone first name or a masked key that only matches somewhere inside", () => {
+    expect(outcome(input({ extracted: extracted({ receiverName: "Ana S" }) }), "receiver")).toBe("fail");
+    expect(outcome(input({ extracted: extracted({ receiverName: "Ana" }) }), "receiver")).toBe("fail");
+    const cpf = { pixReceiverName: null, pixKey: "123.456.789-00" };
+    expect(outcome(input({ store: cpf, extracted: extracted({ receiverName: null, receiverKey: "***.456.789-**" }) }), "receiver")).toBe("pass");
+    expect(outcome(input({ store: cpf, extracted: extracted({ receiverName: null, receiverKey: "***.345.678-**" }) }), "receiver")).toBe("fail");
+    expect(outcome(input({ store: cpf, extracted: extracted({ receiverName: null, receiverKey: "*****6789" }) }), "receiver")).toBe("fail");
   });
 
   it("asks for review when the receipt could not be read, and never approves it", () => {
@@ -160,5 +169,17 @@ describe("validateReceipt", () => {
 
   it("asks for review when the extractor is unsure", () => {
     expect(validateReceipt(input({ extracted: extracted({ confidence: 0.4 }) })).verdict).toBe("review");
+  });
+});
+
+describe("sanitizeExtracted", () => {
+  it("drops impossible dates and absurd amounts", () => {
+    expect(isCalendarDate("2026-02-28")).toBe(true);
+    expect(isCalendarDate("2026-02-31")).toBe(false);
+    expect(isCalendarDate("2026-13-05")).toBe(false);
+    const r = sanitizeExtracted(extracted({ paidOn: "2026-02-31", amountCents: 9_999_999_999, confidence: 3 }))!;
+    expect(r).toMatchObject({ paidOn: null, amountCents: null, confidence: 1 });
+    expect(sanitizeExtracted(extracted())).toEqual(extracted());
+    expect(sanitizeExtracted(null)).toBeNull();
   });
 });

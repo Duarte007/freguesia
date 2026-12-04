@@ -1,6 +1,6 @@
 -- Phase 3 tests: payment receipts, validation results and auto-confirmation.
 begin;
-select plan(18);
+select plan(20);
 
 insert into public.users (id, clerk_user_id, name, platform_role) values
   ('00000000-0000-0000-0000-000000000001', 'user_tia', 'Tia', 'store_owner'),
@@ -80,6 +80,15 @@ select results_eq($$ select p.status::text, p.auto_confirmed, i.paid_cents, (sel
 select is(public.save_receipt_validation((select id from t_pay), '{"status":"done","verdict":"approve","score":0.95}'),
   false, 'a payment already confirmed is not confirmed twice');
 select is((select paid_cents from public.invoices where id = (select id from t_inv)), 3000, 'paid amount unchanged after the repeat');
+
+-- Reuse is re-checked when saving: the same file approved on another payment is rejected.
+select public.save_receipt_validation((select id from t_pay),
+  ('{"status":"done","sha256":"' || repeat('a', 64) || '","score":1,"verdict":"approve"}')::jsonb);
+select is(public.save_receipt_validation((select id from public.payments where id <> (select id from t_pay) limit 1),
+  ('{"status":"done","sha256":"' || repeat('a', 64) || '","score":1,"verdict":"approve"}')::jsonb),
+  false, 'a receipt whose file was already used in the store is never auto-confirmed');
+select results_eq($$ select verdict, validation_score from public.payment_receipts where payment_id <> (select id from t_pay) $$,
+  $$ values ('reject'::text, 0.000::numeric(4,3)) $$, 'the reused receipt is saved as reject with score zero');
 
 select * from finish();
 rollback;
