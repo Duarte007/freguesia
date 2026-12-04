@@ -1,21 +1,28 @@
-# Freguesia: guia para agentes
+# Freguesia: agent guide
 
-App de vendas fiado, pedidos e faturas mensais para pequenos negócios (multi-loja).
-Plano completo: ver `docs/` e o documento de planejamento do projeto.
+Informal credit (fiado) sales, orders and monthly invoices for small businesses (multi-store).
+Full plan: see `docs/` and the project planning document.
 
-## Arquitetura (clean architecture)
-- `packages/core`: domínio + casos de uso + ports. **Sem dependências externas** (só Day.js dentro de `shared/date`).
-- `packages/infra`: adapters (Supabase, Resend, WhatsApp, Pix, IA). Depende de `core`, nunca do app.
-- `apps/web`: Next.js 16 (App Router). Server Actions só fazem: auth → validação Zod → caso de uso.
-- Composition root: `apps/web/src/server/container.ts`.
-- Fronteiras e regras de data são garantidas por ESLint (`eslint.shared.mjs`).
+## Language
+- **All code in English**: identifiers, file and folder names, routes/URLs (`/s/[storeId]/menu`, `/customers`, `/sell`, `/sales`, `/settings`), query params, comments, SQL comments, test names, commits, branches and PRs.
+- Only user-facing text is in Portuguese: UI copy, error messages shown to users, the user manual.
 
-## Regras
-- Datas: **sempre** `DateTime` de `@freguesia/core/date`. Proibido `new Date()`, `Date.now()` e importar `dayjs` fora dela.
-- Dinheiro: `Money` (centavos inteiros). Nunca float.
-- Toda tabela nova: RLS ligado + testes pgTAP em `supabase/tests/`.
-- Next.js 16: `middleware` virou `src/proxy.ts`; Cache Components ligado (acesso a auth/dados dentro de `<Suspense>`).
-- Clerk v7 (Core 3): use `<Show when="signed-in">`, não `SignedIn`/`SignedOut`.
+## Architecture (clean architecture)
+- `packages/core`: domain + use cases + ports. **No external dependencies** (only Day.js inside `shared/date`).
+- `packages/infra`: adapters (Supabase, Clerk, Resend, WhatsApp, Pix, AI). Depends on `core`, never on the app.
+- `apps/web`: Next.js 16 (App Router). Server Actions only do: auth → Zod validation → use case.
+- Composition root: `apps/web/src/server/container.ts` (`appContext()` builds per-request repositories with the user's token).
+- The database role is the source of truth; `EnsureUserFromAuth` syncs users lazily on first request and mirrors the role to Clerk.
+- Boundaries and date rules are enforced by ESLint (`eslint.shared.mjs`).
 
-## Comandos
-- `pnpm check` (lint + tipos + testes), `pnpm build`, `pnpm test:db` (Postgres local + pgTAP).
+## Rules
+- Dates: **always** `DateTime` from `@freguesia/core/date`. `new Date()`, `Date.now()` and importing `dayjs` elsewhere are forbidden.
+- Money: `Money` (integer cents). Never floats.
+- Every new table: RLS enabled + pgTAP tests in `supabase/tests/`.
+- Orders are written only through the `register_sale` / `cancel_order` RPCs (prices read from the database).
+- Next.js 16: `middleware` is now `src/proxy.ts`; Cache Components are on (auth/data access inside `<Suspense>`).
+- Clerk v7 (Core 3): use `<Show when="signed-in">`, not `SignedIn`/`SignedOut`.
+- Env vars: Next.js reads only `apps/web/.env.local`; new vars must be added to `globalEnv` in `turbo.json`.
+
+## Commands
+- `pnpm check` (lint + types + tests), `pnpm build`, `pnpm test:db` (local Postgres + pgTAP).

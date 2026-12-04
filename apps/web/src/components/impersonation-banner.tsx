@@ -2,7 +2,7 @@
 
 import { useAuth, useClerk } from "@clerk/nextjs";
 
-/** Faixa fixa que aparece sempre que um super admin está vendo o app como outra pessoa. */
+/** Sticky banner shown whenever a super admin is viewing the app as someone else. */
 export function ImpersonationBanner() {
   const { actor } = useAuth();
   const { signOut } = useClerk();

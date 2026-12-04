@@ -3,7 +3,7 @@ import { DomainError } from "../../shared/result";
 import { Money } from "./Money";
 
 describe("Money", () => {
-  it("faz contas em centavos sem erro de ponto flutuante", () => {
+  it("does cent math without floating point errors", () => {
     const a = Money.parse("0,10");
     const b = Money.parse("0.20");
     expect(a.add(b).cents).toBe(30);
@@ -11,7 +11,7 @@ describe("Money", () => {
     expect(Money.fromCents(1000).subtract(Money.fromCents(1500)).isNegative()).toBe(true);
   });
 
-  it("entende formatos brasileiros", () => {
+  it("parses Brazilian formats", () => {
     expect(Money.parse("R$ 1.234,56").cents).toBe(123456);
     expect(Money.parse("12").cents).toBe(1200);
     expect(Money.parse("12,5").cents).toBe(1250);
@@ -20,13 +20,13 @@ describe("Money", () => {
     expect(() => Money.parse("1,234")).toThrow(DomainError);
   });
 
-  it("formata em reais", () => {
+  it("formats as reais", () => {
     expect(Money.fromCents(123456).format()).toBe("R$ 1.234,56");
     expect(Money.fromCents(5).format()).toBe("R$ 0,05");
     expect(Money.fromCents(-1050).format()).toBe("-R$ 10,50");
   });
 
-  it("calcula percentuais e compara valores", () => {
+  it("computes percentages and compares values", () => {
     expect(Money.fromCents(3333).percent(10).cents).toBe(333);
     expect(Money.fromCents(1000).percent(0).isZero()).toBe(true);
     expect(() => Money.fromCents(1000).percent(120)).toThrow(DomainError);
@@ -37,7 +37,7 @@ describe("Money", () => {
     expect(Money.sum([Money.fromCents(1), Money.fromCents(2)]).cents).toBe(3);
   });
 
-  it("rejeita valores inválidos", () => {
+  it("rejects invalid values", () => {
     expect(() => Money.fromCents(1.5)).toThrow(DomainError);
     expect(() => Money.fromCents(100).multiply(1.5)).toThrow(DomainError);
   });

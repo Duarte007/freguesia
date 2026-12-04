@@ -2,7 +2,7 @@ import { DomainError } from "../../shared/result";
 
 const SLUG_RE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
-/** Gera um slug de URL a partir de um nome: "Marmitas da Tiá!" -> "marmitas-da-tia". */
+/** Builds a URL slug from a name: "Marmitas da Tiá!" -> "marmitas-da-tia". */
 export function slugify(text: string): string {
   return text
     .normalize("NFD")

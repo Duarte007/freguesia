@@ -5,7 +5,7 @@ export type AuthUserEvent =
   | { type: "user.created" | "user.updated"; user: UpsertUserInput }
   | { type: "user.deleted"; authUserId: string };
 
-/** Mantém a tabela `users` em sincronia com o provedor de autenticação. */
+/** Keeps the `users` table in sync with the auth provider. */
 export class SyncUserFromAuth {
   constructor(private readonly users: UserRepository) {}
 

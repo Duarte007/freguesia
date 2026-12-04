@@ -1,8 +1,8 @@
 import { DomainError } from "../../shared/result";
 
 /**
- * Normaliza telefone brasileiro para E.164 (+55DDDNUMERO).
- * Aceita "(31) 99999-0000", "31999990000", "+55 31 99999-0000". Vazio vira null.
+ * Normalizes a Brazilian phone number to E.164 (+55 + area code + number).
+ * Accepts "(31) 99999-0000", "31999990000", "+55 31 99999-0000". Empty becomes null.
  */
 export function normalizePhoneBr(input: string | null | undefined): string | null {
   if (!input || !input.trim()) return null;

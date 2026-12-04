@@ -9,7 +9,7 @@ import { SaveProduct } from "./SaveProduct";
 const profile = { authUserId: "user_1", name: "Duarte", email: "d@x.com", phoneE164: null };
 
 describe("EnsureUserFromAuth", () => {
-  it("cria o usuário no primeiro acesso e espelha a role no provedor", async () => {
+  it("creates the user on first access and mirrors the role to the provider", async () => {
     const users = new InMemoryUsers();
     const dir = new FakeDirectory();
     const { user, roleChanged } = await new EnsureUserFromAuth(users, dir).execute(profile, null);
@@ -18,7 +18,7 @@ describe("EnsureUserFromAuth", () => {
     expect(dir.calls).toEqual([["user_1", "customer"]]);
   });
 
-  it("não escreve nada quando perfil e role já batem", async () => {
+  it("writes nothing when profile and role already match", async () => {
     const users = new InMemoryUsers();
     await users.upsertProfile(profile);
     const dir = new FakeDirectory();
@@ -27,7 +27,7 @@ describe("EnsureUserFromAuth", () => {
     expect(dir.calls).toEqual([]);
   });
 
-  it("banco é a fonte da verdade: role promovida no banco vai para o token", async () => {
+  it("database is the source of truth: a role promoted in the database goes to the token", async () => {
     const users = new InMemoryUsers();
     const u = await users.upsertProfile(profile);
     await users.setPlatformRole(u.id, "super_admin");
@@ -47,20 +47,20 @@ describe("BecomeStoreOwner", () => {
     return { users, user, dir, stores, uc: new BecomeStoreOwner(users, dir, () => stores) };
   };
 
-  it("promove cliente a dono no banco e no provedor", async () => {
+  it("promotes a customer to owner in the database and the provider", async () => {
     const { users, user, dir, uc } = await setup();
     await uc.promote(user);
     expect((await users.findByAuthId("user_1"))?.platformRole).toBe("store_owner");
     expect(dir.calls).toEqual([["user_1", "store_owner"]]);
   });
 
-  it("não rebaixa nem repete para quem já é dono/admin", async () => {
+  it("does not demote or repeat for existing owners/admins", async () => {
     const { dir, uc, user } = await setup();
     await uc.promote({ ...user, platformRole: "super_admin" });
     expect(dir.calls).toEqual([]);
   });
 
-  it("cria loja com slug automático e resolve colisão", async () => {
+  it("creates a store with an automatic slug and resolves collisions", async () => {
     const { uc, user } = await setup();
     const a = await uc.createStore(user, { name: "Marmitas da Tia", phone: "(31) 99999-0000" });
     const b = await uc.createStore(user, { name: "Marmitas da Tia" });
@@ -69,7 +69,7 @@ describe("BecomeStoreOwner", () => {
     expect(a.visibility).toBe("customers_only");
   });
 
-  it("slug escolhido em uso e nome vazio dão erro", async () => {
+  it("taken custom slug and empty name fail", async () => {
     const { uc, user } = await setup();
     await uc.createStore(user, { name: "Loja", slug: "minha-loja" });
     await expect(uc.createStore(user, { name: "Outra", slug: "minha-loja" })).rejects.toThrow(/em uso/);
@@ -78,7 +78,7 @@ describe("BecomeStoreOwner", () => {
 });
 
 describe("SaveProduct", () => {
-  it("garante exatamente uma variação padrão e nome 'Único' quando vazio", async () => {
+  it("ensures exactly one default variant and names it 'Único' when empty", async () => {
     const cat = new InMemoryCatalog();
     const p = await new SaveProduct(cat).execute({
       storeId: "s",
@@ -96,7 +96,7 @@ describe("SaveProduct", () => {
     expect(p.variants.map((v) => [v.name, v.isDefault])).toEqual([["Único", true], ["G", false]]);
   });
 
-  it("respeita a padrão escolhida se estiver ativa", async () => {
+  it("keeps the chosen default when it is active", async () => {
     const cat = new InMemoryCatalog();
     const p = await new SaveProduct(cat).execute({
       storeId: "s", categoryId: null, name: "X", description: null, isActive: true,
@@ -108,7 +108,7 @@ describe("SaveProduct", () => {
     expect(p.variants.find((v) => v.isDefault)?.name).toBe("G");
   });
 
-  it("valida nome, variações, preço, duplicidade e variação ativa", async () => {
+  it("validates name, variants, price, duplicates and active variant", async () => {
     const uc = new SaveProduct(new InMemoryCatalog());
     const base = { storeId: "s", categoryId: null, description: null, isActive: true };
     await expect(uc.execute({ ...base, name: "", variants: [] })).rejects.toThrow(/nome/);
@@ -126,13 +126,13 @@ describe("SaveProduct", () => {
 });
 
 describe("SaveCustomer", () => {
-  it("normaliza email e telefone", async () => {
+  it("normalizes email and phone", async () => {
     const repo = new InMemoryCustomers();
     const c = await new SaveCustomer(repo).execute({ storeId: "s", displayName: " Ana ", email: " ANA@X.COM ", phone: "31 99999-0000" });
     expect([c.displayName, c.email, c.phoneE164, c.paymentTermDays]).toEqual(["Ana", "ana@x.com", "+5531999990000", null]);
   });
 
-  it("valida nome, email, prazo e desconto", async () => {
+  it("validates name, email, payment term and discount", async () => {
     const uc = new SaveCustomer(new InMemoryCustomers());
     await expect(uc.execute({ storeId: "s", displayName: "" })).rejects.toThrow(/nome/);
     await expect(uc.execute({ storeId: "s", displayName: "A", email: "x" })).rejects.toThrow(/Email/);
@@ -147,7 +147,7 @@ describe("RegisterSale", () => {
     discountReason: "  ", deliveryFeeCents: null, orderedAt: null, notes: "",
   };
 
-  it("junta itens repetidos, descarta quantidade zero e limpa textos vazios", async () => {
+  it("merges repeated items, drops zero quantities and clears empty text", async () => {
     const sales = new FakeSales();
     await new RegisterSale(sales).execute({
       ...base,
@@ -158,7 +158,7 @@ describe("RegisterSale", () => {
     expect(sales.registered[0]?.notes).toBeNull();
   });
 
-  it("valida itens, desconto e taxa", async () => {
+  it("validates items, discount and fee", async () => {
     const uc = new RegisterSale(new FakeSales());
     const one = [{ variantId: "v", quantity: 1 }];
     await expect(uc.execute({ ...base, items: [] })).rejects.toThrow(/ao menos um/);

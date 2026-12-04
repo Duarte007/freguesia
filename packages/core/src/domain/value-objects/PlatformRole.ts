@@ -5,7 +5,7 @@ export function parsePlatformRole(value: unknown): PlatformRole {
   return PLATFORM_ROLES.includes(value as PlatformRole) ? (value as PlatformRole) : "customer";
 }
 
-/** Áreas do app protegidas por role global. O acesso a uma loja específica é checado à parte. */
+/** App areas guarded by platform role. Access to a specific store is checked separately. */
 export type AppArea = "customer" | "store" | "admin";
 
 const AREA_ACCESS: Record<AppArea, readonly PlatformRole[]> = {

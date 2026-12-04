@@ -1,7 +1,7 @@
--- Fase 1: clientes da loja, cardápio (categorias, produtos, variações) e vendas.
--- Escrita de pedidos só por funções (preços sempre lidos do banco).
+-- Phase 1: store customers, menu (categories, products, variants) and sales.
+-- Orders are written only through functions (prices always read from the database).
 
--- ---------- clientes da loja ----------
+-- ---------- store customers ----------
 create table public.store_customers (
   id uuid primary key default gen_random_uuid(),
   store_id uuid not null references public.stores(id),
@@ -26,7 +26,7 @@ create index store_customers_user_idx on public.store_customers(user_id);
 create trigger store_customers_updated_at before update on public.store_customers
   for each row execute function private.set_updated_at();
 
--- ids de store_customers do usuário logado (security definer: evita recursão de RLS)
+-- store_customers ids of the signed-in user (security definer: avoids RLS recursion)
 create or replace function private.customer_ids_of_current_user() returns setof uuid
 language sql stable security definer set search_path = '' as $$
   select id from public.store_customers
@@ -41,7 +41,7 @@ language sql stable security definer set search_path = '' as $$
   )
 $$;
 
--- cliente da loja também vê a loja (mesmo privada)
+-- a store's customer can also see the store (even a private one)
 drop policy stores_select on public.stores;
 create policy stores_select on public.stores for select to authenticated
   using (
@@ -51,7 +51,7 @@ create policy stores_select on public.stores for select to authenticated
     or (visibility = 'public' and status = 'active' and deleted_at is null)
   );
 
--- ---------- cardápio ----------
+-- ---------- menu ----------
 create table public.product_categories (
   id uuid primary key default gen_random_uuid(),
   store_id uuid not null references public.stores(id),
@@ -100,7 +100,7 @@ create index product_variants_product_idx on public.product_variants(product_id)
 create trigger product_variants_updated_at before update on public.product_variants
   for each row execute function private.set_updated_at();
 
--- a variação pertence à mesma loja do produto
+-- the variant belongs to the product's store
 create or replace function private.check_variant_store() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
@@ -112,7 +112,7 @@ end $$;
 create trigger product_variants_store_check before insert or update on public.product_variants
   for each row execute function private.check_variant_store();
 
--- categoria do produto pertence à mesma loja
+-- the product's category belongs to the same store
 create or replace function private.check_product_category_store() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
@@ -126,7 +126,7 @@ end $$;
 create trigger products_category_check before insert or update on public.products
   for each row execute function private.check_product_category_store();
 
--- ---------- pedidos ----------
+-- ---------- orders ----------
 create type public.order_source as enum ('owner', 'customer');
 create type public.order_status as enum ('pending', 'confirmed', 'rejected', 'cancelled');
 
@@ -179,7 +179,7 @@ alter table public.product_variants enable row level security;
 alter table public.orders enable row level security;
 alter table public.order_items enable row level security;
 
--- store_customers: membros gerenciam; o próprio cliente vê o seu cadastro.
+-- store_customers: members manage them; the customer sees their own record.
 create policy store_customers_select on public.store_customers for select to authenticated
   using (private.is_store_member(store_id) or user_id = private.current_user_id() or private.is_super_admin());
 create policy store_customers_insert on public.store_customers for insert to authenticated
@@ -188,7 +188,7 @@ create policy store_customers_update on public.store_customers for update to aut
   using (private.is_store_member(store_id))
   with check (private.is_store_member(store_id));
 
--- leitura do cardápio: membros (tudo), clientes da loja e lojas públicas (só ativos)
+-- menu reads: members (everything), store customers and public stores (active only)
 create or replace function private.can_view_catalog(p_store uuid) returns boolean
 language sql stable security definer set search_path = '' as $$
   select exists (
@@ -222,20 +222,20 @@ create policy product_variants_insert on public.product_variants for insert to a
 create policy product_variants_update on public.product_variants for update to authenticated
   using (private.is_store_member(store_id)) with check (private.is_store_member(store_id));
 
--- pedidos: leitura por membros e pelo cliente dono; escrita só pelas funções abaixo.
+-- orders: readable by members and by the owning customer; written only by the functions below.
 create policy orders_select on public.orders for select to authenticated
   using (private.is_store_member(store_id) or private.is_super_admin()
     or store_customer_id in (select private.customer_ids_of_current_user()));
 create policy order_items_select on public.order_items for select to authenticated
   using (exists (select 1 from public.orders o where o.id = order_id));
 
--- sem delete em nada: soft delete por deleted_at
+-- no deletes anywhere: soft delete via deleted_at
 revoke delete on public.store_customers, public.product_categories, public.products, public.product_variants
   from anon, authenticated;
 revoke insert, update, delete on public.orders, public.order_items from anon, authenticated;
 revoke all on public.store_customers, public.product_categories, public.products, public.product_variants,
   public.orders, public.order_items from anon;
--- colunas que não mudam pela API
+-- columns that cannot change through the API
 revoke update on public.store_customers from authenticated;
 grant update (display_name, email, phone_e164, payment_term_days, default_discount_percent, notes,
   notify_email, notify_whatsapp, deleted_at) on public.store_customers to authenticated;
@@ -246,10 +246,10 @@ grant update (name, price_cents, sku, is_default, is_active, sort_order, deleted
 revoke update on public.product_categories from authenticated;
 grant update (name, sort_order, deleted_at) on public.product_categories to authenticated;
 
--- ---------- venda lançada pela dona ----------
+-- ---------- sale entered by the store owner ----------
 -- p_items: [{"variant_id": uuid, "quantity": int}, ...]
--- desconto: valor fixo (p_discount_cents) OU percentual (p_discount_percent); nunca maior que o subtotal.
--- taxa de entrega: se nula, usa o padrão da loja.
+-- discount: fixed amount (p_discount_cents) OR percentage (p_discount_percent); never above the subtotal.
+-- delivery fee: when null, the store default is used.
 create or replace function public.register_sale(
   p_store_id uuid,
   p_store_customer_id uuid,
@@ -337,7 +337,7 @@ begin
   return v_order_id;
 end $$;
 
--- cancelar uma venda ainda não faturada
+-- cancel a sale that is not invoiced yet
 create or replace function public.cancel_order(p_order_id uuid, p_reason text default null) returns void
 language plpgsql security definer set search_path = '' as $$
 declare v_store uuid;
@@ -350,7 +350,7 @@ begin
   where id = p_order_id;
 end $$;
 
--- ---------- quanto devo (antes das faturas: consumo confirmado ainda não faturado) ----------
+-- ---------- customer balance (before invoices: confirmed sales not invoiced yet) ----------
 create view public.v_customer_balance with (security_invoker = true) as
 select
   c.store_id,
@@ -373,10 +373,61 @@ revoke execute on all functions in schema private from public, anon;
 grant execute on function private.customer_ids_of_current_user(), private.is_store_customer(uuid),
   private.can_view_catalog(uuid) to authenticated;
 
--- slug é único entre todas as lojas; o RLS esconderia lojas privadas de outros donos.
+-- slugs are unique across all stores; RLS would hide other owners' private stores.
 create or replace function public.is_store_slug_taken(p_slug text) returns boolean
 language sql stable security definer set search_path = '' as $$
   select exists (select 1 from public.stores where slug = p_slug)
 $$;
 revoke execute on function public.is_store_slug_taken(text) from public, anon;
 grant execute on function public.is_store_slug_taken(text) to authenticated;
+
+-- ---------- customer invites ----------
+-- The owner shares a link with the customer record's invite_token. The signed-in person who opens it
+-- is linked to that record (single use: the token rotates after linking).
+-- Errors use P0001 so their (Portuguese, user-facing) message reaches the UI.
+create or replace function public.preview_store_invite(p_token text)
+returns table (store_name text, customer_name text, linked_to_me boolean, linked_to_other boolean)
+language sql stable security definer set search_path = '' as $$
+  select s.name, c.display_name,
+         c.user_id is not null and c.user_id = private.current_user_id(),
+         c.user_id is not null and c.user_id is distinct from private.current_user_id()
+  from public.store_customers c
+  join public.stores s on s.id = c.store_id
+  where c.invite_token = p_token and c.deleted_at is null and s.deleted_at is null
+$$;
+
+create or replace function public.accept_store_invite(p_token text) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare
+  v_me uuid := private.current_user_id();
+  v_row public.store_customers%rowtype;
+begin
+  if v_me is null then
+    raise exception 'faça login para aceitar o convite' using errcode = 'P0001';
+  end if;
+  select * into v_row from public.store_customers
+  where invite_token = p_token and deleted_at is null for update;
+  if not found then
+    raise exception 'convite inválido ou já usado' using errcode = 'P0001';
+  end if;
+  if v_row.user_id = v_me then
+    return v_row.store_id;
+  end if;
+  if v_row.user_id is not null then
+    raise exception 'este convite já foi usado por outra pessoa' using errcode = 'P0001';
+  end if;
+  if exists (select 1 from public.store_customers
+             where store_id = v_row.store_id and user_id = v_me and deleted_at is null) then
+    raise exception 'você já é cliente desta loja com outro cadastro' using errcode = 'P0001';
+  end if;
+  update public.store_customers
+  set user_id = v_me,
+      invite_token = replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', '')
+  where id = v_row.id;
+  return v_row.store_id;
+end $$;
+
+revoke execute on function public.preview_store_invite(text) from public, anon;
+grant execute on function public.preview_store_invite(text) to authenticated;
+revoke execute on function public.accept_store_invite(text) from public, anon;
+grant execute on function public.accept_store_invite(text) to authenticated;

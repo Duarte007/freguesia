@@ -4,8 +4,8 @@ import { notFound, redirect } from "next/navigation";
 import { appContext, type AppContext } from "./container";
 
 /**
- * Guard para Server Components e Server Actions. A role vem do banco (fonte da verdade),
- * não do token, para não depender de token desatualizado logo após uma promoção.
+ * Guard for Server Components and Server Actions. The role comes from the database (source of truth),
+ * not the token, so a stale token right after a promotion doesn't matter.
  */
 export async function requireArea(area: AppArea): Promise<AppContext> {
   const ctx = await appContext();
@@ -14,7 +14,7 @@ export async function requireArea(area: AppArea): Promise<AppContext> {
   return ctx;
 }
 
-/** Exige que o usuário seja membro da loja (o RLS só devolve a loja nesse caso ou para super admin). */
+/** Requires store membership (RLS only returns the store to members or super admins). */
 export async function requireStore(storeId: string): Promise<{ ctx: AppContext; store: Store }> {
   const ctx = await requireArea("store");
   const mine = await ctx.stores.listMine();
@@ -23,7 +23,7 @@ export async function requireStore(storeId: string): Promise<{ ctx: AppContext; 
   return { ctx, store };
 }
 
-/** Bloqueia escrita durante impersonation (modo somente leitura por padrão). */
+/** Blocks writes while impersonating (read-only by default). */
 export function assertNotImpersonating(ctx: AppContext): void {
-  if (ctx.impersonatorId) throw new Error("Ação bloqueada durante impersonation (somente leitura).");
+  if (ctx.impersonatorId) throw new Error("Action blocked while impersonating (read-only).");
 }

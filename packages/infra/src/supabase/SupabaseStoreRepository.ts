@@ -69,7 +69,7 @@ export class SupabaseStoreRepository implements StoreRepository {
   }
 
   async isSlugTaken(slug: string): Promise<boolean> {
-    // slug é único global; a função ignora RLS para enxergar lojas privadas de outros donos
+    // slugs are globally unique; the function bypasses RLS to see other owners' private stores
     const taken = check(await this.db.rpc("is_store_slug_taken", { p_slug: slug }));
     return Boolean(taken);
   }

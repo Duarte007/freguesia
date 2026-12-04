@@ -23,13 +23,13 @@ import {
 import { cache } from "react";
 import { serverEnv } from "./env";
 
-/** Composition root: o único lugar que liga ports a adapters. */
+/** Composition root: the only place that wires ports to adapters. */
 function supabaseEnv() {
   const env = serverEnv();
   return { url: env.NEXT_PUBLIC_SUPABASE_URL, publishableKey: env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, secretKey: env.SUPABASE_SECRET_KEY };
 }
 
-/** Supabase sem RLS: só webhooks, jobs, sincronização de usuário e super admin. */
+/** Supabase without RLS: only webhooks, jobs, user sync and super admin. */
 export function serviceDb() {
   return createServiceClient(supabaseEnv());
 }
@@ -48,8 +48,8 @@ export interface AppContext {
 }
 
 /**
- * Contexto da requisição (memoizado por request): garante o usuário no banco sem depender
- * do webhook e monta os repositórios com o token do usuário (RLS vale para tudo).
+ * Request context (memoized per request): ensures the user exists in the database without relying
+ * on the webhook and builds repositories with the user's token (RLS applies to everything).
  */
 export const appContext = cache(async (): Promise<AppContext | null> => {
   const { userId, getToken, sessionClaims, actor } = await auth();

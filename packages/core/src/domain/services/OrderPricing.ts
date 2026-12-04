@@ -16,9 +16,9 @@ export interface OrderTotals {
 }
 
 /**
- * Regra de preço do pedido (a mesma que a função register_sale aplica no banco):
- * subtotal = soma dos itens; desconto em valor ou %, nunca maior que o subtotal;
- * total = subtotal - desconto + taxa de entrega.
+ * Order pricing rule (the same one register_sale applies in the database):
+ * subtotal = sum of items; discount as amount or %, never above the subtotal;
+ * total = subtotal - discount + delivery fee.
  */
 export function priceOrder(lines: PricedLine[], discount: Discount, deliveryFee: Money): OrderTotals {
   if (lines.length === 0) throw new DomainError("order.empty", "Adicione ao menos um item.");

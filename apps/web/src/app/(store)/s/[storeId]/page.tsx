@@ -52,24 +52,24 @@ async function Dashboard({ storeId }: { storeId: string }) {
           <p className="font-medium">Vamos deixar {store.name} pronta para vender</p>
           <ol className="grid gap-2 text-sm">
             <li className={products.length ? "text-muted line-through" : ""}>
-              1. <Link className="underline" href={`/s/${storeId}/cardapio/novo`}>Cadastre os produtos</Link> do cardápio
+              1. <Link className="underline" href={`/s/${storeId}/menu/new`}>Cadastre os produtos</Link> do cardápio
             </li>
             <li className={customers.length ? "text-muted line-through" : ""}>
-              2. <Link className="underline" href={`/s/${storeId}/clientes/novo`}>Cadastre seus clientes</Link>
+              2. <Link className="underline" href={`/s/${storeId}/customers/new`}>Cadastre seus clientes</Link>
             </li>
             <li>3. Anote a primeira venda</li>
           </ol>
         </Card>
       ) : null}
 
-      <LinkButton href={`/s/${storeId}/vender`} size="lg">
+      <LinkButton href={`/s/${storeId}/sell`} size="lg">
         + Nova venda
       </LinkButton>
 
       <section className="grid gap-2">
         <div className="flex items-center justify-between">
           <h2 className="font-semibold">Quem mais deve</h2>
-          <Link href={`/s/${storeId}/clientes`} className="text-sm text-brand">
+          <Link href={`/s/${storeId}/customers`} className="text-sm text-brand">
             Ver clientes
           </Link>
         </div>
@@ -78,7 +78,7 @@ async function Dashboard({ storeId }: { storeId: string }) {
         ) : (
           <Card className="divide-y divide-border p-0">
             {topDebtors.map((b) => (
-              <Link key={b.storeCustomerId} href={`/s/${storeId}/clientes/${b.storeCustomerId}`} className="flex items-center justify-between px-4 py-3">
+              <Link key={b.storeCustomerId} href={`/s/${storeId}/customers/${b.storeCustomerId}`} className="flex items-center justify-between px-4 py-3">
                 <span>{names.get(b.storeCustomerId)}</span>
                 <span className="font-medium">{brl(b.unbilledCents)}</span>
               </Link>
@@ -90,7 +90,7 @@ async function Dashboard({ storeId }: { storeId: string }) {
       <section className="grid gap-2">
         <div className="flex items-center justify-between">
           <h2 className="font-semibold">Últimas vendas</h2>
-          <Link href={`/s/${storeId}/vendas`} className="text-sm text-brand">
+          <Link href={`/s/${storeId}/sales`} className="text-sm text-brand">
             Ver todas
           </Link>
         </div>
@@ -108,11 +108,20 @@ async function Dashboard({ storeId }: { storeId: string }) {
   );
 }
 
-export default async function Page({ params }: PageProps<"/s/[storeId]">) {
+async function PageBody({ params }: PageProps<"/s/[storeId]">) {
   const { storeId } = await params;
   return (
     <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-foreground/5" />}>
       <Dashboard storeId={storeId} />
+    </Suspense>
+  );
+}
+
+// Route params are request data: read them inside <Suspense> (Cache Components).
+export default function Page(props: PageProps<"/s/[storeId]">) {
+  return (
+    <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-foreground/5" />}>
+      <PageBody {...props} />
     </Suspense>
   );
 }

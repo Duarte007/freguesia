@@ -5,7 +5,7 @@ export const dateBr = (iso: string, pattern = "DD/MM/YYYY") => DateTime.parse(is
 export const dateTimeBr = (iso: string) => DateTime.parse(iso).format("DD/MM HH:mm");
 export const phoneBr = formatPhoneBr;
 
-/** "12,50" | "12.5" | "" -> centavos (null se vazio). Lança DomainError se inválido. */
+/** "12,50" | "12.5" | "" -> cents (null if empty). Throws DomainError when invalid. */
 export function parseMoneyInput(text: string | null | undefined): number | null {
   if (!text || !text.trim()) return null;
   return Money.parse(text).cents;

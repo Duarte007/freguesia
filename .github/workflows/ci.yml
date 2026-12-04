@@ -11,7 +11,7 @@ concurrency:
 
 jobs:
   check:
-    name: Lint, tipos, testes e build
+    name: Lint, types, tests and build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -27,7 +27,7 @@ jobs:
       - run: pnpm build
 
   database:
-    name: Migrations e RLS (pgTAP)
+    name: Migrations and RLS (pgTAP)
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -39,12 +39,12 @@ jobs:
           --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
-      - name: Instalar pgTAP no Postgres do serviço
+      - name: Install pgTAP in the service Postgres
         run: |
           CID=$(docker ps -q --filter ancestor=postgres:17)
           docker exec "$CID" bash -c "apt-get update -qq && apt-get install -y -qq postgresql-17-pgtap >/dev/null"
           sudo apt-get install -y -qq postgresql-client >/dev/null
-      - name: Rodar testes de banco
+      - name: Run database tests
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
         run: scripts/test-db.sh

@@ -14,15 +14,24 @@ async function Form({ storeId, productId }: { storeId: string; productId: string
   return <ProductForm storeId={storeId} product={product} categories={categories} />;
 }
 
-export default async function Page({ params }: PageProps<"/s/[storeId]/cardapio/[productId]">) {
+async function PageBody({ params }: PageProps<"/s/[storeId]/menu/[productId]">) {
   const { storeId, productId } = await params;
   return (
     <div className="grid gap-5">
-      <Link href={`/s/${storeId}/cardapio`} className="text-sm text-muted">← Cardápio</Link>
+      <Link href={`/s/${storeId}/menu`} className="text-sm text-muted">← Cardápio</Link>
       <PageHeader title="Editar produto" />
       <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-foreground/5" />}>
         <Form storeId={storeId} productId={productId} />
       </Suspense>
     </div>
+  );
+}
+
+// Route params are request data: read them inside <Suspense> (Cache Components).
+export default function Page(props: PageProps<"/s/[storeId]/menu/[productId]">) {
+  return (
+    <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-foreground/5" />}>
+      <PageBody {...props} />
+    </Suspense>
   );
 }

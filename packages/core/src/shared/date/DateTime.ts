@@ -7,14 +7,14 @@ dayjs.extend(utc);
 dayjs.extend(timezone);
 dayjs.extend(customParseFormat);
 
-/** Fonte da hora atual. Trocável nos testes para deixar o tempo determinístico. */
+/** Source of the current time. Swappable in tests to make time deterministic. */
 export interface Clock {
   nowEpochMs(): number;
 }
 
 export const systemClock: Clock = { nowEpochMs: () => Date.now() };
 
-/** Relógio fixo para testes. */
+/** Fixed clock for tests. */
 export class FixedClock implements Clock {
   constructor(private epochMs: number) {}
   static at(iso: string): FixedClock {
@@ -29,9 +29,9 @@ export class FixedClock implements Clock {
 }
 
 /**
- * Único ponto do sistema que manipula datas.
- * Nenhum outro arquivo deve usar `new Date()`, `Date.now()` ou importar `dayjs`
- * (garantido por regra de lint). Trocar fuso padrão ou biblioteca = mudar só aqui.
+ * The only place in the system that manipulates dates.
+ * No other file may use `new Date()`, `Date.now()` or import `dayjs`
+ * (enforced by a lint rule). Changing the default time zone or library means changing only this file.
  */
 export class DateTime {
   static readonly DEFAULT_TZ = "America/Sao_Paulo";
@@ -43,7 +43,7 @@ export class DateTime {
     readonly tz: string,
   ) {}
 
-  /** Usado em testes e no composition root. */
+  /** Used in tests and in the composition root. */
   static useClock(clock: Clock): void {
     DateTime.clock = clock;
   }
@@ -57,8 +57,8 @@ export class DateTime {
   }
 
   /**
-   * Converte um ISO. Se o texto tiver offset/`Z`, respeita o instante;
-   * se não tiver (ex.: `2026-12-04` ou `2026-12-04T10:00`), interpreta no fuso informado.
+   * Parses an ISO string. With an offset/`Z`, the instant is kept;
+   * without one (e.g. `2026-12-04` or `2026-12-04T10:00`), it is read in the given time zone.
    */
   static parse(iso: string, tz: string = DateTime.DEFAULT_TZ): DateTime {
     const hasOffset = /([zZ]|[+-]\d{2}:?\d{2})$/.test(iso);
@@ -67,7 +67,7 @@ export class DateTime {
     return new DateTime(parsed, tz);
   }
 
-  /** Lê uma data digitada no formato brasileiro (DD/MM/YYYY). */
+  /** Parses a date typed in Brazilian format (DD/MM/YYYY). */
   static parseBr(text: string, tz: string = DateTime.DEFAULT_TZ): DateTime {
     const parsed = dayjs.tz(text, DateTime.DEFAULT_FORMAT, tz);
     if (!parsed.isValid() || parsed.format(DateTime.DEFAULT_FORMAT) !== text) {
@@ -124,24 +124,24 @@ export class DateTime {
     return this.value.valueOf() === other.value.valueOf();
   }
 
-  /** Mesmo dia no calendário do fuso desta data. */
+  /** Same calendar day in this date's time zone. */
   isSameDay(other: DateTime): boolean {
     return this.value.format("YYYY-MM-DD") === other.inTimezone(this.tz).value.format("YYYY-MM-DD");
   }
 
-  /** Diferença em dias de calendário (this - other), no fuso desta data. */
+  /** Difference in calendar days (this - other), in this date's time zone. */
   diffInDays(other: DateTime): number {
     const a = this.startOfDay().value;
     const b = other.inTimezone(this.tz).startOfDay().value;
     return Math.round(a.diff(b, "day", true));
   }
 
-  /** Mês de competência no formato `YYYY-MM`, usado para agrupar vendas e faturas. */
+  /** Billing month as `YYYY-MM`, used to group sales and invoices. */
   competenceMonth(): string {
     return this.value.format("YYYY-MM");
   }
 
-  /** Data de calendário `YYYY-MM-DD` no fuso desta data (para colunas `date`). */
+  /** Calendar date `YYYY-MM-DD` in this date's time zone (for `date` columns). */
   toDateString(): string {
     return this.value.format("YYYY-MM-DD");
   }
@@ -150,7 +150,7 @@ export class DateTime {
     return this.value.format(pattern);
   }
 
-  /** Instante em UTC, para gravar no banco (`timestamptz`). */
+  /** UTC instant, for writing to the database (`timestamptz`). */
   toISO(): string {
     return this.value.utc().toISOString();
   }

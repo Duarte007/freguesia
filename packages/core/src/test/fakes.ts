@@ -118,6 +118,12 @@ export class InMemoryCustomers implements CustomerRepository {
   async listMine() {
     return [];
   }
+  async previewInvite() {
+    return null;
+  }
+  async acceptInvite(): Promise<string> {
+    throw new Error("not implemented");
+  }
 }
 
 export class FakeSales implements SalesRepository {

@@ -7,7 +7,7 @@ export interface RegisterSaleInput {
   discountCents: number | null;
   discountPercent: number | null;
   discountReason: string | null;
-  /** null = taxa padrão da loja */
+  /** null = store default fee */
   deliveryFeeCents: number | null;
   orderedAt: string | null;
   notes: string | null;
@@ -16,15 +16,15 @@ export interface RegisterSaleInput {
 export interface ListOrdersFilter {
   storeId?: string;
   storeCustomerId?: string;
-  /** ISO, inclusivo */
+  /** ISO, inclusive */
   from?: string;
-  /** ISO, exclusivo */
+  /** ISO, exclusive */
   to?: string;
   limit?: number;
 }
 
 export interface SalesRepository {
-  /** Grava a venda de forma atômica; o banco recalcula preços e totais. Retorna o id. */
+  /** Stores the sale atomically; the database recomputes prices and totals. Returns the id. */
   registerSale(input: RegisterSaleInput): Promise<string>;
   cancel(orderId: string, reason: string | null): Promise<void>;
   list(filter: ListOrdersFilter): Promise<Order[]>;

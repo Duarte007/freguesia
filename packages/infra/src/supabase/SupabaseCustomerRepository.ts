@@ -1,4 +1,4 @@
-import type { CustomerBalance, CustomerRepository, SaveCustomerInput, StoreCustomer } from "@freguesia/core";
+import type { CustomerBalance, CustomerRepository, InvitePreview, SaveCustomerInput, StoreCustomer } from "@freguesia/core";
 import { DateTime } from "@freguesia/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { check, checkOne } from "./errors";
@@ -91,5 +91,22 @@ export class SupabaseCustomerRepository implements CustomerRepository {
       await this.db.from("store_customers").select(`${COLS}, stores(name, slug)`).eq("user_id", uid).is("deleted_at", null),
     ) as unknown as Array<CustomerRow & { stores: { name: string; slug: string } }>;
     return rows.map((r) => ({ ...toCustomer(r), storeName: r.stores.name, storeSlug: r.stores.slug }));
+  }
+
+  async previewInvite(token: string): Promise<InvitePreview | null> {
+    const rows = check(await this.db.rpc("preview_store_invite", { p_token: token })) as Array<{
+      store_name: string;
+      customer_name: string;
+      linked_to_me: boolean;
+      linked_to_other: boolean;
+    }>;
+    const r = rows[0];
+    return r
+      ? { storeName: r.store_name, customerName: r.customer_name, linkedToMe: r.linked_to_me, linkedToOther: r.linked_to_other }
+      : null;
+  }
+
+  async acceptInvite(token: string): Promise<string> {
+    return checkOne(await this.db.rpc("accept_store_invite", { p_token: token })) as string;
   }
 }

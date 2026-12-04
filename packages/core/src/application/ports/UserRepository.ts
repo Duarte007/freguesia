@@ -10,9 +10,9 @@ export interface UpsertUserInput {
 
 export interface UserRepository {
   findByAuthId(authUserId: string): Promise<User | null>;
-  /** Cria ou atualiza dados de perfil. Nunca altera a role. */
+  /** Creates or updates profile data. Never changes the role. */
   upsertProfile(input: UpsertUserInput): Promise<User>;
   markDeleted(authUserId: string): Promise<void>;
-  /** Só backend (service role): muda a role global. */
+  /** Backend only (service role): changes the platform role. */
   setPlatformRole(userId: string, role: PlatformRole): Promise<void>;
 }

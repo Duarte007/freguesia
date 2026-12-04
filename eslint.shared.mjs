@@ -1,12 +1,12 @@
-// Regras de arquitetura compartilhadas por todos os pacotes.
+// Architecture rules shared by every package.
 
-/** Datas só via DateTime (packages/core/src/shared/date). */
+/** Dates only through DateTime (packages/core/src/shared/date). */
 export const dateRules = {
   "no-restricted-imports": [
     "error",
     {
-      paths: [{ name: "dayjs", message: "Use DateTime de @freguesia/core/date." }],
-      patterns: [{ group: ["dayjs/*", "moment", "date-fns", "date-fns/*"], message: "Use DateTime de @freguesia/core/date." }],
+      paths: [{ name: "dayjs", message: "Use DateTime from @freguesia/core/date." }],
+      patterns: [{ group: ["dayjs/*", "moment", "date-fns", "date-fns/*"], message: "Use DateTime from @freguesia/core/date." }],
     },
   ],
   "no-restricted-syntax": [
@@ -16,32 +16,32 @@ export const dateRules = {
   ],
 };
 
-/** O core não conhece framework, banco nem provedores. */
+/** core knows nothing about frameworks, databases or providers. */
 export const coreBoundaryRules = {
   "no-restricted-imports": [
     "error",
     {
-      paths: [{ name: "dayjs", message: "Use DateTime de @freguesia/core/date." }],
+      paths: [{ name: "dayjs", message: "Use DateTime from @freguesia/core/date." }],
       patterns: [
         { group: ["dayjs/*", "moment", "date-fns", "date-fns/*"], message: "Use DateTime." },
         {
           group: ["@freguesia/infra", "@freguesia/infra/*", "@freguesia/web", "next", "next/*", "react", "react-dom", "@supabase/*", "@clerk/*", "resend"],
-          message: "packages/core não pode depender de infraestrutura nem de framework.",
+          message: "packages/core must not depend on infrastructure or frameworks.",
         },
       ],
     },
   ],
 };
 
-/** infra pode usar core, mas nunca o app. */
+/** infra may use core, but never the app. */
 export const infraBoundaryRules = {
   "no-restricted-imports": [
     "error",
     {
-      paths: [{ name: "dayjs", message: "Use DateTime de @freguesia/core/date." }],
+      paths: [{ name: "dayjs", message: "Use DateTime from @freguesia/core/date." }],
       patterns: [
         { group: ["dayjs/*", "moment", "date-fns", "date-fns/*"], message: "Use DateTime." },
-        { group: ["@freguesia/web", "next", "next/*", "react", "react-dom"], message: "infra não depende do app." },
+        { group: ["@freguesia/web", "next", "next/*", "react", "react-dom"], message: "infra must not depend on the app." },
       ],
     },
   ],

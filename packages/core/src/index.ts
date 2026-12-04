@@ -14,7 +14,7 @@ export type { UserRepository, UpsertUserInput } from "./application/ports/UserRe
 export type { AuthDirectory } from "./application/ports/AuthDirectory";
 export type { StoreRepository, CreateStoreInput, UpdateStoreInput } from "./application/ports/StoreRepository";
 export type { CatalogRepository, SaveProductInput, VariantInput } from "./application/ports/CatalogRepository";
-export type { CustomerRepository, SaveCustomerInput } from "./application/ports/CustomerRepository";
+export type { CustomerRepository, InvitePreview, SaveCustomerInput } from "./application/ports/CustomerRepository";
 export type { SalesRepository, RegisterSaleInput, ListOrdersFilter } from "./application/ports/SalesRepository";
 export { SyncUserFromAuth, type AuthUserEvent } from "./application/use-cases/SyncUserFromAuth";
 export { EnsureUserFromAuth } from "./application/use-cases/EnsureUserFromAuth";

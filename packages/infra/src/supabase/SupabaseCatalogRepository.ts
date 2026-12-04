@@ -114,7 +114,7 @@ export class SupabaseCatalogRepository implements CatalogRepository {
           .in("id", removed),
       );
     }
-    // primeiro tira a marca de padrão, para não haver duas no meio da troca
+    // clear the default flag first so there are never two defaults mid-swap
     check(await this.db.from("product_variants").update({ is_default: false }).eq("product_id", productId));
     for (const [i, v] of input.variants.entries()) {
       const row = { name: v.name, price_cents: v.priceCents, is_default: v.isDefault, is_active: v.isActive, sort_order: i };
@@ -122,7 +122,7 @@ export class SupabaseCatalogRepository implements CatalogRepository {
       else check(await this.db.from("product_variants").insert({ ...row, product_id: productId, store_id: input.storeId }));
     }
     const saved = await this.findProduct(productId);
-    if (!saved) throw new Error("Produto não encontrado após salvar");
+    if (!saved) throw new Error("Product not found after save");
     return saved;
   }
 

@@ -3,7 +3,7 @@ import { requireArea } from "@/server/auth";
 
 async function SessionInfo() {
   const session = await requireArea("admin");
-  return <p className="text-xs text-foreground/50">Perfil: {session.role}</p>;
+  return <p className="text-xs text-foreground/50">Perfil: {session.user.platformRole}</p>;
 }
 
 export default function Page() {

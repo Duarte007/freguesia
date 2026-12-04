@@ -27,7 +27,7 @@ export interface UpdateStoreInput {
 }
 
 export interface StoreRepository {
-  /** Lojas das quais o usuário atual é membro. */
+  /** Stores the current user is a member of. */
   listMine(): Promise<Store[]>;
   findById(id: string): Promise<Store | null>;
   isSlugTaken(slug: string): Promise<boolean>;

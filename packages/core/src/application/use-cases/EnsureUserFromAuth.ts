@@ -5,8 +5,8 @@ import type { UpsertUserInput, UserRepository } from "../ports/UserRepository";
 import { SyncUserFromAuth } from "./SyncUserFromAuth";
 
 /**
- * Garante que o usuário logado existe no banco (sem depender do webhook) e que a role
- * do token (Clerk) espelha a do banco, que é a fonte da verdade.
+ * Ensures the signed-in user exists in the database (without relying on the webhook) and that
+ * the token role (Clerk) mirrors the database role, which is the source of truth.
  */
 export class EnsureUserFromAuth {
   private readonly sync: SyncUserFromAuth;

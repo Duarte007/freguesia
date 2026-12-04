@@ -1,7 +1,18 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
 
-// Áreas logadas. A checagem de role (cliente, dono, admin) acontece no servidor com a role do banco.
-const isProtected = createRouteMatcher(["/c(.*)", "/onboarding(.*)", "/s(.*)", "/admin(.*)"]);
+// Signed-in areas. Role checks (customer, owner, admin) happen on the server using the database role.
+// Exact segments: a bare "/s(.*)" would also match "/sign-in" and loop.
+const isProtected = createRouteMatcher([
+  "/c",
+  "/c/(.*)",
+  "/s",
+  "/s/(.*)",
+  "/onboarding",
+  "/onboarding/(.*)",
+  "/invite/(.*)",
+  "/admin",
+  "/admin/(.*)",
+]);
 
 export default clerkMiddleware(async (auth, req) => {
   if (isProtected(req)) await auth.protect();

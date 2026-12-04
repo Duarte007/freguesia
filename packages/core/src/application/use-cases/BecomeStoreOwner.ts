@@ -18,8 +18,8 @@ export interface CreateStoreCommand {
 }
 
 /**
- * "Quero vender": promove o usuário a dono (se ainda não for) e cria a loja.
- * A promoção usa o repositório com service role; a loja é criada com o token do usuário (RLS).
+ * "Quero vender" (I want to sell): promotes the user to store owner (if needed) and creates the store.
+ * Promotion uses the service-role repository; the store is created with the user's token (RLS).
  */
 export class BecomeStoreOwner {
   constructor(

@@ -2,7 +2,7 @@ import type { Product } from "../../domain/entities/Catalog";
 import { DomainError } from "../../shared/result";
 import type { CatalogRepository, SaveProductInput } from "../ports/CatalogRepository";
 
-/** Valida e salva um produto com suas variações. Todo produto tem ao menos uma variação ativa e uma padrão. */
+/** Validates and saves a product with its variants. Every product has at least one active variant and exactly one default. */
 export class SaveProduct {
   constructor(private readonly catalog: CatalogRepository) {}
 

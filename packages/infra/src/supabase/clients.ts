@@ -7,8 +7,8 @@ export interface SupabaseEnv {
 }
 
 /**
- * Client com o token do usuário logado (Clerk como Third-Party Auth).
- * O RLS do Postgres vale para tudo que passar por aqui.
+ * Client that uses the signed-in user's token (Clerk as Third-Party Auth).
+ * Postgres RLS applies to everything that goes through it.
  */
 export function createUserClient(env: SupabaseEnv, getToken: () => Promise<string | null>): SupabaseClient {
   return createClient(env.url, env.publishableKey, {
@@ -18,11 +18,11 @@ export function createUserClient(env: SupabaseEnv, getToken: () => Promise<strin
 }
 
 /**
- * Client com a secret key: ignora RLS. Só para jobs, webhooks e o painel do super admin.
- * Nunca usar em código que roda no navegador.
+ * Client with the secret key: bypasses RLS. Only for jobs, webhooks and the super admin panel.
+ * Never use it in code that runs in the browser.
  */
 export function createServiceClient(env: SupabaseEnv): SupabaseClient {
-  if (!env.secretKey) throw new Error("SUPABASE_SECRET_KEY ausente");
+  if (!env.secretKey) throw new Error("SUPABASE_SECRET_KEY is missing");
   return createClient(env.url, env.secretKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   });

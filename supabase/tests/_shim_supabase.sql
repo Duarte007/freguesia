@@ -1,5 +1,5 @@
--- Simula o mínimo do Supabase para rodar migrations e testes num Postgres puro (local e CI).
--- NÃO roda no Supabase de verdade.
+-- Emulates the bare minimum of Supabase to run migrations and tests on plain Postgres (local and CI).
+-- Does NOT run on real Supabase.
 do $$ begin
   if not exists (select 1 from pg_roles where rolname = 'anon') then create role anon nologin; end if;
   if not exists (select 1 from pg_roles where rolname = 'authenticated') then create role authenticated nologin; end if;
@@ -13,7 +13,7 @@ $$;
 grant usage on schema auth to anon, authenticated, service_role;
 grant execute on function auth.jwt() to anon, authenticated, service_role;
 
--- Privilégios padrão do Supabase no schema public.
+-- Supabase default privileges on the public schema.
 grant usage on schema public to anon, authenticated, service_role;
 alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
 alter default privileges in schema public grant all on functions to anon, authenticated, service_role;

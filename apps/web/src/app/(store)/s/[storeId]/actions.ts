@@ -21,7 +21,7 @@ const optText = (max = 500) =>
     .optional()
     .transform((v) => v || null);
 
-// ---------- cardápio ----------
+// ---------- menu ----------
 const variantSchema = z.object({
   id: z.string().uuid().optional().or(z.literal("").transform(() => undefined)),
   name: z.string().trim().max(40),
@@ -66,24 +66,24 @@ export async function saveProductAction(storeId: string, payload: ProductPayload
   } catch (e) {
     return toActionError(e);
   }
-  revalidatePath(`/s/${storeId}/cardapio`);
-  redirect(`/s/${storeId}/cardapio`);
+  revalidatePath(`/s/${storeId}/menu`);
+  redirect(`/s/${storeId}/menu`);
 }
 
 export async function toggleProductAction(storeId: string, productId: string, active: boolean): Promise<void> {
   const { ctx } = await storeCtx(storeId);
   await ctx.catalog.setProductActive(productId, active);
-  revalidatePath(`/s/${storeId}/cardapio`);
+  revalidatePath(`/s/${storeId}/menu`);
 }
 
 export async function deleteProductAction(storeId: string, productId: string): Promise<void> {
   const { ctx } = await storeCtx(storeId);
   await ctx.catalog.softDeleteProduct(productId);
-  revalidatePath(`/s/${storeId}/cardapio`);
-  redirect(`/s/${storeId}/cardapio`);
+  revalidatePath(`/s/${storeId}/menu`);
+  redirect(`/s/${storeId}/menu`);
 }
 
-// ---------- clientes ----------
+// ---------- customers ----------
 const customerSchema = z.object({
   id: z.string().uuid().optional().or(z.literal("").transform(() => undefined)),
   displayName: z.string().trim().min(1, "Informe o nome do cliente.").max(80),
@@ -111,22 +111,22 @@ export async function saveCustomerAction(storeId: string, _: ActionState, form: 
     if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
     const { next, ...data } = parsed.data;
     const c = await useCases.saveCustomer(ctx).execute({ ...data, storeId, phone: data.phone });
-    target = next === "vender" ? `/s/${storeId}/vender?cliente=${c.id}` : `/s/${storeId}/clientes/${c.id}`;
+    target = next === "sell" ? `/s/${storeId}/sell?customer=${c.id}` : `/s/${storeId}/customers/${c.id}`;
   } catch (e) {
     return toActionError(e);
   }
-  revalidatePath(`/s/${storeId}/clientes`);
+  revalidatePath(`/s/${storeId}/customers`);
   redirect(target);
 }
 
 export async function deleteCustomerAction(storeId: string, customerId: string): Promise<void> {
   const { ctx } = await storeCtx(storeId);
   await ctx.customers.softDelete(customerId);
-  revalidatePath(`/s/${storeId}/clientes`);
-  redirect(`/s/${storeId}/clientes`);
+  revalidatePath(`/s/${storeId}/customers`);
+  redirect(`/s/${storeId}/customers`);
 }
 
-// ---------- vendas ----------
+// ---------- sales ----------
 const saleSchema = z.object({
   storeCustomerId: z.string().uuid("Escolha o cliente."),
   items: z.array(z.object({ variantId: z.string().uuid(), quantity: z.number().int().positive() })).min(1, "Adicione ao menos um item."),
@@ -139,7 +139,9 @@ const saleSchema = z.object({
 });
 export type SalePayload = z.input<typeof saleSchema>;
 
-export async function registerSaleAction(storeId: string, payload: SalePayload): Promise<ActionState & { orderId?: string }> {
+export type SaleResult = NonNullable<ActionState> & { orderId?: string };
+
+export async function registerSaleAction(storeId: string, payload: SalePayload): Promise<SaleResult> {
   try {
     const { ctx } = await storeCtx(storeId);
     const parsed = saleSchema.safeParse(payload);
@@ -162,7 +164,7 @@ export async function registerSaleAction(storeId: string, payload: SalePayload):
     revalidatePath(`/s/${storeId}`, "layout");
     return { ok: true, orderId, message: "Venda registrada." };
   } catch (e) {
-    return toActionError(e);
+    return toActionError(e) ?? {};
   }
 }
 
@@ -172,7 +174,7 @@ export async function cancelOrderAction(storeId: string, orderId: string): Promi
   revalidatePath(`/s/${storeId}`, "layout");
 }
 
-// ---------- loja ----------
+// ---------- store settings ----------
 const storeSchema = z.object({
   name: z.string().trim().min(2, "Informe o nome da loja.").max(80),
   description: optText(300),

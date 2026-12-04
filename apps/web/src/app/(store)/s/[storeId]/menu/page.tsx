@@ -15,7 +15,7 @@ async function Catalog({ storeId }: { storeId: string }) {
     return (
       <EmptyState
         title="Seu cardápio está vazio"
-        action={<LinkButton href={`/s/${storeId}/cardapio/novo`}>Cadastrar primeiro produto</LinkButton>}
+        action={<LinkButton href={`/s/${storeId}/menu/new`}>Cadastrar primeiro produto</LinkButton>}
       >
         Cadastre marmitas, lanches e o que mais vender. Cada produto pode ter tamanhos com preços diferentes.
       </EmptyState>
@@ -37,7 +37,7 @@ async function Catalog({ storeId }: { storeId: string }) {
               const max = Math.max(...prices);
               return (
                 <div key={p.id} className="flex items-center justify-between gap-3 px-4 py-3">
-                  <Link href={`/s/${storeId}/cardapio/${p.id}`} className="min-w-0 flex-1">
+                  <Link href={`/s/${storeId}/menu/${p.id}`} className="min-w-0 flex-1">
                     <p className={`truncate font-medium ${p.isActive ? "" : "text-muted"}`}>{p.name}</p>
                     <p className="text-sm text-muted">
                       {prices.length ? (min === max ? brl(min) : `${brl(min)} a ${brl(max)}`) : "sem preço ativo"}
@@ -56,14 +56,23 @@ async function Catalog({ storeId }: { storeId: string }) {
   );
 }
 
-export default async function Page({ params }: PageProps<"/s/[storeId]/cardapio">) {
+async function PageBody({ params }: PageProps<"/s/[storeId]/menu">) {
   const { storeId } = await params;
   return (
     <div className="grid gap-5">
-      <PageHeader title="Cardápio" action={<LinkButton href={`/s/${storeId}/cardapio/novo`} size="sm">+ Produto</LinkButton>} />
+      <PageHeader title="Cardápio" action={<LinkButton href={`/s/${storeId}/menu/new`} size="sm">+ Produto</LinkButton>} />
       <Suspense fallback={<div className="h-64 animate-pulse rounded-2xl bg-foreground/5" />}>
         <Catalog storeId={storeId} />
       </Suspense>
     </div>
+  );
+}
+
+// Route params are request data: read them inside <Suspense> (Cache Components).
+export default function Page(props: PageProps<"/s/[storeId]/menu">) {
+  return (
+    <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-foreground/5" />}>
+      <PageBody {...props} />
+    </Suspense>
   );
 }

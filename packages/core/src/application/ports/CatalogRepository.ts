@@ -23,7 +23,7 @@ export interface CatalogRepository {
   createCategory(storeId: string, name: string): Promise<ProductCategory>;
   listProducts(storeId: string, opts?: { onlyActive?: boolean }): Promise<Product[]>;
   findProduct(id: string): Promise<Product | null>;
-  /** Cria ou atualiza o produto e sincroniza as variações (as ausentes viram soft delete). */
+  /** Creates or updates the product and syncs its variants (missing ones are soft-deleted). */
   saveProduct(input: SaveProductInput): Promise<Product>;
   setProductActive(id: string, active: boolean): Promise<void>;
   softDeleteProduct(id: string): Promise<void>;

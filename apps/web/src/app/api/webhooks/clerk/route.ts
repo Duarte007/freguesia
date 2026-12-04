@@ -2,7 +2,7 @@ import { verifyWebhook } from "@clerk/nextjs/webhooks";
 import type { NextRequest } from "next/server";
 import { useCases } from "@/server/container";
 
-/** Recebe eventos do Clerk (assinados via Svix) e sincroniza a tabela `users`. */
+/** Receives Clerk events (signed via Svix) and syncs the `users` table. */
 export async function POST(req: NextRequest) {
   let evt;
   try {

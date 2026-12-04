@@ -1,7 +1,7 @@
 import { DomainError } from "../../shared/result";
 import type { RegisterSaleInput, SalesRepository } from "../ports/SalesRepository";
 
-/** Venda rápida lançada pela dona. Valida a entrada; preços e totais finais saem do banco. */
+/** Quick sale entered by the store owner. Validates input; final prices and totals come from the database. */
 export class RegisterSale {
   constructor(private readonly sales: SalesRepository) {}
 
@@ -23,7 +23,7 @@ export class RegisterSale {
     if (input.deliveryFeeCents !== null && input.deliveryFeeCents < 0) {
       throw new DomainError("order.invalid_fee", "Taxa de entrega inválida.");
     }
-    // agrupa a mesma variação em uma linha só
+    // merge repeated variants into a single line
     const merged = new Map<string, number>();
     for (const i of items) merged.set(i.variantId, (merged.get(i.variantId) ?? 0) + i.quantity);
     return this.sales.registerSale({
