@@ -1,4 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
+import { connection } from "next/server";
 import { serverEnv } from "@/server/env";
 import { serviceDb, useCases } from "@/server/container";
 
@@ -15,6 +16,7 @@ function authorized(req: Request): boolean {
  * Actions also process the outbox right after responding; this retries what failed.
  */
 export async function GET(req: Request) {
+  await connection(); // request-time only: never prerender this route at build
   if (!authorized(req)) return new Response("unauthorized", { status: 401 });
   const { data: overdue, error } = await serviceDb().rpc("refresh_overdue_invoices");
   if (error) console.error("refresh_overdue_invoices", error);
