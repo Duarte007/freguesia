@@ -1,0 +1,1 @@
+export { ClerkAuthDirectory } from "./ClerkAuthDirectory";

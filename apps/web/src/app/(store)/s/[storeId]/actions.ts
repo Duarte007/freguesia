@@ -1,0 +1,213 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { toActionError, type ActionState } from "@/lib/action-result";
+import { parseMoneyInput } from "@/lib/format";
+import { assertNotImpersonating, requireStore } from "@/server/auth";
+import { useCases } from "@/server/container";
+
+async function storeCtx(storeId: string) {
+  const { ctx, store } = await requireStore(storeId);
+  assertNotImpersonating(ctx);
+  return { ctx, store };
+}
+
+const optText = (max = 500) =>
+  z
+    .string()
+    .trim()
+    .max(max)
+    .optional()
+    .transform((v) => v || null);
+
+// ---------- cardápio ----------
+const variantSchema = z.object({
+  id: z.string().uuid().optional().or(z.literal("").transform(() => undefined)),
+  name: z.string().trim().max(40),
+  price: z.string().trim().min(1, "Informe o preço de cada variação."),
+  isActive: z.boolean(),
+  isDefault: z.boolean(),
+});
+const productSchema = z.object({
+  id: z.string().uuid().optional(),
+  name: z.string().trim().min(1, "Informe o nome do produto.").max(80),
+  description: optText(300),
+  categoryId: z.string().uuid().nullable(),
+  newCategory: optText(40),
+  isActive: z.boolean(),
+  variants: z.array(variantSchema).min(1, "Cadastre ao menos um tamanho/preço."),
+});
+export type ProductPayload = z.input<typeof productSchema>;
+
+export async function saveProductAction(storeId: string, payload: ProductPayload): Promise<ActionState> {
+  try {
+    const { ctx } = await storeCtx(storeId);
+    const parsed = productSchema.safeParse(payload);
+    if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+    const p = parsed.data;
+    let categoryId = p.categoryId;
+    if (p.newCategory) categoryId = (await ctx.catalog.createCategory(storeId, p.newCategory)).id;
+    await useCases.saveProduct(ctx).execute({
+      id: p.id,
+      storeId,
+      categoryId,
+      name: p.name,
+      description: p.description,
+      isActive: p.isActive,
+      variants: p.variants.map((v) => ({
+        id: v.id,
+        name: v.name,
+        priceCents: parseMoneyInput(v.price) ?? 0,
+        isActive: v.isActive,
+        isDefault: v.isDefault,
+      })),
+    });
+  } catch (e) {
+    return toActionError(e);
+  }
+  revalidatePath(`/s/${storeId}/cardapio`);
+  redirect(`/s/${storeId}/cardapio`);
+}
+
+export async function toggleProductAction(storeId: string, productId: string, active: boolean): Promise<void> {
+  const { ctx } = await storeCtx(storeId);
+  await ctx.catalog.setProductActive(productId, active);
+  revalidatePath(`/s/${storeId}/cardapio`);
+}
+
+export async function deleteProductAction(storeId: string, productId: string): Promise<void> {
+  const { ctx } = await storeCtx(storeId);
+  await ctx.catalog.softDeleteProduct(productId);
+  revalidatePath(`/s/${storeId}/cardapio`);
+  redirect(`/s/${storeId}/cardapio`);
+}
+
+// ---------- clientes ----------
+const customerSchema = z.object({
+  id: z.string().uuid().optional().or(z.literal("").transform(() => undefined)),
+  displayName: z.string().trim().min(1, "Informe o nome do cliente.").max(80),
+  phone: optText(30),
+  email: optText(120),
+  paymentTermDays: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => (v ? Number(v) : null)),
+  defaultDiscountPercent: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => (v ? Number(v.replace(",", ".")) : null)),
+  notes: optText(300),
+  next: z.string().optional(),
+});
+
+export async function saveCustomerAction(storeId: string, _: ActionState, form: FormData): Promise<ActionState> {
+  let target: string;
+  try {
+    const { ctx } = await storeCtx(storeId);
+    const parsed = customerSchema.safeParse(Object.fromEntries(form));
+    if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+    const { next, ...data } = parsed.data;
+    const c = await useCases.saveCustomer(ctx).execute({ ...data, storeId, phone: data.phone });
+    target = next === "vender" ? `/s/${storeId}/vender?cliente=${c.id}` : `/s/${storeId}/clientes/${c.id}`;
+  } catch (e) {
+    return toActionError(e);
+  }
+  revalidatePath(`/s/${storeId}/clientes`);
+  redirect(target);
+}
+
+export async function deleteCustomerAction(storeId: string, customerId: string): Promise<void> {
+  const { ctx } = await storeCtx(storeId);
+  await ctx.customers.softDelete(customerId);
+  revalidatePath(`/s/${storeId}/clientes`);
+  redirect(`/s/${storeId}/clientes`);
+}
+
+// ---------- vendas ----------
+const saleSchema = z.object({
+  storeCustomerId: z.string().uuid("Escolha o cliente."),
+  items: z.array(z.object({ variantId: z.string().uuid(), quantity: z.number().int().positive() })).min(1, "Adicione ao menos um item."),
+  discountMode: z.enum(["none", "amount", "percent"]),
+  discountValue: z.string().trim().optional(),
+  discountReason: optText(120),
+  deliveryFee: z.string().trim().optional(),
+  orderedAt: z.string().optional(),
+  notes: optText(300),
+});
+export type SalePayload = z.input<typeof saleSchema>;
+
+export async function registerSaleAction(storeId: string, payload: SalePayload): Promise<ActionState & { orderId?: string }> {
+  try {
+    const { ctx } = await storeCtx(storeId);
+    const parsed = saleSchema.safeParse(payload);
+    if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+    const s = parsed.data;
+    const discountCents = s.discountMode === "amount" ? parseMoneyInput(s.discountValue) : null;
+    const discountPercent =
+      s.discountMode === "percent" && s.discountValue ? Number(s.discountValue.replace(",", ".")) : null;
+    const orderId = await useCases.registerSale(ctx).execute({
+      storeId,
+      storeCustomerId: s.storeCustomerId,
+      items: s.items,
+      discountCents,
+      discountPercent: Number.isFinite(discountPercent) ? discountPercent : null,
+      discountReason: s.discountReason,
+      deliveryFeeCents: parseMoneyInput(s.deliveryFee),
+      orderedAt: s.orderedAt || null,
+      notes: s.notes,
+    });
+    revalidatePath(`/s/${storeId}`, "layout");
+    return { ok: true, orderId, message: "Venda registrada." };
+  } catch (e) {
+    return toActionError(e);
+  }
+}
+
+export async function cancelOrderAction(storeId: string, orderId: string): Promise<void> {
+  const { ctx } = await storeCtx(storeId);
+  await ctx.sales.cancel(orderId, null);
+  revalidatePath(`/s/${storeId}`, "layout");
+}
+
+// ---------- loja ----------
+const storeSchema = z.object({
+  name: z.string().trim().min(2, "Informe o nome da loja.").max(80),
+  description: optText(300),
+  phone: optText(30),
+  city: optText(80),
+  neighborhood: optText(80),
+  visibility: z.enum(["public", "customers_only"]),
+  pixKeyType: z
+    .enum(["", "cpf", "cnpj", "email", "phone", "random"])
+    .transform((v) => (v === "" ? null : v)),
+  pixKey: optText(120),
+  pixReceiverName: optText(25),
+  pixReceiverCity: optText(15),
+  defaultPaymentTermDays: z.coerce.number().int().min(0, "Prazo entre 0 e 365 dias.").max(365, "Prazo entre 0 e 365 dias."),
+  defaultDeliveryFee: z.string().trim().optional(),
+});
+
+export async function updateStoreAction(storeId: string, _: ActionState, form: FormData): Promise<ActionState> {
+  try {
+    const { ctx } = await storeCtx(storeId);
+    const parsed = storeSchema.safeParse(Object.fromEntries(form));
+    if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
+    const { defaultDeliveryFee, ...d } = parsed.data;
+    if ((d.pixKeyType && !d.pixKey) || (!d.pixKeyType && d.pixKey)) {
+      return { error: "Informe o tipo e a chave Pix juntos." };
+    }
+    const { normalizePhoneBr } = await import("@freguesia/core");
+    await ctx.stores.update(storeId, {
+      ...d,
+      phone: normalizePhoneBr(d.phone),
+      defaultDeliveryFeeCents: parseMoneyInput(defaultDeliveryFee) ?? 0,
+    });
+  } catch (e) {
+    return toActionError(e);
+  }
+  revalidatePath(`/s/${storeId}`, "layout");
+  return { ok: true, message: "Loja atualizada." };
+}
