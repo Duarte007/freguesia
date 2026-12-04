@@ -1,0 +1,149 @@
+# Manual do dono de loja
+
+[← Voltar ao índice](README.md)
+
+## 1. Criar sua loja
+
+1. Na tela inicial, toque em **Minha loja**. A tela "Quero vender" aparece.
+2. Preencha o **Nome da loja**. O **Endereço da loja** é criado sozinho a partir do nome, e você pode trocá-lo.
+3. Se quiser, preencha o **WhatsApp da loja**, a **Cidade** e o **Bairro**. CPF/CNPJ não é pedido agora.
+4. Em **Quem pode ver a loja**, deixe "Só meus clientes" ou escolha "Qualquer pessoa (vitrine)". Dá para mudar depois.
+5. Toque em **Criar minha loja**.
+
+| Tela vazia | Preenchida |
+|---|---|
+| ![Quero vender](../images/phase-1/02-onboarding-empty.png) | ![Formulário preenchido](../images/phase-1/03-onboarding-filled.png) |
+
+Se o endereço já for de outra loja, o app avisa "Esse endereço já está em uso." e mantém o que você digitou. É só trocar o endereço.
+
+![Endereço em uso](../images/phase-1/05-onboarding-slug-taken.png)
+
+Você pode ter mais de uma loja: abra "Quero vender" de novo. Com duas ou mais, **Minha loja** mostra a lista para escolher.
+
+## 2. A tela Início
+
+Logo depois de criar a loja, o Início mostra os três passos para começar: cadastrar produtos, cadastrar clientes e anotar a primeira venda.
+
+![Início da loja nova](../images/phase-1/04-store-dashboard.png)
+
+Com vendas, o Início mostra:
+
+- **Hoje** e **No mês**: total vendido e número de vendas.
+- **A receber**: soma do fiado em aberto de todos os clientes.
+- **Quem mais deve**: clientes com maior saldo.
+- **Últimas vendas**.
+
+![Início com vendas](../images/phase-1/06-store-dashboard-with-sales.png)
+
+A barra de baixo leva a **Início**, **Vendas**, **Vender** (botão do meio), **Clientes** e **Cardápio**. Para os ajustes, toque no nome da loja, no topo.
+
+## 3. Montar o cardápio
+
+1. Abra **Cardápio** e toque em **+ Produto** (ou **Cadastrar primeiro produto**).
+2. Preencha o **Nome do produto** e, se quiser, a **Descrição**.
+3. Em **Categoria**, escolha uma existente ou **+ Nova categoria…** e digite o nome (ex.: Marmitas, Bebidas).
+4. Em **Tamanhos e preços**:
+   - Produto com um preço só: deixe a linha "Único" e digite o preço.
+   - Produto com tamanhos: troque "Único" pelo primeiro tamanho (P) e toque em **+ Adicionar tamanho** para os outros.
+   - Marque **Padrão** no tamanho que mais sai. Ele já vem escolhido na venda.
+   - Desmarque **Disponível** num tamanho que acabou.
+5. Toque em **Salvar produto**.
+
+| Cadastro com tamanhos | Cardápio montado |
+|---|---|
+| ![Novo produto](../images/phase-1/11-menu-new-product-filled.png) | ![Cardápio com três produtos](../images/phase-1/13-menu-three-products.png) |
+
+**Pausar um produto** (acabou hoje, por exemplo): use o interruptor ao lado dele. O produto fica "Pausado" e não aparece na venda. Toque de novo para reativar.
+
+**Editar ou remover:** toque no produto. Lá estão os mesmos campos e o botão **Remover do cardápio**. As vendas antigas continuam no histórico.
+
+| Produto pausado | Editar produto |
+|---|---|
+| ![Produto pausado](../images/phase-1/14-menu-product-paused.png) | ![Editar produto](../images/phase-1/15-menu-edit-product.png) |
+
+## 4. Ajustes da loja
+
+Toque no nome da loja, no topo de qualquer tela.
+
+- **Loja**: nome, descrição (aparece na vitrine), WhatsApp, cidade, bairro e quem pode ver a loja.
+- **Pix para receber**: tipo e chave Pix, nome e cidade de quem recebe. Vai na fatura do cliente com QR Code (as faturas chegam na próxima fase).
+- **Padrões das vendas**: prazo para pagar (em dias) e taxa de entrega sugerida em cada venda.
+
+Toque em **Salvar ajustes**. A mensagem "Loja atualizada." confirma.
+
+![Ajustes salvos](../images/phase-1/21-settings-saved.png)
+
+## 5. Clientes
+
+1. Abra **Clientes** e toque em **+ Cliente**.
+2. Preencha o **Nome** como você chama a pessoa (ex.: "Dona Maria (vizinha)").
+3. Opcional: **WhatsApp**, **Email**, **Prazo para pagar** (vazio usa o da loja), **Desconto padrão (%)** e **Observações** (ex.: endereço de entrega).
+4. Toque em **Cadastrar cliente**.
+
+| Cadastro | Lista com saldo |
+|---|---|
+| ![Novo cliente](../images/phase-1/31-customers-new-filled.png) | ![Lista de clientes](../images/phase-1/34-customers-with-balance.png) |
+
+A lista mostra ao lado de cada nome o fiado ainda não faturado. Use a busca para achar por nome ou telefone.
+
+Na **ficha do cliente** você vê o valor em aberto, quantas vendas, prazo e desconto, o histórico por mês e os botões:
+
+- **+ Venda**: abre a venda já com esse cliente.
+- **WhatsApp**: abre a conversa com ele.
+- **Editar** (no topo) e **Remover cliente** (o histórico continua guardado).
+
+![Ficha do cliente](../images/phase-1/35-customer-detail-history.png)
+
+### Convidar o cliente para o app
+
+Na ficha, em **Convidar para o app**:
+
+- **Copiar link** e mande por onde quiser, ou
+- **Enviar no WhatsApp**, que já abre a mensagem pronta.
+
+O link vale uma vez. Quando o cliente aceita, ele aparece com o selo **Usa o app** na lista.
+
+| Link copiado | Cliente usando o app |
+|---|---|
+| ![Convite copiado](../images/phase-1/36-customer-invite-copied.png) | ![Selo Usa o app](../images/phase-1/37-customers-uses-app.png) |
+
+## 6. Lançar uma venda
+
+1. Toque em **Vender** (botão do meio).
+2. Escolha o **Cliente**. Se ele não existe, toque em **+ Novo**: depois de cadastrar, você volta para a venda.
+3. Toque em **+** em cada produto/tamanho que ele levou. Use **−** para tirar.
+4. Abra **Desconto, entrega e observação** se precisar:
+   - **Desconto** em R$ ou em %. O desconto padrão do cliente já vem preenchido. O **Motivo** aparece no histórico.
+   - **Taxa de entrega**: vem a da loja. Coloque 0 se o cliente buscou.
+   - **Observação** (ex.: sem cebola).
+5. Confira o total na barra de baixo (subtotal, desconto e entrega) e toque em **Lançar para …**.
+
+A mensagem "Venda registrada." confirma, e a tela fica pronta para a próxima venda.
+
+| Venda preenchida | Venda registrada |
+|---|---|
+| ![Venda preenchida](../images/phase-1/41-sell-filled.png) | ![Venda registrada](../images/phase-1/42-sell-after-submit.png) |
+
+Exemplo com desconto em reais e sem entrega:
+
+![Venda com desconto](../images/phase-1/43-sell-discount.png)
+
+Os preços vêm do cardápio no momento da venda. Mudar o preço depois não altera vendas já lançadas.
+
+## 7. Histórico de vendas e cancelamento
+
+Abra **Vendas**. A tela mostra o **Total do mês**, o número de vendas e a lista por dia. Use **‹** e **›** para ver outros meses.
+
+Para cancelar uma venda lançada por engano, toque em **Cancelar venda** e confirme. Ela fica riscada com o selo "Cancelada", sai da conta do cliente e não entra no total do mês.
+
+| Vendas do mês | Depois de cancelar |
+|---|---|
+| ![Vendas](../images/phase-1/50-sales-month.png) | ![Venda cancelada](../images/phase-1/51-sales-after-cancel.png) |
+
+## Perguntas frequentes
+
+**O cliente precisa ter o app?** Não. Você anota tudo pela loja. O convite é para ele acompanhar sozinho.
+
+**Errei o preço de uma venda.** Cancele a venda e lance de novo.
+
+**Onde estão as faturas e os pagamentos?** Chegam na próxima fase. Por enquanto, o valor em aberto aparece no Início, na lista e na ficha de cada cliente.
