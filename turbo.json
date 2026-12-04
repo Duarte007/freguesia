@@ -1,7 +1,27 @@
 {
   "$schema": "https://turbo.build/schema.json",
+  "globalEnv": [
+    "NEXT_PUBLIC_*",
+    "NODE_ENV",
+    "CLERK_*",
+    "SUPABASE_*",
+    "VERCEL_*",
+    "CRON_SECRET",
+    "RESEND_API_KEY",
+    "EMAIL_FROM",
+    "ANTHROPIC_API_KEY",
+    "VAPID_*",
+    "WHATSAPP_*",
+    "PIX_*",
+    "ABACATEPAY_*",
+    "SENTRY_*"
+  ],
   "tasks": {
-    "build": { "dependsOn": ["^build"], "outputs": [".next/**", "!.next/cache/**", "dist/**"] },
+    "build": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", ".env", ".env.local", ".env.production", ".env.production.local"],
+      "outputs": [".next/**", "!.next/cache/**", "dist/**"]
+    },
     "dev": { "cache": false, "persistent": true },
     "lint": {},
     "typecheck": {},
