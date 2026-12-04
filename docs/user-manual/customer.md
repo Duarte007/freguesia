@@ -2,7 +2,9 @@
 
 [← Voltar ao índice](README.md)
 
-Como cliente, você vê o que comprou fiado em cada loja e quanto deve.
+Como cliente, você acha lojas na vitrine, faz pedidos pelo app, vê o que comprou fiado em cada loja e quanto deve.
+
+A barra de baixo tem quatro abas: **Explorar** (vitrine), **Pedidos** (o que você pediu pelo app), **Compras** (o que você deve) e **Conta** (avisos).
 
 ## 1. Criar sua conta e entrar
 
@@ -58,7 +60,51 @@ O **Quanto devo** soma as faturas em aberto e as compras que ainda não entraram
 
 ![Minhas compras](../images/phase-2/17-customer-home-after.png)
 
+## 5. Achar lojas na vitrine
+
+Toque em **Explorar** (dá até sem entrar na conta). Busque pelo nome da loja ou do prato; a busca ignora acento e entende erro de digitação ("feijoda" acha "Feijoada"). Use os filtros **Aberta agora** e o tipo de comida. As lojas que você favoritou (coração) aparecem em **Peça de novo**.
+
+| Vitrine | Busca | Página da loja |
+|---|---|---|
+| ![Vitrine](../images/phase-4/03-explore-visitor.png) | ![Busca](../images/phase-4/04-explore-search-typo.png) | ![Loja](../images/phase-4/06-store-page-visitor.png) |
+
+## 6. Fazer um pedido pelo app
+
+Lojas com o selo **Pedido pelo app** recebem pedidos:
+
+1. Na página da loja, use **+** e **−** em cada produto (cada tamanho tem o seu).
+2. Toque em **Ver pedido**. Se ainda não entrou, o app pede para entrar e volta ao seu pedido.
+3. Escolha **Para quando?** (em branco = o quanto antes) e escreva uma **Observação** se quiser.
+4. Toque em **Enviar pedido**. Nada é cobrado agora: quando a loja aceitar, o pedido entra na sua fatura do mês.
+
+| Carrinho | Seu pedido | Pedido enviado |
+|---|---|---|
+| ![Carrinho](../images/phase-4/07-store-cart.png) | ![Checkout](../images/phase-4/08-checkout.png) | ![Esperando](../images/phase-4/09-customer-orders-pending.png) |
+
+Em **Pedidos** você acompanha: **Esperando** (pode cancelar), **Aceito** ou **Recusado** (com o motivo). Você recebe aviso por email e no celular quando a loja responder.
+
+![Pedidos respondidos](../images/phase-4/16-customer-orders-answered.png)
+
+## 7. Avisos no celular e instalar o app
+
+Na aba **Conta**:
+
+- **Avisos neste aparelho**: ligue para receber notificação de pedido aceito ou recusado, fatura nova e pagamento confirmado. O navegador pede permissão; toque em **Permitir**. Ligue em cada aparelho que você usa.
+- **E-mails das lojas**: desligue se não quiser receber emails das lojas.
+
+**Instalar:** no Android (Chrome), abra o menu ⋮ e toque em **Instalar app** ou **Adicionar à tela inicial**. No **iPhone**, abra no Safari, toque em **Compartilhar** e depois em **Adicionar à Tela de Início**. No iPhone os avisos só funcionam pelo app instalado.
+
+| Conta | No iPhone |
+|---|---|
+| ![Conta](../images/phase-4/20-account-off.png) | ![iPhone](../images/phase-4/24-account-iphone.png) |
+
+Sem internet, o app mostra "Você está sem internet". Volte quando a conexão voltar e toque em **Tentar de novo**.
+
 ## Perguntas frequentes
+
+**A loja não aparece na vitrine.** Algumas lojas são só para clientes convidados. Peça o convite à loja.
+
+**Posso mudar o pedido depois de enviar?** Enquanto estiver **Esperando**, cancele e faça outro. Depois de aceito, fale com a loja.
 
 **Posso comprar em mais de uma loja?** Sim. Cada loja manda o próprio convite, e todas aparecem em Minhas compras.
 

@@ -72,11 +72,14 @@ Toque na engrenagem, no topo de qualquer tela (ou em **Mais → Ajustes da loja*
 - **Loja**: nome, descrição (aparece na vitrine), WhatsApp, cidade, bairro e quem pode ver a loja.
 - **Pix para receber**: tipo e chave Pix, nome e cidade de quem recebe. Vai na fatura do cliente com QR Code .
 - **Padrões das vendas**: prazo para pagar (em dias) e taxa de entrega sugerida em cada venda.
+- **Vitrine e pedidos**: quem pode ver a loja (qualquer pessoa na vitrine ou só clientes convidados), **Receber pedidos pelo app**, o que você vende, a cor da loja e o horário de funcionamento (a vitrine mostra "Aberta agora" ou "Fechada").
 - **Comprovantes**: **Confirmar sozinho quando tudo bater** (desligado). Veja [Conferência automática](#conferência-automática-dos-comprovantes).
 
 Toque em **Salvar ajustes**. A mensagem "Loja atualizada." confirma.
 
 ![Ajustes salvos](../images/phase-1/21-settings-saved.png)
+
+![Vitrine e pedidos](../images/phase-4/01-settings-storefront.png)
 
 ## 5. Clientes
 
@@ -240,7 +243,29 @@ O **Início** agora mostra em **A receber** o fiado ainda não faturado mais o q
 
 ![Início](../images/phase-2/14-dashboard.png)
 
+## 10. Pedidos pelo app
+
+Com **Receber pedidos pelo app** ligado, o cliente monta o pedido no seu cardápio (pela vitrine ou pelo link **Mais → Ver minha página**). Os preços, o desconto do cliente e a taxa de entrega vêm dos seus cadastros.
+
+Quando chega pedido, o **Início** mostra "pedido pelo app esperando você" e você recebe email e aviso no celular. Toque em **Ver** (ou **Mais → Pedidos do app**):
+
+- **Aceitar pedido**: vira uma venda e entra na fatura do mês do cliente.
+- **Ajustar valores**: muda a entrega e o desconto antes de aceitar.
+- **Recusar…**: escreva o motivo (o cliente vê). Pedido recusado não entra nas vendas.
+
+| Aviso no Início | Fila | Ajustar valores |
+|---|---|---|
+| ![Início](../images/phase-4/11-owner-dashboard-pending.png) | ![Fila](../images/phase-4/12-owner-orders-queue.png) | ![Ajustar](../images/phase-4/13-owner-adjust.png) |
+
+## 11. Avisos no celular
+
+Em **Mais → Avisos no celular**, ligue **Avisos neste aparelho** para ser avisada de pedido novo e de pagamento informado, mesmo com o app fechado. Instale o app na tela inicial (no iPhone é obrigatório para os avisos funcionarem). Veja os passos no [manual do cliente](customer.md#7-avisos-no-celular-e-instalar-o-app).
+
+![Avisos no celular](../images/phase-4/21-owner-account.png)
+
 ## Perguntas frequentes
+
+**Não quero pedidos pelo app.** Desligue **Receber pedidos pelo app** em Ajustes. A loja continua na vitrine, só com o cardápio.
 
 **O cliente precisa ter o app?** Não. Você anota tudo pela loja. O convite é para ele acompanhar sozinho.
 

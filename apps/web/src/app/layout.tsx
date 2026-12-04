@@ -3,6 +3,7 @@ import { ClerkProvider } from "@clerk/nextjs";
 import { ptBR } from "@clerk/localizations";
 import { Geist } from "next/font/google";
 import { ImpersonationBanner } from "@/components/impersonation-banner";
+import { ServiceWorker } from "@/components/pwa/service-worker";
 import "./globals.css";
 
 const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -27,6 +28,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <ClerkProvider localization={ptBR}>
           <ImpersonationBanner />
           {children}
+          <ServiceWorker />
         </ClerkProvider>
       </body>
     </html>

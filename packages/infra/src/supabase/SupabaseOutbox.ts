@@ -79,8 +79,8 @@ interface ContextRow {
   total_cents: number;
   paid_cents: number;
   due_date: string;
-  stores: { name: string; users: { email: string | null } | null } | null;
-  store_customers: { display_name: string; email: string | null; notify_email: boolean; users: { email: string | null } | null } | null;
+  stores: { name: string; owner_user_id: string; users: { email: string | null } | null } | null;
+  store_customers: { display_name: string; email: string | null; notify_email: boolean; user_id: string | null; users: { email: string | null } | null } | null;
 }
 
 /** Loads invoice data for notifications with the service role. */
@@ -95,7 +95,7 @@ export class SupabaseNotificationContextLoader implements NotificationContextLoa
       await this.service
         .from("invoices")
         .select(
-          "id, store_id, number, period_month, status, total_cents, paid_cents, due_date, stores(name, users!stores_owner_user_id_fkey(email)), store_customers(display_name, email, notify_email, users(email))",
+          "id, store_id, number, period_month, status, total_cents, paid_cents, due_date, stores(name, owner_user_id, users!stores_owner_user_id_fkey(email)), store_customers(display_name, email, notify_email, user_id, users(email))",
         )
         .eq("id", invoiceId)
         .maybeSingle(),
@@ -115,6 +115,8 @@ export class SupabaseNotificationContextLoader implements NotificationContextLoa
     const base = this.appUrl.replace(/\/$/, "");
     return {
       storeName: inv.stores?.name ?? "",
+      ownerUserId: inv.stores?.owner_user_id ?? null,
+      customerUserId: customer?.user_id ?? null,
       ownerEmail: inv.stores?.users?.email ?? null,
       customerName: customer?.display_name ?? "",
       customerEmail,
@@ -141,8 +143,8 @@ interface OrderContextRow {
   requested_for: string | null;
   notes: string | null;
   rejection_reason: string | null;
-  stores: { name: string; users: { email: string | null } | null } | null;
-  store_customers: { display_name: string; email: string | null; notify_email: boolean; users: { email: string | null } | null } | null;
+  stores: { name: string; owner_user_id: string; users: { email: string | null } | null } | null;
+  store_customers: { display_name: string; email: string | null; notify_email: boolean; user_id: string | null; users: { email: string | null } | null } | null;
   order_items: { product_name_snapshot: string; variant_name_snapshot: string; quantity: number }[];
 }
 
@@ -158,7 +160,7 @@ export class SupabaseOrderNotificationContextLoader implements OrderNotification
       await this.service
         .from("orders")
         .select(
-          "id, store_id, total_cents, requested_for, notes, rejection_reason, stores(name, users!stores_owner_user_id_fkey(email)), store_customers(display_name, email, notify_email, users(email)), order_items(product_name_snapshot, variant_name_snapshot, quantity)",
+          "id, store_id, total_cents, requested_for, notes, rejection_reason, stores(name, owner_user_id, users!stores_owner_user_id_fkey(email)), store_customers(display_name, email, notify_email, user_id, users(email)), order_items(product_name_snapshot, variant_name_snapshot, quantity)",
         )
         .eq("id", orderId)
         .maybeSingle(),
@@ -168,6 +170,8 @@ export class SupabaseOrderNotificationContextLoader implements OrderNotification
     const base = this.appUrl.replace(/\/$/, "");
     return {
       storeName: o.stores?.name ?? "",
+      ownerUserId: o.stores?.owner_user_id ?? null,
+      customerUserId: customer?.user_id ?? null,
       ownerEmail: o.stores?.users?.email ?? null,
       customerName: customer?.display_name ?? "",
       customerEmail: customer?.notify_email ? (customer.users?.email ?? customer.email ?? null) : null,

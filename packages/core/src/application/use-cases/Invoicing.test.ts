@@ -4,7 +4,7 @@ import { DateTime, FixedClock } from "../../shared/date";
 import type { InvoiceRepository } from "../ports/InvoiceRepository";
 import type { EmailMessage, InvoiceNotificationContext, OutboxEvent } from "../ports/Notifications";
 import { ManageCash, ManageInvoices, ReportPayment } from "./Invoicing";
-import { ProcessOutbox, buildEmails } from "./ProcessOutbox";
+import { ProcessOutbox, buildEmails, buildInvoicePushes } from "./ProcessOutbox";
 
 const invoice: Invoice = {
   id: "inv1", storeId: "st1", storeCustomerId: "c1", customerName: "Ana", number: 3, periodMonth: "2026-11",
@@ -109,7 +109,7 @@ describe("ManageCash", () => {
 });
 
 const ctx: InvoiceNotificationContext = {
-  storeName: "Marmitas da Tia", ownerEmail: "tia@example.com", customerName: "Ana", customerEmail: "ana@example.com",
+  storeName: "Marmitas da Tia", ownerUserId: "u-tia", customerUserId: null, ownerEmail: "tia@example.com", customerName: "Ana", customerEmail: "ana@example.com",
   invoiceNumber: 3, periodMonth: "2026-11", totalCents: 6000, balanceCents: 6000, dueDate: "2026-12-31",
   payment: { amountCents: 2000, paidOn: "2026-12-04", rejectionReason: "valor diferente" },
   customerInvoiceUrl: "https://app/c/invoices/inv1", ownerInvoiceUrl: "https://app/s/st1/invoices/inv1",
@@ -124,6 +124,42 @@ describe("notifications", () => {
     expect(buildEmails("payment.rejected", ctx)[0]?.text).toContain("valor diferente");
     expect(buildEmails("invoice.paid", ctx)).toHaveLength(2);
     expect(buildEmails("invoice.issued", { ...ctx, customerEmail: null })).toEqual([]);
+  });
+
+  it("pushes invoice events to users with an account", async () => {
+    expect(buildInvoicePushes("invoice.issued", ctx)).toEqual([]);
+    expect(buildInvoicePushes("invoice.issued", { ...ctx, customerUserId: "u-ana" })[0]).toMatchObject({
+      userId: "u-ana",
+      message: { title: "Fatura de 11/2026 chegou", url: "https://app/c/invoices/inv1" },
+    });
+    expect(buildInvoicePushes("payment.reported", ctx)[0]!.userId).toBe("u-tia");
+    const pushed: string[] = [];
+    await new ProcessOutbox(
+      { claim: async () => [{ id: "e1", type: "invoice.paid", payload: { invoice_id: "inv1" }, attempts: 0 }], markDone: async () => {}, markFailed: async () => {} },
+      { load: async () => ({ ...ctx, customerUserId: "u-ana" }) },
+      { send: async () => {} },
+      {},
+      { send: async (u) => void pushed.push(u) },
+    ).execute();
+    expect(pushed).toEqual(["u-ana", "u-tia"]);
+    expect(buildInvoicePushes("invoice.issued", { ...ctx, customerUserId: "u-ana" }, "inv1")[0]!.message.tag).toBe("invoice-inv1");
+  });
+
+  it("pushes once even when the email fails and the event is retried", async () => {
+    const pushed: string[] = [];
+    const failed: string[] = [];
+    const run = (attempts: number) =>
+      new ProcessOutbox(
+        { claim: async () => [{ id: "e1", type: "invoice.issued", payload: { invoice_id: "inv1" }, attempts }], markDone: async () => {}, markFailed: async (id) => void failed.push(id) },
+        { load: async () => ({ ...ctx, customerUserId: "u-ana" }) },
+        { send: async () => { throw new Error("resend down"); } },
+        {},
+        { send: async (u) => void pushed.push(u) },
+      ).execute();
+    await run(0);
+    await run(1);
+    expect(pushed).toEqual(["u-ana"]);
+    expect(failed).toEqual(["e1", "e1"]);
   });
 
   it("escapes HTML", () => {

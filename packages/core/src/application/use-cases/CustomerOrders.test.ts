@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { DateTime, FixedClock } from "../../shared/date";
 import type { PlaceOrderInput, ReviewOrderInput, SalesRepository } from "../ports/SalesRepository";
 import { PlaceOrder, ReviewOrder } from "./CustomerOrders";
-import { NotifyOrder, buildOrderEmails } from "./ProcessOutbox";
+import { NotifyOrder, buildOrderEmails, buildOrderPushes } from "./ProcessOutbox";
 
 function repo() {
   const placed: PlaceOrderInput[] = [];
@@ -61,6 +61,8 @@ describe("ReviewOrder", () => {
 describe("order emails", () => {
   const ctx = {
     storeName: "Tia Ana",
+    ownerUserId: "u-owner",
+    customerUserId: "u-cust",
     ownerEmail: "tia@x.com",
     customerName: "Maria",
     customerEmail: "maria@x.com",
@@ -83,11 +85,28 @@ describe("order emails", () => {
     expect(buildOrderEmails("order.confirmed", { ...ctx, customerEmail: null })).toEqual([]);
   });
 
-  it("NotifyOrder loads the order and sends", async () => {
+  it("NotifyOrder loads the order, emails and pushes; a push failure does not fail the event", async () => {
     const sent: string[] = [];
-    const uc = new NotifyOrder({ load: async (id) => (id === "o1" ? ctx : null) }, { send: async (m) => void sent.push(m.to) });
+    const pushed: string[] = [];
+    const uc = new NotifyOrder(
+      { load: async (id) => (id === "o1" ? ctx : null) },
+      { send: async (m) => void sent.push(m.to) },
+      {
+        send: async (userId, m) => {
+          pushed.push(`${userId}: ${m.title}`);
+          throw new Error("gone");
+        },
+      },
+    );
     await uc.execute({ id: "e", type: "order.placed", payload: { order_id: "o1" }, attempts: 0 });
     await uc.execute({ id: "e", type: "order.placed", payload: { order_id: "nope" }, attempts: 0 });
     expect(sent).toEqual(["tia@x.com"]);
+    expect(pushed).toEqual(["u-owner: Novo pedido: R$ 43,00"]);
+  });
+
+  it("pushes go to the right person and skip people without an account", () => {
+    expect(buildOrderPushes("order.confirmed", ctx)[0]).toMatchObject({ userId: "u-cust", message: { url: "https://app/c/orders" } });
+    expect(buildOrderPushes("order.rejected", ctx)[0]!.message.body).toBe("Acabou o feijão");
+    expect(buildOrderPushes("order.confirmed", { ...ctx, customerUserId: null })).toEqual([]);
   });
 });

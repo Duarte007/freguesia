@@ -24,8 +24,10 @@ import {
 } from "@freguesia/core";
 import { ClerkAuthDirectory } from "@freguesia/infra/clerk";
 import { ConsoleEmailSender, ResendEmailSender } from "@freguesia/infra/email";
+import { WebPushSender } from "@freguesia/infra/push";
 import { ClaudeReceiptExtractor, CompositeReceiptExtractor, PdfTextReceiptExtractor } from "@freguesia/infra/receipts";
 import {
+  SupabaseNotificationPreferences,
   SupabaseCashRepository,
   SupabaseCatalogRepository,
   SupabaseCustomerRepository,
@@ -67,6 +69,19 @@ function emailSender() {
   return env.RESEND_API_KEY ? new ResendEmailSender(env.RESEND_API_KEY, env.EMAIL_FROM) : new ConsoleEmailSender();
 }
 
+/** Web Push to the user's devices; null (off) while the VAPID keys are not set. */
+function pushSender() {
+  const env = serverEnv();
+  if (!env.VAPID_PUBLIC_KEY || !env.VAPID_PRIVATE_KEY) return null;
+  return new WebPushSender(serviceDb(), { publicKey: env.VAPID_PUBLIC_KEY, privateKey: env.VAPID_PRIVATE_KEY, subject: env.VAPID_SUBJECT });
+}
+
+/** Public VAPID key for the browser's push subscription (null when push is off). */
+export function vapidPublicKey(): string | null {
+  const env = serverEnv();
+  return env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY ? env.VAPID_PUBLIC_KEY : null;
+}
+
 const newId = () => crypto.randomUUID();
 
 /** PDF text first (free); Claude's vision for images, scans and unclear PDFs when a key is set. */
@@ -90,6 +105,7 @@ export interface AppContext {
   sales: SupabaseSalesRepository;
   invoices: SupabaseInvoiceRepository;
   cash: SupabaseCashRepository;
+  notifications: SupabaseNotificationPreferences;
 }
 
 /**
@@ -125,6 +141,7 @@ export const appContext = cache(async (): Promise<AppContext | null> => {
     sales: new SupabaseSalesRepository(db),
     invoices: new SupabaseInvoiceRepository(db),
     cash: new SupabaseCashRepository(db),
+    notifications: new SupabaseNotificationPreferences(db),
   };
 });
 
@@ -160,7 +177,8 @@ export const useCases = {
     const db = serviceDb();
     const validate = useCases.validateReceipt();
     const email = emailSender();
-    const notifyOrder = new NotifyOrder(new SupabaseOrderNotificationContextLoader(db, appUrl()), email);
+    const push = pushSender();
+    const notifyOrder = new NotifyOrder(new SupabaseOrderNotificationContextLoader(db, appUrl()), email, push);
     const onOrder = (e: Parameters<NotifyOrder["execute"]>[0]) => notifyOrder.execute(e);
     return new ProcessOutbox(new SupabaseOutboxRepository(db), new SupabaseNotificationContextLoader(db, appUrl()), email, {
       "receipt.validate": async (e) => {
@@ -169,6 +187,6 @@ export const useCases = {
       "order.placed": onOrder,
       "order.confirmed": onOrder,
       "order.rejected": onOrder,
-    });
+    }, push);
   },
 };

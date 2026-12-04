@@ -60,11 +60,13 @@ export type {
   NotificationContextLoader,
   OrderNotificationContext,
   OrderNotificationContextLoader,
+  PushMessage,
+  PushSender,
   EmailMessage,
   EmailSender,
 } from "./application/ports/Notifications";
 export { ManageInvoices, ReportPayment, ManageCash, RECEIPT_TYPES, RECEIPT_MAX_BYTES, type ReceiptFile } from "./application/use-cases/Invoicing";
-export { ProcessOutbox, buildEmails, buildOrderEmails, NotifyOrder } from "./application/use-cases/ProcessOutbox";
+export { ProcessOutbox, buildEmails, buildOrderEmails, buildInvoicePushes, buildOrderPushes, NotifyOrder } from "./application/use-cases/ProcessOutbox";
 export {
   validateReceipt,
   sanitizeExtracted,
@@ -108,3 +110,4 @@ export {
   type StorefrontVariant,
 } from "./domain/storefront/Storefront";
 export type { StorefrontRepository, StorefrontSearch } from "./application/ports/StorefrontRepository";
+export type { NotificationPreferencesRepository, PushSubscriptionInput } from "./application/ports/NotificationPreferences";
