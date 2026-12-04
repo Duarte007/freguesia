@@ -31,3 +31,7 @@ supabase/         SQL migrations and RLS tests
 ## Conventions
 All code is in English: identifiers, file names, routes/URLs, query params, comments, tests, commits and PRs.
 Only user-facing text (screens, error messages, user manual) is in Portuguese.
+
+## Documentation
+- [User manual](docs/user-manual/README.md) (Portuguese, by role)
+- [Phase 1 test report](docs/phase-1/test-report.md)
