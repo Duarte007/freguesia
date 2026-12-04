@@ -23,6 +23,7 @@ async function Customers({ storeId, q }: { storeId: string; q: string }) {
     <Card className="divide-y divide-border p-0">
       {list.map((c) => {
         const b = bal.get(c.id);
+        const owed = (b?.unbilledCents ?? 0) + (b?.invoicedOpenCents ?? 0);
         return (
           <Link key={c.id} href={`/s/${storeId}/customers/${c.id}`} className="flex items-center justify-between gap-3 px-4 py-3">
             <div className="w-0 min-w-0 flex-1">
@@ -30,7 +31,7 @@ async function Customers({ storeId, q }: { storeId: string; q: string }) {
               <p className="text-sm text-muted">{phoneBr(c.phoneE164) || c.email || "sem contato"}</p>
             </div>
             <div className="grid justify-items-end gap-1">
-              <span className={`font-semibold ${b?.unbilledCents ? "text-brand" : "text-muted"}`}>{brl(b?.unbilledCents ?? 0)}</span>
+              <span className={`font-semibold ${b?.overdueInvoices ? "text-danger" : owed ? "text-brand" : "text-muted"}`}>{brl(owed)}</span>
               {c.userId ? <Badge tone="success">Usa o app</Badge> : null}
             </div>
           </Link>

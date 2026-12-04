@@ -5,3 +5,7 @@ export { SupabaseCatalogRepository } from "./SupabaseCatalogRepository";
 export { SupabaseCustomerRepository } from "./SupabaseCustomerRepository";
 export { SupabaseSalesRepository } from "./SupabaseSalesRepository";
 export { toDomainError } from "./errors";
+export { SupabaseInvoiceRepository } from "./SupabaseInvoiceRepository";
+export { SupabaseCashRepository } from "./SupabaseCashRepository";
+export { SupabaseReceiptStorage } from "./SupabaseReceiptStorage";
+export { SupabaseOutboxRepository, SupabaseNotificationContextLoader } from "./SupabaseOutbox";

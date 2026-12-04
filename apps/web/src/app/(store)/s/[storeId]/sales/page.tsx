@@ -55,7 +55,7 @@ async function Sales({ storeId, month }: { storeId: string; month: string }) {
             {list.map((o) => (
               <div key={o.id}>
                 <OrderRow order={o} />
-                {o.status === "confirmed" ? (
+                {o.status === "confirmed" && !o.invoiceId ? (
                   <div className="flex justify-end px-4 pb-2">
                     <CancelOrder storeId={storeId} orderId={o.id} label={`${o.customerName}, ${brl(o.totalCents)}`} />
                   </div>

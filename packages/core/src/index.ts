@@ -23,3 +23,40 @@ export { SaveProduct } from "./application/use-cases/SaveProduct";
 export { SaveCustomer, type SaveCustomerCommand } from "./application/use-cases/SaveCustomer";
 export { RegisterSale } from "./application/use-cases/RegisterSale";
 export { ManageCatalog, ManageCustomers, CancelSale, UpdateStoreSettings, type UpdateStoreSettingsCommand } from "./application/use-cases/StoreAdmin";
+export { buildPixPayload, normalizePixKey, type PixPayloadInput } from "./domain/value-objects/PixBrCode";
+export {
+  invoiceBalanceCents,
+  acceptsPayment,
+  CASH_INCOME_CATEGORIES,
+  CASH_EXPENSE_CATEGORIES,
+  type Invoice,
+  type InvoiceStatus,
+  type Payment,
+  type PaymentMethod,
+  type PaymentSource,
+  type PaymentStatus,
+  type CashEntry,
+  type CashKind,
+  type CashCategory,
+} from "./domain/entities/Invoice";
+export type {
+  InvoiceRepository,
+  CloseInvoiceInput,
+  ListInvoicesFilter,
+  InvoicePaymentInfo,
+  RegisterOwnerPaymentInput,
+  ReportPaymentInput,
+  MyInvoiceBalance,
+} from "./application/ports/InvoiceRepository";
+export type { CashRepository, AddCashEntryInput, CashSummary } from "./application/ports/CashRepository";
+export type { ReceiptStorage } from "./application/ports/ReceiptStorage";
+export type {
+  OutboxEvent,
+  OutboxRepository,
+  InvoiceNotificationContext,
+  NotificationContextLoader,
+  EmailMessage,
+  EmailSender,
+} from "./application/ports/Notifications";
+export { ManageInvoices, ReportPayment, ManageCash, RECEIPT_TYPES, RECEIPT_MAX_BYTES, type ReceiptFile } from "./application/use-cases/Invoicing";
+export { ProcessOutbox, buildEmails } from "./application/use-cases/ProcessOutbox";

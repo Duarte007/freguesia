@@ -28,12 +28,33 @@ O link vale uma vez. Se aparecer "Convite inválido ou já usado", peça um link
 
 Em **Minhas compras**:
 
-- **Quanto devo**: soma das compras ainda não faturadas em todas as lojas.
+- **Quanto devo**: soma das faturas em aberto e das compras ainda não faturadas em todas as lojas.
 - Para cada loja: o valor em aberto e a lista de compras com data, itens e valor. Compras canceladas pela loja aparecem riscadas.
 
 ![Minhas compras](../images/phase-1/63-customer-purchases.png)
 
 Para sair da conta ou mudar seus dados, toque no seu avatar no canto de cima.
+
+## 4. Pagar a fatura
+
+Quando a loja fecha o mês, a fatura aparece em **Minhas compras**, no nome da loja. Você também pode receber o link por WhatsApp ou email.
+
+1. Toque na fatura. Você vê o valor, o vencimento e as compras que entraram.
+2. Em **Pague com Pix**, leia o QR Code com o app do seu banco ou toque em **Copiar código Pix** e cole no app do banco (Pix copia e cola). O valor já vem preenchido.
+3. Depois de pagar, em **Já pagou? Informe aqui**, confira o valor e a data, anexe o comprovante (print ou PDF) e toque em **Enviar comprovante**.
+4. A fatura fica como **Pagamento informado** até a loja conferir. Quando a loja confirma, ela fica **Paga**.
+
+| Fatura | Pagamento informado | Paga |
+|---|---|---|
+| ![Fatura com Pix](../images/phase-2/06-customer-invoice-pix.png) | ![Informado](../images/phase-2/07-customer-reported.png) | ![Paga](../images/phase-2/16-customer-invoice-paid.png) |
+
+Se a loja **recusar** o pagamento, você vê o motivo na fatura e pode mandar outro comprovante.
+
+![Pagamento recusado](../images/phase-2/22-customer-rejected.png)
+
+O **Quanto devo** soma as faturas em aberto e as compras que ainda não entraram numa fatura.
+
+![Minhas compras](../images/phase-2/17-customer-home-after.png)
 
 ## Perguntas frequentes
 
@@ -41,6 +62,6 @@ Para sair da conta ou mudar seus dados, toque no seu avatar no canto de cima.
 
 **Uma compra está errada.** Fale com a loja: só ela pode cancelar e lançar de novo.
 
-**Como pago?** As faturas mensais com Pix chegam na próxima fase do app.
+**Como pago?** Pela fatura, com Pix (veja o passo 4). Se a loja não cadastrou chave Pix, combine o pagamento com ela.
 
 **Quero vender também.** Na tela inicial, toque em **Minha loja** e siga o [manual do dono](store-owner.md).

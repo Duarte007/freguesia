@@ -14,7 +14,13 @@ export function OrderRow({ order, showCustomer = true }: { order: Order; showCus
       </div>
       <div className="grid justify-items-end gap-1">
         <span className={`font-semibold ${cancelled ? "line-through" : ""}`}>{brl(order.totalCents)}</span>
-        {cancelled ? <Badge tone="danger">Cancelada</Badge> : order.discountCents > 0 ? <Badge tone="brand">Desconto</Badge> : null}
+        {cancelled ? (
+          <Badge tone="danger">Cancelada</Badge>
+        ) : order.invoiceId ? (
+          <Badge tone="success">Faturada</Badge>
+        ) : order.discountCents > 0 ? (
+          <Badge tone="brand">Desconto</Badge>
+        ) : null}
       </div>
     </div>
   );

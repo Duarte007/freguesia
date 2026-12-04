@@ -16,6 +16,7 @@ export interface RegisterSaleInput {
 export interface ListOrdersFilter {
   storeId?: string;
   storeCustomerId?: string;
+  invoiceId?: string;
   /** ISO, inclusive */
   from?: string;
   /** ISO, exclusive */

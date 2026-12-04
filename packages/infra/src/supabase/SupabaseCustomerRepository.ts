@@ -70,14 +70,16 @@ export class SupabaseCustomerRepository implements CustomerRepository {
     const rows = check(
       await this.db
         .from("v_customer_balance")
-        .select("store_customer_id, unbilled_cents, unbilled_orders, last_order_at")
+        .select("store_customer_id, unbilled_cents, unbilled_orders, last_order_at, invoiced_open_cents, overdue_invoices")
         .eq("store_id", storeId),
-    ) as Array<{ store_customer_id: string; unbilled_cents: number; unbilled_orders: number; last_order_at: string | null }>;
+    ) as Array<{ store_customer_id: string; unbilled_cents: number; unbilled_orders: number; last_order_at: string | null; invoiced_open_cents: number; overdue_invoices: number }>;
     return rows.map((r) => ({
       storeCustomerId: r.store_customer_id,
       unbilledCents: r.unbilled_cents,
       unbilledOrders: r.unbilled_orders,
       lastOrderAt: r.last_order_at,
+      invoicedOpenCents: r.invoiced_open_cents,
+      overdueInvoices: r.overdue_invoices,
     }));
   }
 

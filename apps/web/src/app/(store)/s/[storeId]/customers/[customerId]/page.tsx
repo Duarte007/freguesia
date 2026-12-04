@@ -1,13 +1,15 @@
-import { DateTime } from "@freguesia/core";
+import { DateTime, invoiceBalanceCents } from "@freguesia/core";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { OrderRow } from "@/components/store/order-row";
 import { LinkButton } from "@/components/ui/button";
-import { Card, EmptyState } from "@/components/ui/card";
-import { brl, phoneBr, salesCount } from "@/lib/format";
+import { Badge, Card, EmptyState } from "@/components/ui/card";
+import { brl, dateBr, phoneBr, salesCount } from "@/lib/format";
+import { INVOICE_STATUS, monthLabel, shiftMonth } from "@/lib/invoice";
 import { requireStore } from "@/server/auth";
 import { CustomerForm } from "../customer-form";
+import { CloseInvoice } from "./close-invoice";
 import { DeleteCustomer } from "./delete-customer";
 import { InviteLink } from "./invite-link";
 
@@ -21,10 +23,15 @@ async function Detail({ storeId, customerId, edit }: { storeId: string; customer
   if (!customer || customer.storeId !== storeId) notFound();
   if (edit) return <CustomerForm storeId={storeId} customer={customer} defaultTerm={store.defaultPaymentTermDays} />;
 
-  const [orders, balances] = await Promise.all([
+  const [orders, balances, invoices] = await Promise.all([
     ctx.sales.list({ storeId, storeCustomerId: customerId, limit: HISTORY_LIMIT }),
     ctx.customers.balances(storeId),
+    ctx.invoices.list({ storeId, storeCustomerId: customerId, limit: 12 }),
   ]);
+  const current = DateTime.now().competenceMonth();
+  const months = [0, -1, -2, -3].map((d) => shiftMonth(current, d)).map((m) => ({ value: m, label: monthLabel(m) }));
+  const lastOpenMonth = orders.find((o) => o.status === "confirmed" && !o.invoiceId);
+  const defaultMonth = lastOpenMonth ? DateTime.parse(lastOpenMonth.orderedAt).competenceMonth() : current;
   const b = balances.find((x) => x.storeCustomerId === customerId);
   const byMonth = new Map<string, typeof orders>();
   for (const o of orders) {
@@ -50,6 +57,12 @@ async function Detail({ storeId, customerId, edit }: { storeId: string; customer
           {salesCount(b?.unbilledOrders ?? 0)} · prazo {customer.paymentTermDays ?? store.defaultPaymentTermDays} dias
           {customer.defaultDiscountPercent ? ` · desconto ${customer.defaultDiscountPercent}%` : ""}
         </p>
+        {b?.invoicedOpenCents ? (
+          <p className="text-sm">
+            + {brl(b.invoicedOpenCents)} em faturas abertas
+            {b.overdueInvoices ? <span className="text-danger"> · {b.overdueInvoices} vencida(s)</span> : null}
+          </p>
+        ) : null}
       </Card>
 
       <div className="grid grid-cols-2 gap-2">
@@ -62,6 +75,36 @@ async function Detail({ storeId, customerId, edit }: { storeId: string; customer
           <LinkButton href="?edit=1" variant="secondary">Adicionar WhatsApp</LinkButton>
         )}
       </div>
+
+      {b?.unbilledOrders ? (
+        <CloseInvoice
+          storeId={storeId}
+          customerId={customer.id}
+          months={months.some((m) => m.value === defaultMonth) ? months : [{ value: defaultMonth, label: monthLabel(defaultMonth) }, ...months]}
+          defaultMonth={defaultMonth}
+          termDays={customer.paymentTermDays ?? store.defaultPaymentTermDays}
+        />
+      ) : null}
+
+      {invoices.length > 0 ? (
+        <section className="grid gap-2">
+          <h2 className="font-semibold">Faturas</h2>
+          <Card className="divide-y divide-border p-0">
+            {invoices.map((i) => (
+              <Link key={i.id} href={`/s/${storeId}/invoices/${i.id}`} className="flex items-center justify-between gap-3 px-4 py-3">
+                <div className="w-0 min-w-0 flex-1">
+                  <p className="text-sm font-medium first-letter:uppercase">{monthLabel(i.periodMonth)}</p>
+                  <p className="text-xs text-muted">Nº {i.number} · vence {dateBr(i.dueDate)}</p>
+                </div>
+                <div className="grid justify-items-end gap-1">
+                  <span className="font-semibold">{brl(i.status === "paid" || i.status === "cancelled" ? i.totalCents : invoiceBalanceCents(i))}</span>
+                  <Badge tone={INVOICE_STATUS[i.status].tone}>{INVOICE_STATUS[i.status].label}</Badge>
+                </div>
+              </Link>
+            ))}
+          </Card>
+        </section>
+      ) : null}
 
       {customer.userId ? null : (
         <InviteLink token={customer.inviteToken} customerName={customer.displayName} storeName={store.name} phoneE164={customer.phoneE164} />

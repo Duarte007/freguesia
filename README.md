@@ -35,3 +35,4 @@ Only user-facing text (screens, error messages, user manual) is in Portuguese.
 ## Documentation
 - [User manual](docs/user-manual/README.md) (Portuguese, by role)
 - [Phase 1 test report](docs/phase-1/test-report.md)
+- [Phase 2 test report](docs/phase-2/test-report.md)

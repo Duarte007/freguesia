@@ -16,6 +16,8 @@ export interface Order {
   customerName: string;
   source: OrderSource;
   status: OrderStatus;
+  /** Set once the sale is part of an invoice (it can no longer be cancelled). */
+  invoiceId: string | null;
   orderedAt: string;
   notes: string | null;
   subtotalCents: number;

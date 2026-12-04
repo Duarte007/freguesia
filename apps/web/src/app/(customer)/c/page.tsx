@@ -1,7 +1,10 @@
 import { UserButton } from "@clerk/nextjs";
+import { invoiceBalanceCents } from "@freguesia/core";
+import Link from "next/link";
 import { Suspense } from "react";
-import { Card, EmptyState } from "@/components/ui/card";
-import { brl, dateTimeBr } from "@/lib/format";
+import { Badge, Card, EmptyState } from "@/components/ui/card";
+import { brl, dateBr, dateTimeBr } from "@/lib/format";
+import { INVOICE_STATUS, monthLabel } from "@/lib/invoice";
 import { requireArea } from "@/server/auth";
 
 export const metadata = { title: "Minhas compras" };
@@ -15,23 +18,53 @@ async function MyPurchases() {
         Quando uma loja te mandar o link de convite, suas compras aparecem aqui.
       </EmptyState>
     );
-  const data = await Promise.all(
-    accounts.map(async (account) => ({ account, orders: await ctx.sales.list({ storeCustomerId: account.storeCustomerId, limit: 50 }) })),
-  );
-  const totalOwed = accounts.reduce((a, acc) => a + acc.unbilledCents, 0);
+  const [data, invoiceBalances] = await Promise.all([
+    Promise.all(
+      accounts.map(async (account) => {
+        const [orders, invoices] = await Promise.all([
+          ctx.sales.list({ storeCustomerId: account.storeCustomerId, limit: 50 }),
+          ctx.invoices.list({ storeCustomerId: account.storeCustomerId, limit: 6 }),
+        ]);
+        return { account, orders, invoices: invoices.filter((i) => i.status !== "cancelled") };
+      }),
+    ),
+    ctx.invoices.myBalances(),
+  ]);
+  const invoiced = new Map(invoiceBalances.map((b) => [b.storeCustomerId, b.invoicedOpenCents]));
+  const totalOwed = accounts.reduce((a, acc) => a + acc.unbilledCents + (invoiced.get(acc.storeCustomerId) ?? 0), 0);
   return (
     <div className="grid gap-5">
       <Card className="grid gap-1 bg-brand-soft">
         <p className="text-sm text-muted">Quanto devo</p>
         <p className="text-3xl font-semibold">{brl(totalOwed)}</p>
-        <p className="text-sm text-muted">Compras ainda não faturadas, somando todas as lojas.</p>
+        <p className="text-sm text-muted">Faturas em aberto e compras ainda não faturadas, somando todas as lojas.</p>
       </Card>
-      {data.map(({ account, orders }) => (
+      {data.map(({ account, orders, invoices }) => (
         <section key={account.storeCustomerId} className="grid gap-2">
           <div className="flex items-baseline justify-between">
             <h2 className="font-semibold">{account.storeName}</h2>
-            <span className="text-sm text-muted">{brl(account.unbilledCents)} em aberto</span>
+            <span className="text-sm text-muted">{brl(account.unbilledCents)} a faturar</span>
           </div>
+          {invoices.length > 0 ? (
+            <Card className="divide-y divide-border p-0">
+              {invoices.map((i) => {
+                const st = INVOICE_STATUS[i.status];
+                const open = i.status !== "paid";
+                return (
+                  <Link key={i.id} href={`/c/invoices/${i.id}`} className="flex items-center justify-between gap-3 px-4 py-3">
+                    <div className="w-0 min-w-0 flex-1">
+                      <p className="text-sm font-medium">Fatura de {monthLabel(i.periodMonth)}</p>
+                      <p className="text-xs text-muted">vence {dateBr(i.dueDate)}</p>
+                    </div>
+                    <div className="grid justify-items-end gap-1">
+                      <span className="font-semibold">{brl(open ? invoiceBalanceCents(i) : i.totalCents)}</span>
+                      <Badge tone={st.tone}>{open && i.status !== "payment_reported" ? `${st.label} · pagar` : st.label}</Badge>
+                    </div>
+                  </Link>
+                );
+              })}
+            </Card>
+          ) : null}
           {orders.length === 0 ? (
             <p className="text-sm text-muted">Nenhuma compra ainda.</p>
           ) : (
