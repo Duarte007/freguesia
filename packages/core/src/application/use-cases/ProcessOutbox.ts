@@ -5,6 +5,8 @@ import type {
   EmailSender,
   InvoiceNotificationContext,
   NotificationContextLoader,
+  OrderNotificationContext,
+  OrderNotificationContextLoader,
   OutboxEvent,
   OutboxRepository,
 } from "../ports/Notifications";
@@ -86,6 +88,69 @@ export function buildEmails(type: string, c: InvoiceNotificationContext): EmailM
       break;
   }
   return out;
+}
+
+/** Emails for app orders (Portuguese, user-facing). Exported for tests. */
+export function buildOrderEmails(type: string, c: OrderNotificationContext): EmailMessage[] {
+  const out: EmailMessage[] = [];
+  const when = c.requestedFor ? ` para ${day(c.requestedFor)}` : "";
+  switch (type) {
+    case "order.placed":
+      if (c.ownerEmail)
+        out.push(
+          message(
+            c.ownerEmail,
+            `Novo pedido de ${c.customerName}: ${brl(c.totalCents)}`,
+            [
+              `${c.customerName} fez um pedido pelo app${when}.`,
+              `${c.itemsSummary}. Total: ${brl(c.totalCents)}.`,
+              ...(c.notes ? [`Observação: ${c.notes}`] : []),
+              "Aceite ou recuse o pedido no app.",
+            ],
+            { url: c.ownerOrdersUrl, label: "Ver pedido" },
+          ),
+        );
+      break;
+    case "order.confirmed":
+      if (c.customerEmail)
+        out.push(
+          message(
+            c.customerEmail,
+            `${c.storeName} aceitou seu pedido`,
+            [`Olá, ${c.customerName}!`, `A ${c.storeName} aceitou seu pedido${when}: ${c.itemsSummary}.`, `Total: ${brl(c.totalCents)}. Ele entra na sua fatura do mês.`],
+            { url: c.customerOrdersUrl, label: "Ver meus pedidos" },
+          ),
+        );
+      break;
+    case "order.rejected":
+      if (c.customerEmail)
+        out.push(
+          message(
+            c.customerEmail,
+            `${c.storeName} não pôde aceitar seu pedido`,
+            [`Olá, ${c.customerName}.`, `A ${c.storeName} recusou seu pedido${when}: ${c.itemsSummary}.`, `Motivo: ${c.rejectionReason ?? "não informado"}.`],
+            { url: c.customerOrdersUrl, label: "Ver meus pedidos" },
+          ),
+        );
+      break;
+  }
+  return out;
+}
+
+/** Sends the emails of an order event ("order.placed", "order.confirmed", "order.rejected"). */
+export class NotifyOrder {
+  constructor(
+    private readonly contexts: OrderNotificationContextLoader,
+    private readonly email: EmailSender,
+  ) {}
+
+  async execute(e: OutboxEvent): Promise<void> {
+    const orderId = typeof e.payload.order_id === "string" ? e.payload.order_id : null;
+    if (!orderId) return;
+    const ctx = await this.contexts.load(orderId);
+    if (!ctx) return;
+    for (const m of buildOrderEmails(e.type, ctx)) await this.email.send(m);
+  }
 }
 
 /** Delivers pending outbox events (at-least-once; retries with backoff): emails and background jobs. */

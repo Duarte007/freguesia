@@ -7,7 +7,7 @@ const items = [
   { href: "/customers", label: "Clientes", icon: "M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6M22 19v-1a4 4 0 0 0-3-3.87M16 4.13a3 3 0 0 1 0 5.75" },
   { href: "/sell", label: "Vender", icon: "M12 5v14M5 12h14", primary: true },
   { href: "/invoices", label: "Faturas", icon: "M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h5" },
-  { href: "/more", label: "Mais", icon: "M5 12h.01M12 12h.01M19 12h.01", also: ["/sales", "/menu", "/cash", "/settings"] },
+  { href: "/more", label: "Mais", icon: "M5 12h.01M12 12h.01M19 12h.01", also: ["/sales", "/menu", "/cash", "/settings", "/orders"] },
 ];
 
 export function StoreNav() {

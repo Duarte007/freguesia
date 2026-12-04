@@ -1,5 +1,5 @@
 "use client";
-import type { Store } from "@freguesia/core";
+import { BRAND_COLORS, CUISINES, WEEKDAYS, type Store } from "@freguesia/core";
 import { Card } from "@/components/ui/card";
 import { Field, FormMessage, Input, Select, Textarea } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -30,12 +30,82 @@ export function SettingsForm({ store }: { store: Store }) {
             <Input name="neighborhood" defaultValue={store.neighborhood ?? ""} />
           </Field>
         </div>
+      </Card>
+
+      <Card className="grid gap-4">
+        <div>
+          <h2 className="font-semibold">Vitrine e pedidos</h2>
+          <p className="text-sm text-muted">Como a loja aparece para quem procura e se recebe pedidos pelo app.</p>
+        </div>
         <Field label="Quem pode ver a loja">
           <Select name="visibility" defaultValue={store.visibility}>
             <option value="customers_only">Só meus clientes</option>
             <option value="public">Qualquer pessoa (vitrine)</option>
           </Select>
         </Field>
+        <label className="flex items-start gap-3 rounded-xl border border-border p-3">
+          <input type="checkbox" name="acceptsCustomerOrders" defaultChecked={store.acceptsCustomerOrders} className="mt-1 size-4 accent-[var(--brand)]" />
+          <span className="grid gap-0.5">
+            <span className="text-sm font-medium">Receber pedidos pelo app</span>
+            <span className="text-xs text-muted">O cliente monta o pedido no cardápio e você aceita ou recusa. Pedido aceito vira venda.</span>
+          </span>
+        </label>
+        <fieldset className="grid gap-2">
+          <legend className="mb-1.5 text-sm font-medium">O que você vende</legend>
+          <div className="flex flex-wrap gap-2">
+            {CUISINES.map((c) => (
+              <label key={c.id} className="cursor-pointer">
+                <input type="checkbox" name="cuisineTags" value={c.id} defaultChecked={store.cuisineTags.includes(c.id)} className="peer sr-only" />
+                <span className="inline-block rounded-full border border-border px-3 py-1.5 text-sm peer-checked:border-brand peer-checked:bg-brand peer-checked:text-brand-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-brand">
+                  {c.label}
+                </span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset className="grid gap-2">
+          <legend className="mb-1.5 text-sm font-medium">Cor da loja</legend>
+          <div className="flex flex-wrap gap-2">
+            <label className="cursor-pointer" title="Padrão">
+              <input type="radio" name="brandColor" value="" defaultChecked={!store.brandColor} className="peer sr-only" />
+              <span className="grid h-9 place-items-center rounded-full border border-border px-3 text-sm ring-offset-2 ring-offset-surface peer-checked:ring-2 peer-checked:ring-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-brand">
+                Padrão
+              </span>
+            </label>
+            {BRAND_COLORS.map((color) => (
+              <label key={color} className="cursor-pointer" title={color}>
+                <input type="radio" name="brandColor" value={color} defaultChecked={store.brandColor === color} className="peer sr-only" />
+                <span
+                  className="block size-9 rounded-full ring-offset-2 ring-offset-surface peer-checked:ring-2 peer-checked:ring-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-brand"
+                  style={{ backgroundColor: color }}
+                />
+                <span className="sr-only">{color}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        <fieldset className="grid gap-2">
+          <legend className="mb-1.5 text-sm font-medium">Horário de funcionamento</legend>
+          <div className="flex flex-wrap gap-1.5">
+            {WEEKDAYS.map((d) => (
+              <label key={d.value} className="cursor-pointer">
+                <input type="checkbox" name="openDays" value={d.value} defaultChecked={store.openingHours?.days.includes(d.value) ?? false} className="peer sr-only" />
+                <span className="grid h-9 w-11 place-items-center rounded-lg border border-border text-sm peer-checked:border-brand peer-checked:bg-brand-soft peer-checked:font-medium peer-checked:text-brand peer-focus-visible:outline-2 peer-focus-visible:outline-brand">
+                  {d.label}
+                </span>
+              </label>
+            ))}
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Abre às">
+              <Input type="time" name="opensAt" defaultValue={store.openingHours?.open ?? ""} />
+            </Field>
+            <Field label="Fecha às">
+              <Input type="time" name="closesAt" defaultValue={store.openingHours?.close ?? ""} />
+            </Field>
+          </div>
+          <p className="text-xs text-muted">Sem dias marcados, a vitrine não mostra se a loja está aberta.</p>
+        </fieldset>
       </Card>
 
       <Card className="grid gap-4">

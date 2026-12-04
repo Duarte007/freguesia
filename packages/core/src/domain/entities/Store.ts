@@ -1,3 +1,5 @@
+import type { OpeningHours } from "../storefront/Storefront";
+
 export type StoreVisibility = "public" | "customers_only";
 export type PixKeyType = "cpf" | "cnpj" | "email" | "phone" | "random";
 
@@ -11,6 +13,9 @@ export interface Store {
   city: string | null;
   neighborhood: string | null;
   visibility: StoreVisibility;
+  cuisineTags: string[];
+  brandColor: string | null;
+  openingHours: OpeningHours | null;
   pixKeyType: PixKeyType | null;
   pixKey: string | null;
   pixReceiverName: string | null;

@@ -25,7 +25,7 @@ async function Detail({ storeId, customerId, edit }: { storeId: string; customer
   if (edit) return <CustomerForm storeId={storeId} customer={customer} defaultTerm={store.defaultPaymentTermDays} />;
 
   const [orders, balances, invoices] = await Promise.all([
-    ctx.sales.list({ storeId, storeCustomerId: customerId, limit: HISTORY_LIMIT }),
+    ctx.sales.list({ storeId, storeCustomerId: customerId, salesOnly: true, limit: HISTORY_LIMIT }),
     ctx.customers.balances(storeId),
     ctx.invoices.list({ storeId, storeCustomerId: customerId, limit: 12 }),
   ]);

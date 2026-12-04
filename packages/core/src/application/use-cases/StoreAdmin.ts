@@ -1,3 +1,4 @@
+import { isCuisine, parseOpeningHours } from "../../domain/storefront/Storefront";
 import type { Store } from "../../domain/entities/Store";
 import { normalizePhoneBr } from "../../domain/value-objects/Phone";
 import { DomainError } from "../../shared/result";
@@ -54,8 +55,13 @@ export class UpdateStoreSettings {
     if (!Number.isInteger(cmd.defaultDeliveryFeeCents) || cmd.defaultDeliveryFeeCents < 0) {
       throw new DomainError("store.invalid_fee", "Taxa de entrega inválida.");
     }
+    if (cmd.brandColor && !/^#[0-9a-f]{6}$/i.test(cmd.brandColor)) {
+      throw new DomainError("store.invalid_color", "Cor inválida.");
+    }
     return this.stores.update(storeId, {
       ...cmd,
+      cuisineTags: [...new Set(cmd.cuisineTags.filter(isCuisine))],
+      openingHours: cmd.openingHours ? parseOpeningHours(cmd.openingHours) : null,
       name,
       pixKey: cmd.pixKey?.trim() || null,
       phone: normalizePhoneBr(cmd.phone),

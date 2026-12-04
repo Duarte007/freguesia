@@ -7,8 +7,11 @@ import {
   ManageCash,
   ManageCatalog,
   ManageInvoices,
+  NotifyOrder,
+  PlaceOrder,
   ProcessOutbox,
   ReportPayment,
+  ReviewOrder,
   ManageCustomers,
   RegisterSale,
   SaveCustomer,
@@ -28,11 +31,13 @@ import {
   SupabaseCustomerRepository,
   SupabaseInvoiceRepository,
   SupabaseNotificationContextLoader,
+  SupabaseOrderNotificationContextLoader,
   SupabaseOutboxRepository,
   SupabaseReceiptStorage,
   SupabaseReceiptValidationRepository,
   SupabaseSalesRepository,
   SupabaseStoreRepository,
+  SupabaseStorefrontRepository,
   SupabaseUserRepository,
   createServiceClient,
   createUserClient,
@@ -123,6 +128,16 @@ export const appContext = cache(async (): Promise<AppContext | null> => {
   };
 });
 
+/**
+ * Storefront for anyone: visitors query as anon, signed-in users with their token (favorites).
+ * Does not sync the user: pages that write call appContext() first.
+ */
+export const storefront = cache(async () => {
+  const { userId, getToken } = await auth();
+  const db = createUserClient(supabaseEnv(), async () => (userId ? getToken() : null));
+  return new SupabaseStorefrontRepository(db);
+});
+
 export const useCases = {
   syncUserFromAuth: () => new SyncUserFromAuth(new SupabaseUserRepository(serviceDb())),
   becomeStoreOwner: (ctx: AppContext) =>
@@ -130,6 +145,8 @@ export const useCases = {
   saveProduct: (ctx: AppContext) => new SaveProduct(ctx.catalog),
   saveCustomer: (ctx: AppContext) => new SaveCustomer(ctx.customers),
   registerSale: (ctx: AppContext) => new RegisterSale(ctx.sales),
+  placeOrder: (ctx: AppContext) => new PlaceOrder(ctx.sales),
+  reviewOrder: (ctx: AppContext) => new ReviewOrder(ctx.sales),
   manageCatalog: (ctx: AppContext) => new ManageCatalog(ctx.catalog),
   manageCustomers: (ctx: AppContext) => new ManageCustomers(ctx.customers),
   cancelSale: (ctx: AppContext) => new CancelSale(ctx.sales),
@@ -142,10 +159,16 @@ export const useCases = {
   processOutbox: () => {
     const db = serviceDb();
     const validate = useCases.validateReceipt();
-    return new ProcessOutbox(new SupabaseOutboxRepository(db), new SupabaseNotificationContextLoader(db, appUrl()), emailSender(), {
+    const email = emailSender();
+    const notifyOrder = new NotifyOrder(new SupabaseOrderNotificationContextLoader(db, appUrl()), email);
+    const onOrder = (e: Parameters<NotifyOrder["execute"]>[0]) => notifyOrder.execute(e);
+    return new ProcessOutbox(new SupabaseOutboxRepository(db), new SupabaseNotificationContextLoader(db, appUrl()), email, {
       "receipt.validate": async (e) => {
         if (typeof e.payload.payment_id === "string") await validate.execute(e.payload.payment_id);
       },
+      "order.placed": onOrder,
+      "order.confirmed": onOrder,
+      "order.rejected": onOrder,
     });
   },
 };

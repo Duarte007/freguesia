@@ -1,4 +1,14 @@
-import type { ListOrdersFilter, Order, OrderSource, OrderStatus, RegisterSaleInput, SalesRepository, SalesSummary } from "@freguesia/core";
+import type {
+  ListOrdersFilter,
+  Order,
+  OrderSource,
+  OrderStatus,
+  PlaceOrderInput,
+  RegisterSaleInput,
+  ReviewOrderInput,
+  SalesRepository,
+  SalesSummary,
+} from "@freguesia/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { check } from "./errors";
 
@@ -10,6 +20,8 @@ interface OrderRow {
   source: OrderSource;
   status: OrderStatus;
   ordered_at: string;
+  requested_for: string | null;
+  rejection_reason: string | null;
   notes: string | null;
   subtotal_cents: number;
   discount_cents: number;
@@ -27,7 +39,7 @@ interface OrderRow {
 }
 
 const COLS =
-  "id, store_id, store_customer_id, invoice_id, source, status, ordered_at, notes, subtotal_cents, discount_cents, discount_reason, delivery_fee_cents, total_cents, store_customers(display_name), order_items(product_name_snapshot, variant_name_snapshot, unit_price_cents_snapshot, quantity, line_total_cents)";
+  "id, store_id, store_customer_id, invoice_id, source, status, ordered_at, requested_for, rejection_reason, notes, subtotal_cents, discount_cents, discount_reason, delivery_fee_cents, total_cents, store_customers(display_name), order_items(product_name_snapshot, variant_name_snapshot, unit_price_cents_snapshot, quantity, line_total_cents)";
 
 const toOrder = (r: OrderRow): Order => ({
   id: r.id,
@@ -38,6 +50,8 @@ const toOrder = (r: OrderRow): Order => ({
   source: r.source,
   status: r.status,
   orderedAt: r.ordered_at,
+  requestedFor: r.requested_for,
+  rejectionReason: r.rejection_reason,
   notes: r.notes,
   subtotalCents: r.subtotal_cents,
   discountCents: r.discount_cents,
@@ -77,11 +91,48 @@ export class SupabaseSalesRepository implements SalesRepository {
     check(await this.db.rpc("cancel_order", { p_order_id: orderId, p_reason: reason }));
   }
 
+  async placeOrder(input: PlaceOrderInput): Promise<string> {
+    const id = check(
+      await this.db.rpc("place_order", {
+        p_store_id: input.storeId,
+        p_items: input.items.map((i) => ({ variant_id: i.variantId, quantity: i.quantity })),
+        p_requested_for: input.requestedFor,
+        p_notes: input.notes,
+      }),
+    );
+    return id as string;
+  }
+
+  async reviewOrder(input: ReviewOrderInput): Promise<void> {
+    check(
+      await this.db.rpc("review_order", {
+        p_order_id: input.orderId,
+        p_accept: input.accept,
+        p_reason: input.reason,
+        p_delivery_fee_cents: input.deliveryFeeCents,
+        p_discount_cents: input.discountCents,
+      }),
+    );
+  }
+
+  async cancelMyOrder(orderId: string): Promise<void> {
+    check(await this.db.rpc("cancel_my_order", { p_order_id: orderId }));
+  }
+
+  async countPending(storeId: string): Promise<number> {
+    const res = await this.db.from("orders").select("id", { count: "exact", head: true }).eq("store_id", storeId).eq("status", "pending");
+    check(res);
+    return res.count ?? 0;
+  }
+
   async list(filter: ListOrdersFilter): Promise<Order[]> {
     let q = this.db.from("orders").select(COLS);
     if (filter.storeId) q = q.eq("store_id", filter.storeId);
     if (filter.storeCustomerId) q = q.eq("store_customer_id", filter.storeCustomerId);
     if (filter.invoiceId) q = q.eq("invoice_id", filter.invoiceId);
+    if (filter.statuses) q = q.in("status", filter.statuses);
+    if (filter.salesOnly) q = q.in("status", ["confirmed", "cancelled"]).or("source.eq.owner,reviewed_by.not.is.null");
+    if (filter.source) q = q.eq("source", filter.source);
     if (filter.from) q = q.gte("ordered_at", filter.from);
     if (filter.to) q = q.lt("ordered_at", filter.to);
     const rows = check(await q.order("ordered_at", { ascending: false }).limit(filter.limit ?? 200)) as unknown as OrderRow[];

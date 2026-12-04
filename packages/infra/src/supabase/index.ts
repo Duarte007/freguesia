@@ -8,5 +8,6 @@ export { toDomainError } from "./errors";
 export { SupabaseInvoiceRepository } from "./SupabaseInvoiceRepository";
 export { SupabaseCashRepository } from "./SupabaseCashRepository";
 export { SupabaseReceiptStorage } from "./SupabaseReceiptStorage";
-export { SupabaseOutboxRepository, SupabaseNotificationContextLoader } from "./SupabaseOutbox";
+export { SupabaseOutboxRepository, SupabaseNotificationContextLoader, SupabaseOrderNotificationContextLoader } from "./SupabaseOutbox";
 export { SupabaseReceiptValidationRepository } from "./SupabaseReceiptValidationRepository";
+export { SupabaseStorefrontRepository } from "./SupabaseStorefrontRepository";

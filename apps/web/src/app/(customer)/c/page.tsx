@@ -22,7 +22,7 @@ async function MyPurchases() {
     Promise.all(
       accounts.map(async (account) => {
         const [orders, invoices] = await Promise.all([
-          ctx.sales.list({ storeCustomerId: account.storeCustomerId, limit: 50 }),
+          ctx.sales.list({ storeCustomerId: account.storeCustomerId, salesOnly: true, limit: 50 }),
           ctx.invoices.list({ storeCustomerId: account.storeCustomerId, limit: 6 }),
         ]);
         return { account, orders, invoices: invoices.filter((i) => i.status !== "cancelled") };

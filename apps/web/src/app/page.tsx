@@ -34,6 +34,9 @@ export default function Home() {
 
       <Suspense fallback={<div className="h-12 animate-pulse rounded-xl bg-foreground/10" />}>
       <nav className="grid gap-3">
+        <Link href="/explore" className="flex h-12 items-center justify-center rounded-xl border border-foreground/20 font-medium">
+          Explorar lojas
+        </Link>
         <Show when="signed-out">
           <SignInButton mode="modal">
             <button type="button" className="h-12 rounded-xl bg-foreground font-medium text-background">
