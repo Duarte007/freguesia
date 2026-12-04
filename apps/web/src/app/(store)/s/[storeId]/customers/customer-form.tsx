@@ -1,15 +1,15 @@
 "use client";
 import type { StoreCustomer } from "@freguesia/core";
-import { useActionState } from "react";
 import { Field, FormMessage, Input, Textarea } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { useFormAction } from "@/lib/use-form-action";
 import { phoneBr } from "@/lib/format";
 import { saveCustomerAction } from "../actions";
 
 export function CustomerForm({ storeId, customer, next, defaultTerm }: { storeId: string; customer?: StoreCustomer; next?: string; defaultTerm: number }) {
-  const [state, action] = useActionState(saveCustomerAction.bind(null, storeId), undefined);
+  const { state, action, onSubmit, pending } = useFormAction(saveCustomerAction.bind(null, storeId));
   return (
-    <form action={action} className="grid gap-4">
+    <form action={action} onSubmit={onSubmit} className="grid gap-4">
       <input type="hidden" name="id" value={customer?.id ?? ""} />
       <input type="hidden" name="next" value={next ?? ""} />
       <Field label="Nome">
@@ -33,7 +33,7 @@ export function CustomerForm({ storeId, customer, next, defaultTerm }: { storeId
         <Textarea name="notes" defaultValue={customer?.notes ?? ""} rows={2} placeholder="Ex.: entrega no prédio azul, apto 302" />
       </Field>
       <FormMessage state={state} />
-      <SubmitButton size="lg">{customer ? "Salvar alterações" : next === "sell" ? "Salvar e voltar para a venda" : "Cadastrar cliente"}</SubmitButton>
+      <SubmitButton pending={pending} size="lg">{customer ? "Salvar alterações" : next === "sell" ? "Salvar e voltar para a venda" : "Cadastrar cliente"}</SubmitButton>
     </form>
   );
 }

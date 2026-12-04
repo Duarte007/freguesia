@@ -1,19 +1,20 @@
 "use client";
 import { slugify } from "@freguesia/core";
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { Field, FormMessage, Input, Select } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { useFormAction } from "@/lib/use-form-action";
 import { createStoreAction } from "./actions";
 
 export function StoreForm() {
-  const [state, action] = useActionState(createStoreAction, undefined);
+  const { state, action, onSubmit, pending } = useFormAction(createStoreAction);
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [slugTouched, setSlugTouched] = useState(false);
   const shownSlug = slugTouched ? slug : slugify(name);
 
   return (
-    <form action={action} className="grid gap-4">
+    <form action={action} onSubmit={onSubmit} className="grid gap-4">
       <Field label="Nome da loja">
         <Input name="name" required autoFocus placeholder="Ex.: Marmitas da Tia Ana" value={name} onChange={(e) => setName(e.target.value)} />
       </Field>
@@ -46,7 +47,7 @@ export function StoreForm() {
         </Select>
       </Field>
       <FormMessage state={state} />
-      <SubmitButton size="lg" pendingText="Criando loja…">Criar minha loja</SubmitButton>
+      <SubmitButton pending={pending} size="lg" pendingText="Criando loja…">Criar minha loja</SubmitButton>
     </form>
   );
 }

@@ -1,16 +1,16 @@
 "use client";
 import type { Store } from "@freguesia/core";
-import { useActionState } from "react";
 import { Card } from "@/components/ui/card";
 import { Field, FormMessage, Input, Select, Textarea } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit-button";
+import { useFormAction } from "@/lib/use-form-action";
 import { centsToInput, phoneBr } from "@/lib/format";
 import { updateStoreAction } from "../actions";
 
 export function SettingsForm({ store }: { store: Store }) {
-  const [state, action] = useActionState(updateStoreAction.bind(null, store.id), undefined);
+  const { state, action, onSubmit, pending } = useFormAction(updateStoreAction.bind(null, store.id));
   return (
-    <form action={action} className="grid gap-5">
+    <form action={action} onSubmit={onSubmit} className="grid gap-5">
       <Card className="grid gap-4">
         <h2 className="font-semibold">Loja</h2>
         <Field label="Nome">
@@ -81,7 +81,7 @@ export function SettingsForm({ store }: { store: Store }) {
       </Card>
 
       <FormMessage state={state} />
-      <SubmitButton size="lg">Salvar ajustes</SubmitButton>
+      <SubmitButton pending={pending} size="lg">Salvar ajustes</SubmitButton>
     </form>
   );
 }

@@ -38,7 +38,7 @@ async function MyPurchases() {
             <Card className="divide-y divide-border p-0">
               {orders.map((o) => (
                 <div key={o.id} className={`flex items-start justify-between gap-3 px-4 py-3 ${o.status === "cancelled" ? "opacity-60" : ""}`}>
-                  <div className="min-w-0">
+                  <div className="w-0 min-w-0 flex-1">
                     <p className="truncate text-sm font-medium">
                       {o.items.map((i) => `${i.quantity}× ${i.productName}${i.variantName !== "Único" ? ` ${i.variantName}` : ""}`).join(", ")}
                     </p>
