@@ -37,6 +37,7 @@ async function Links({ params }: { params: Promise<{ storeId: string }> }) {
   const stores = readOnly ? [] : await ctx.stores.listMine();
   const account = [
     ...(stores.length > 1 ? [{ href: "/s", title: "Trocar de loja", text: `Você tem ${stores.length} lojas` }] : []),
+    { href: "/c/account", title: "Avisos no celular", text: "Receba um aviso quando chegar pedido novo" },
     { href: "/c", title: "Minhas compras", text: "O que você comprou fiado em outras lojas" },
   ];
   return (

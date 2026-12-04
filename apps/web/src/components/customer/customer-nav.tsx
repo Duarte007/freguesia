@@ -6,6 +6,7 @@ const items = [
   { href: "/explore", label: "Explorar", icon: "M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.35-4.35", also: ["/stores"] },
   { href: "/c/orders", label: "Pedidos", icon: "M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0" },
   { href: "/c", label: "Compras", icon: "M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h5", also: ["/c/invoices"] },
+  { href: "/c/account", label: "Conta", icon: "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" },
 ];
 
 /** Bottom navigation for buyers: explore stores, follow app orders, see purchases and invoices. */
@@ -13,7 +14,7 @@ export function CustomerNav() {
   const pathname = usePathname();
   return (
     <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur">
-      <ul className="mx-auto grid max-w-xl grid-cols-3">
+      <ul className="mx-auto grid max-w-xl grid-cols-4">
         {items.map((it) => {
           const active =
             it.href === "/c"

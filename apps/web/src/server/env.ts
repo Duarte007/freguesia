@@ -16,6 +16,10 @@ const schema = z.object({
   VERCEL_PROJECT_PRODUCTION_URL: z.string().optional(),
   // Receipt reading with AI (optional: without it, only PDFs with text are read; images go to manual review)
   ANTHROPIC_API_KEY: z.string().min(1).optional(),
+  // Web Push (optional: without the keys, push is off and only email is sent)
+  VAPID_PUBLIC_KEY: z.string().min(1).optional(),
+  VAPID_PRIVATE_KEY: z.string().min(1).optional(),
+  VAPID_SUBJECT: z.string().min(1).default("mailto:avisos@freguesia.app"),
 });
 
 /** Reads and validates env vars lazily, with a clear error when one is missing. */

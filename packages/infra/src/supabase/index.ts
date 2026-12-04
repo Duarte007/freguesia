@@ -11,3 +11,4 @@ export { SupabaseReceiptStorage } from "./SupabaseReceiptStorage";
 export { SupabaseOutboxRepository, SupabaseNotificationContextLoader, SupabaseOrderNotificationContextLoader } from "./SupabaseOutbox";
 export { SupabaseReceiptValidationRepository } from "./SupabaseReceiptValidationRepository";
 export { SupabaseStorefrontRepository } from "./SupabaseStorefrontRepository";
+export { SupabaseNotificationPreferences } from "./SupabaseNotificationPreferences";

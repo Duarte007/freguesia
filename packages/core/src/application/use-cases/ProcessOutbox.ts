@@ -9,6 +9,8 @@ import type {
   OrderNotificationContextLoader,
   OutboxEvent,
   OutboxRepository,
+  PushMessage,
+  PushSender,
 } from "../ports/Notifications";
 
 const MAX_ATTEMPTS = 5;
@@ -90,6 +92,67 @@ export function buildEmails(type: string, c: InvoiceNotificationContext): EmailM
   return out;
 }
 
+type Push = { userId: string; message: PushMessage };
+
+/** Push notifications for invoice events (short; the email carries the details). Exported for tests. */
+export function buildInvoicePushes(type: string, c: InvoiceNotificationContext): Push[] {
+  const out: Push[] = [];
+  const toCustomer = (title: string, body: string) => {
+    if (c.customerUserId) out.push({ userId: c.customerUserId, message: { title, body, url: c.customerInvoiceUrl, tag: `invoice-${c.invoiceNumber}` } });
+  };
+  const toOwner = (title: string, body: string) => {
+    if (c.ownerUserId) out.push({ userId: c.ownerUserId, message: { title, body, url: c.ownerInvoiceUrl, tag: `invoice-${c.invoiceNumber}` } });
+  };
+  switch (type) {
+    case "invoice.issued":
+      toCustomer(`Fatura de ${month(c.periodMonth)} chegou`, `${c.storeName}: ${brl(c.totalCents)}, vence ${day(c.dueDate)}.`);
+      break;
+    case "payment.reported":
+      if (c.payment) toOwner("Pagamento informado", `${c.customerName} enviou ${brl(c.payment.amountCents)}. Confira e confirme.`);
+      break;
+    case "payment.rejected":
+      if (c.payment) toCustomer("Pagamento não confirmado", `${c.storeName}: ${c.payment.rejectionReason ?? "veja o motivo na fatura"}.`);
+      break;
+    case "invoice.paid":
+      toCustomer("Fatura quitada", `${c.storeName} recebeu o pagamento da fatura nº ${c.invoiceNumber}. Obrigado!`);
+      toOwner("Fatura quitada", `${c.customerName} quitou a fatura nº ${c.invoiceNumber} (${brl(c.totalCents)}).`);
+      break;
+  }
+  return out;
+}
+
+/** Push notifications for app orders. Exported for tests. */
+export function buildOrderPushes(type: string, c: OrderNotificationContext): Push[] {
+  const when = c.requestedFor ? ` para ${day(c.requestedFor)}` : "";
+  switch (type) {
+    case "order.placed":
+      return c.ownerUserId
+        ? [{ userId: c.ownerUserId, message: { title: `Novo pedido: ${brl(c.totalCents)}`, body: `${c.customerName}${when}: ${c.itemsSummary}`, url: c.ownerOrdersUrl, tag: "orders" } }]
+        : [];
+    case "order.confirmed":
+      return c.customerUserId
+        ? [{ userId: c.customerUserId, message: { title: `${c.storeName} aceitou seu pedido`, body: `${c.itemsSummary}${when}. Total ${brl(c.totalCents)}.`, url: c.customerOrdersUrl } }]
+        : [];
+    case "order.rejected":
+      return c.customerUserId
+        ? [{ userId: c.customerUserId, message: { title: `${c.storeName} recusou seu pedido`, body: c.rejectionReason ?? c.itemsSummary, url: c.customerOrdersUrl } }]
+        : [];
+  }
+  return [];
+}
+
+/** Push is best effort: a failure there must not resend the emails of the event (retries). */
+async function sendPushes(push: PushSender | null, pushes: Push[]): Promise<void> {
+  if (!push) return;
+  for (const p of pushes) {
+    try {
+      await push.send(p.userId, p.message);
+    } catch {
+      // senders log their own failures; the email already went out
+    }
+  }
+}
+
 /** Emails for app orders (Portuguese, user-facing). Exported for tests. */
 export function buildOrderEmails(type: string, c: OrderNotificationContext): EmailMessage[] {
   const out: EmailMessage[] = [];
@@ -142,6 +205,7 @@ export class NotifyOrder {
   constructor(
     private readonly contexts: OrderNotificationContextLoader,
     private readonly email: EmailSender,
+    private readonly push: PushSender | null = null,
   ) {}
 
   async execute(e: OutboxEvent): Promise<void> {
@@ -150,6 +214,7 @@ export class NotifyOrder {
     const ctx = await this.contexts.load(orderId);
     if (!ctx) return;
     for (const m of buildOrderEmails(e.type, ctx)) await this.email.send(m);
+    await sendPushes(this.push, buildOrderPushes(e.type, ctx));
   }
 }
 
@@ -161,6 +226,7 @@ export class ProcessOutbox {
     private readonly email: EmailSender,
     /** Jobs that are not emails, by event type (e.g. "receipt.validate"). */
     private readonly handlers: Record<string, (event: OutboxEvent) => Promise<void>> = {},
+    private readonly push: PushSender | null = null,
   ) {}
 
   async execute(limit = 20): Promise<{ done: number; failed: number }> {
@@ -191,5 +257,6 @@ export class ProcessOutbox {
     const ctx = await this.contexts.load(invoiceId, paymentId);
     if (!ctx) return;
     for (const m of buildEmails(e.type, ctx)) await this.email.send(m);
+    await sendPushes(this.push, buildInvoicePushes(e.type, ctx));
   }
 }

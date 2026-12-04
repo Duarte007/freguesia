@@ -16,6 +16,9 @@ export interface OutboxRepository {
 /** Everything a notification about an invoice needs (loaded with the service role). */
 export interface InvoiceNotificationContext {
   storeName: string;
+  /** Users to reach by push (null when unknown, e.g. a customer without an account). */
+  ownerUserId: string | null;
+  customerUserId: string | null;
   ownerEmail: string | null;
   customerName: string;
   /** null when the customer has no email or turned email off. */
@@ -48,6 +51,8 @@ export interface EmailSender {
 /** Everything a notification about an app order needs (loaded with the service role). */
 export interface OrderNotificationContext {
   storeName: string;
+  ownerUserId: string | null;
+  customerUserId: string | null;
   ownerEmail: string | null;
   customerName: string;
   /** null when the customer has no email or turned email off. */
@@ -64,4 +69,19 @@ export interface OrderNotificationContext {
 
 export interface OrderNotificationContextLoader {
   load(orderId: string): Promise<OrderNotificationContext | null>;
+}
+
+/** A notification shown by the operating system (web push). */
+export interface PushMessage {
+  title: string;
+  body: string;
+  /** Page opened when the notification is tapped (absolute URL). */
+  url: string;
+  /** Same tag = replaces the previous notification instead of stacking. */
+  tag?: string;
+}
+
+export interface PushSender {
+  /** Sends to every device of the user; never throws for a single dead device. */
+  send(userId: string, message: PushMessage): Promise<void>;
 }
