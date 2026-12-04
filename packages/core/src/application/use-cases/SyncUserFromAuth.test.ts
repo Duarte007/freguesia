@@ -1,28 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { User } from "../../domain/entities/User";
-import type { UpsertUserInput, UserRepository } from "../ports/UserRepository";
+import { InMemoryUsers } from "../../test/fakes";
 import { SyncUserFromAuth } from "./SyncUserFromAuth";
-
-class InMemoryUsers implements UserRepository {
-  rows = new Map<string, User>();
-  deleted: string[] = [];
-  async findByAuthId(id: string) {
-    return this.rows.get(id) ?? null;
-  }
-  async upsertProfile(input: UpsertUserInput) {
-    const existing = this.rows.get(input.authUserId);
-    const user: User = {
-      id: existing?.id ?? `u-${this.rows.size + 1}`,
-      platformRole: existing?.platformRole ?? "customer",
-      ...input,
-    };
-    this.rows.set(input.authUserId, user);
-    return user;
-  }
-  async markDeleted(id: string) {
-    this.deleted.push(id);
-  }
-}
 
 describe("SyncUserFromAuth", () => {
   it("cria usuário novo como customer e usa o email quando falta nome", async () => {

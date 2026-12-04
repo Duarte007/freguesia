@@ -1,24 +1,10 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
-import { canAccessArea, parsePlatformRole } from "@freguesia/core";
-import { NextResponse } from "next/server";
 
-const isCustomerArea = createRouteMatcher(["/c(.*)", "/onboarding(.*)"]);
-const isStoreArea = createRouteMatcher(["/s(.*)"]);
-const isAdminArea = createRouteMatcher(["/admin(.*)"]);
+// Áreas logadas. A checagem de role (cliente, dono, admin) acontece no servidor com a role do banco.
+const isProtected = createRouteMatcher(["/c(.*)", "/onboarding(.*)", "/s(.*)", "/admin(.*)"]);
 
 export default clerkMiddleware(async (auth, req) => {
-  if (!isCustomerArea(req) && !isStoreArea(req) && !isAdminArea(req)) return;
-
-  await auth.protect();
-  const { sessionClaims } = await auth();
-  const role = parsePlatformRole((sessionClaims as { platformRole?: unknown } | null)?.platformRole);
-
-  if (isAdminArea(req) && !canAccessArea(role, "admin")) {
-    return NextResponse.redirect(new URL("/", req.url));
-  }
-  if (isStoreArea(req) && !canAccessArea(role, "store")) {
-    return NextResponse.redirect(new URL("/onboarding", req.url));
-  }
+  if (isProtected(req)) await auth.protect();
 });
 
 export const config = {

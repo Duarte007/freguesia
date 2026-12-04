@@ -1,4 +1,4 @@
-import { DateTime, parsePlatformRole, type UpsertUserInput, type User, type UserRepository } from "@freguesia/core";
+import { DateTime, parsePlatformRole, type PlatformRole, type UpsertUserInput, type User, type UserRepository } from "@freguesia/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 interface UserRow {
@@ -46,6 +46,11 @@ export class SupabaseUserRepository implements UserRepository {
       .from("users")
       .update({ deleted_at: DateTime.now().toISO() })
       .eq("clerk_user_id", authUserId);
+    if (error) throw error;
+  }
+
+  async setPlatformRole(userId: string, role: PlatformRole): Promise<void> {
+    const { error } = await this.db.from("users").update({ platform_role: role }).eq("id", userId);
     if (error) throw error;
   }
 }
