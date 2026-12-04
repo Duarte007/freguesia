@@ -8,11 +8,14 @@ import type {
   MyInvoiceBalance,
   Payment,
   PaymentMethod,
+  PaymentReviewItem,
   PaymentSource,
   PaymentStatus,
   PixKeyType,
+  ReceiptValidation,
   RegisterOwnerPaymentInput,
   ReportPaymentInput,
+  RuleResult,
 } from "@freguesia/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { check } from "./errors";
@@ -72,6 +75,51 @@ interface PaymentRow {
   note: string | null;
   rejection_reason: string | null;
   created_at: string;
+  auto_confirmed: boolean;
+  payment_receipts?: ReceiptRow | ReceiptRow[] | null;
+}
+
+interface ReceiptRow {
+  status: "pending" | "done" | "failed";
+  verdict: ReceiptValidation["verdict"];
+  validation_score: number | string | null;
+  validation_result_json: RuleResult[] | null;
+  extractor: "pdf_text" | "llm" | "none" | null;
+  extracted_amount_cents: number | null;
+  extracted_paid_on: string | null;
+  extracted_receiver_name: string | null;
+  extracted_receiver_key: string | null;
+  extracted_payer_name: string | null;
+  extracted_txid: string | null;
+  extraction_confidence: number | string | null;
+  error: string | null;
+}
+
+const PAYMENT_COLS =
+  "id, invoice_id, amount_cents, paid_on, method, source, status, receipt_path, note, rejection_reason, created_at, auto_confirmed, payment_receipts(status, verdict, validation_score, validation_result_json, extractor, extracted_amount_cents, extracted_paid_on, extracted_receiver_name, extracted_receiver_key, extracted_payer_name, extracted_txid, extraction_confidence, error)";
+
+const num = (v: number | string | null) => (v === null ? null : Number(v));
+
+function toValidation(raw: PaymentRow["payment_receipts"]): ReceiptValidation | null {
+  const r = Array.isArray(raw) ? raw[0] : raw;
+  if (!r) return null;
+  return {
+    status: r.status,
+    verdict: r.verdict,
+    score: num(r.validation_score),
+    rules: r.validation_result_json ?? [],
+    extracted: {
+      amountCents: r.extracted_amount_cents,
+      paidOn: r.extracted_paid_on,
+      receiverName: r.extracted_receiver_name,
+      receiverKey: r.extracted_receiver_key,
+      payerName: r.extracted_payer_name,
+      txid: r.extracted_txid,
+      method: r.extractor,
+      confidence: num(r.extraction_confidence),
+    },
+    error: r.error,
+  };
 }
 
 const toPayment = (r: PaymentRow): Payment => ({
@@ -86,6 +134,8 @@ const toPayment = (r: PaymentRow): Payment => ({
   note: r.note,
   rejectionReason: r.rejection_reason,
   createdAt: r.created_at,
+  autoConfirmed: r.auto_confirmed,
+  validation: toValidation(r.payment_receipts),
 });
 
 /**
@@ -134,7 +184,7 @@ export class SupabaseInvoiceRepository implements InvoiceRepository {
     const rows = check(
       await this.db
         .from("payments")
-        .select("id, invoice_id, amount_cents, paid_on, method, source, status, receipt_path, note, rejection_reason, created_at")
+        .select(PAYMENT_COLS)
         .eq("invoice_id", invoiceId)
         .order("created_at", { ascending: false }),
     ) as PaymentRow[];
@@ -145,6 +195,22 @@ export class SupabaseInvoiceRepository implements InvoiceRepository {
     const res = await this.db.from("payments").select("id", { count: "exact", head: true }).eq("store_id", storeId).eq("status", "reported");
     check(res);
     return res.count ?? 0;
+  }
+
+  async reviewQueue(storeId: string): Promise<PaymentReviewItem[]> {
+    const rows = check(
+      await this.db
+        .from("payments")
+        .select(`${PAYMENT_COLS}, invoices!inner(number, store_customers(display_name))`)
+        .eq("store_id", storeId)
+        .eq("status", "reported")
+        .order("created_at"),
+    ) as unknown as Array<PaymentRow & { invoices: { number: number; store_customers: { display_name: string } | null } }>;
+    return rows.map((r) => ({
+      payment: toPayment(r),
+      invoiceNumber: r.invoices.number,
+      customerName: r.invoices.store_customers?.display_name ?? "",
+    }));
   }
 
   async paymentInfo(invoiceId: string): Promise<InvoicePaymentInfo | null> {

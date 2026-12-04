@@ -185,6 +185,7 @@ describe("UpdateStoreSettings", () => {
     pixReceiverCity: null,
     defaultPaymentTermDays: 30,
     defaultDeliveryFeeCents: 0,
+    autoConfirmReceipts: false,
   };
 
   it("normalizes the phone and saves", async () => {

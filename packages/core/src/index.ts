@@ -32,6 +32,7 @@ export {
   type Invoice,
   type InvoiceStatus,
   type Payment,
+  type ReceiptValidation,
   type PaymentMethod,
   type PaymentSource,
   type PaymentStatus,
@@ -47,6 +48,7 @@ export type {
   RegisterOwnerPaymentInput,
   ReportPaymentInput,
   MyInvoiceBalance,
+  PaymentReviewItem,
 } from "./application/ports/InvoiceRepository";
 export type { CashRepository, AddCashEntryInput, CashSummary } from "./application/ports/CashRepository";
 export type { ReceiptStorage } from "./application/ports/ReceiptStorage";
@@ -60,3 +62,29 @@ export type {
 } from "./application/ports/Notifications";
 export { ManageInvoices, ReportPayment, ManageCash, RECEIPT_TYPES, RECEIPT_MAX_BYTES, type ReceiptFile } from "./application/use-cases/Invoicing";
 export { ProcessOutbox, buildEmails } from "./application/use-cases/ProcessOutbox";
+export {
+  validateReceipt,
+  sanitizeExtracted,
+  isCalendarDate,
+  normalizeText,
+  DEFAULT_RULES,
+  DEFAULT_VALIDATION_CONFIG,
+  type ExtractedReceipt,
+  type ReceiptValidationInput,
+  type ReceiptValidationResult,
+  type RuleResult,
+  type RuleOutcome,
+  type RuleSeverity,
+  type ValidationRule,
+  type ValidationConfig,
+  type Verdict,
+} from "./domain/receipts/ReceiptValidation";
+export { parseReceiptText } from "./domain/receipts/ReceiptTextParser";
+export type {
+  ReceiptExtractor,
+  StoredReceiptFile,
+  ReceiptValidationContext,
+  ReceiptValidationRepository,
+  SavedReceiptValidation,
+} from "./application/ports/ReceiptValidation";
+export { ValidateReceipt, type ValidateReceiptOutcome } from "./application/use-cases/ValidateReceipt";

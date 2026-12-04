@@ -12,7 +12,7 @@ function authorized(req: Request): boolean {
 }
 
 /**
- * Daily job (Vercel Cron): marks overdue invoices and sends pending notifications.
+ * Daily job (Vercel Cron): marks overdue invoices, sends pending notifications and validates receipts left pending.
  * Actions also process the outbox right after responding; this retries what failed.
  */
 export async function GET(req: Request) {
@@ -21,5 +21,6 @@ export async function GET(req: Request) {
   const { data: overdue, error } = await serviceDb().rpc("refresh_overdue_invoices");
   if (error) console.error("refresh_overdue_invoices", error);
   const result = await useCases.processOutbox().execute(100);
-  return Response.json({ overdue: overdue ?? null, ...result });
+  const staleReceipts = await useCases.validateReceipt().executeStale();
+  return Response.json({ overdue: overdue ?? null, ...result, staleReceipts });
 }

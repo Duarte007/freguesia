@@ -35,7 +35,11 @@ Com vendas, o Início mostra:
 
 ![Início com vendas](../images/phase-1/06-store-dashboard-with-sales.png)
 
-A barra de baixo leva a **Início**, **Vendas**, **Vender** (botão do meio), **Clientes** e **Cardápio**. Para os ajustes, toque no nome da loja, no topo.
+A barra de baixo leva a **Início**, **Clientes**, **Vender** (botão do meio), **Faturas** e **Mais** (Vendas, Cardápio, Caixa, Ajustes, Minhas compras e, se você tiver mais de uma loja, Trocar de loja). Toque no nome da loja, no topo, para voltar ao Início; a engrenagem ao lado abre os Ajustes. Telas internas têm o botão **‹ Voltar** no topo, com o nome da tela de onde você veio.
+
+| Topo e Início | Mais |
+|---|---|
+| ![Início](../images/phase-3/15-nav-dashboard-header.png) | ![Mais](../images/phase-3/10-nav-more.png) |
 
 ## 3. Montar o cardápio
 
@@ -63,11 +67,12 @@ A barra de baixo leva a **Início**, **Vendas**, **Vender** (botão do meio), **
 
 ## 4. Ajustes da loja
 
-Toque no nome da loja, no topo de qualquer tela.
+Toque na engrenagem, no topo de qualquer tela (ou em **Mais → Ajustes da loja**).
 
 - **Loja**: nome, descrição (aparece na vitrine), WhatsApp, cidade, bairro e quem pode ver a loja.
-- **Pix para receber**: tipo e chave Pix, nome e cidade de quem recebe. Vai na fatura do cliente com QR Code (as faturas chegam na próxima fase).
+- **Pix para receber**: tipo e chave Pix, nome e cidade de quem recebe. Vai na fatura do cliente com QR Code .
 - **Padrões das vendas**: prazo para pagar (em dias) e taxa de entrega sugerida em cada venda.
+- **Comprovantes**: **Confirmar sozinho quando tudo bater** (desligado). Veja [Conferência automática](#conferência-automática-dos-comprovantes).
 
 Toque em **Salvar ajustes**. A mensagem "Loja atualizada." confirma.
 
@@ -172,19 +177,42 @@ Os filtros da lista são **A receber**, **A confirmar**, **Pagas** e **Todas**. 
 
 ### Confirmar o pagamento do cliente
 
-Quando o cliente informa um pagamento, aparece o aviso **"1 pagamento informado aguarda sua confirmação"** em Faturas.
+Quando o cliente informa um pagamento, aparece o aviso **"1 pagamento informado aguarda sua confirmação"** em Faturas. O filtro **A confirmar** é a sua fila: mostra cada pagamento, do mais antigo para o mais novo, com o parecer da conferência automática.
 
-1. Abra a fatura e toque em **Ver comprovante**.
-2. Confira no seu banco se o dinheiro caiu.
+1. Abra o pagamento na fila (ou a fatura) e veja a **Conferência automática** e o **Ver comprovante**.
+2. Na dúvida, confira no seu banco se o dinheiro caiu.
 3. Toque em **Confirmar pagamento**. Se não caiu, toque em **Recusar…**, escreva o motivo (o cliente vê) e **Recusar pagamento**.
 
-| Aviso | Conferir | Paga |
+| Fila | Conferir | Paga |
 |---|---|---|
-| ![A confirmar](../images/phase-2/08-invoices-to-confirm.png) | ![Confirmar](../images/phase-2/09-owner-review-payment.png) | ![Paga](../images/phase-2/10-owner-invoice-paid.png) |
+| ![A confirmar](../images/phase-3/03-review-queue.png) | ![Conferir](../images/phase-3/04-owner-check-approve.png) | ![Paga](../images/phase-2/10-owner-invoice-paid.png) |
 
 | Recusar | Depois de recusar |
 |---|---|
 | ![Recusar](../images/phase-2/20-owner-reject-form.png) | ![Recusado](../images/phase-2/21-owner-after-reject.png) |
+
+### Conferência automática dos comprovantes
+
+Todo comprovante é conferido sozinho, segundos depois do envio. O app lê o valor, a data, quem recebeu, a chave Pix e o código da transação e passa por sete conferências. Cada uma tem uma bolinha:
+
+- 🟢 **verde**: passou.
+- 🟡 **amarela**: vale olhar com atenção (data diferente da informada, recebedor que não parece a loja, leitura incerta).
+- 🔴 **vermelha**: problema sério (valor diferente, data no futuro, comprovante repetido).
+- ⚪ **cinza**: não deu para verificar (por exemplo, não deu para ler a data).
+
+O parecer aparece no topo: **Tudo confere**, **Conferir com atenção** ou **Sugerimos recusar**. Um comprovante que já foi usado em outro pagamento da loja (mesmo arquivo ou mesmo código de transação) é **sempre** marcado para recusar. A decisão continua sendo sua.
+
+PDF baixado do app do banco é lido na hora. Foto ou print precisam da leitura por imagem; sem ela, o app pede para você conferir com atenção.
+
+| Foto e repetido | Ajuste "Confirmar sozinho" |
+|---|---|
+| ![Conferir com atenção e Sugerimos recusar](../images/phase-3/05-owner-check-image-and-duplicate.png) | ![Confirmar sozinho](../images/phase-3/06-settings-auto-confirm.png) |
+
+**Confirmar sozinho (opcional):** em **Ajustes → Comprovantes**, ligue **Confirmar sozinho quando tudo bater**. Aí pagamentos com parecer **Tudo confere** entram como confirmados sem você tocar em nada ("confirmado sozinho" no histórico); os outros continuam na sua fila. Comprovante não é prova absoluta: se ligar, confira o extrato de vez em quando.
+
+![Paga sozinha](../images/phase-3/07-owner-invoice-paid-auto.png)
+
+Se você lança um pagamento com comprovante, ele também é conferido, só como aviso (por exemplo, para avisar que o comprovante é repetido).
 
 ### Registrar um pagamento sem comprovante
 
@@ -221,5 +249,7 @@ O **Início** agora mostra em **A receber** o fiado ainda não faturado mais o q
 **Errei uma fatura.** Se ela ainda não tem pagamento, abra a fatura e use **Cancelar fatura**. As vendas voltam para a conta do cliente e você fecha de novo.
 
 **Por que não consigo cancelar uma venda?** Vendas que já entraram numa fatura mostram o selo "Faturada" e não podem ser canceladas. Cancele a fatura primeiro.
+
+**A conferência automática pode errar?** Pode. Ela pega erros comuns e comprovante repetido, mas um comprovante pode ser editado. Por isso o padrão é você confirmar; e, na dúvida, confira no banco.
 
 **O cliente recebe email?** Sim, se tiver email no cadastro (ou na conta do app) e o aviso por email ligado: quando a fatura é emitida, quando você recusa um pagamento e quando a fatura é quitada. Você recebe email quando um cliente informa pagamento.

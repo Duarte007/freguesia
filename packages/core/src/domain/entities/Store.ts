@@ -18,4 +18,6 @@ export interface Store {
   defaultPaymentTermDays: number;
   defaultDeliveryFeeCents: number;
   acceptsCustomerOrders: boolean;
+  /** Confirm customer payments by itself when the receipt passes every check. */
+  autoConfirmReceipts: boolean;
 }

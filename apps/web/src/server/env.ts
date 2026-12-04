@@ -14,6 +14,8 @@ const schema = z.object({
   // Public base URL for links in emails
   NEXT_PUBLIC_APP_URL: z.url().optional(),
   VERCEL_PROJECT_PRODUCTION_URL: z.string().optional(),
+  // Receipt reading with AI (optional: without it, only PDFs with text are read; images go to manual review)
+  ANTHROPIC_API_KEY: z.string().min(1).optional(),
 });
 
 /** Reads and validates env vars lazily, with a clear error when one is missing. */

@@ -80,6 +80,25 @@ export function SettingsForm({ store }: { store: Store }) {
         </div>
       </Card>
 
+      <Card className="grid gap-3">
+        <div>
+          <h2 className="font-semibold">Comprovantes</h2>
+          <p className="text-sm text-muted">
+            Todo comprovante enviado pelo cliente é conferido sozinho: valor, data, quem recebeu e se já foi usado antes.
+          </p>
+        </div>
+        <label className="flex items-start gap-3 rounded-xl border border-border p-3">
+          <input type="checkbox" name="autoConfirmReceipts" defaultChecked={store.autoConfirmReceipts} className="mt-1 size-4 accent-[var(--brand)]" />
+          <span className="grid gap-0.5">
+            <span className="text-sm font-medium">Confirmar sozinho quando tudo bater</span>
+            <span className="text-xs text-muted">
+              Só quando o comprovante passa em todas as conferências. Os outros continuam esperando você. Comprovante não é prova
+              absoluta: confira o extrato de vez em quando.
+            </span>
+          </span>
+        </label>
+      </Card>
+
       <FormMessage state={state} />
       <SubmitButton pending={pending} size="lg">Salvar ajustes</SubmitButton>
     </form>

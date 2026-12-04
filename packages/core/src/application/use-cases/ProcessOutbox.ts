@@ -88,12 +88,14 @@ export function buildEmails(type: string, c: InvoiceNotificationContext): EmailM
   return out;
 }
 
-/** Delivers pending outbox events (at-least-once; retries with backoff). */
+/** Delivers pending outbox events (at-least-once; retries with backoff): emails and background jobs. */
 export class ProcessOutbox {
   constructor(
     private readonly outbox: OutboxRepository,
     private readonly contexts: NotificationContextLoader,
     private readonly email: EmailSender,
+    /** Jobs that are not emails, by event type (e.g. "receipt.validate"). */
+    private readonly handlers: Record<string, (event: OutboxEvent) => Promise<void>> = {},
   ) {}
 
   async execute(limit = 20): Promise<{ done: number; failed: number }> {
@@ -116,6 +118,8 @@ export class ProcessOutbox {
   }
 
   private async deliver(e: OutboxEvent): Promise<void> {
+    const handler = this.handlers[e.type];
+    if (handler) return handler(e);
     const invoiceId = typeof e.payload.invoice_id === "string" ? e.payload.invoice_id : null;
     if (!invoiceId) return; // unknown shape: nothing to send
     const paymentId = typeof e.payload.payment_id === "string" ? e.payload.payment_id : null;

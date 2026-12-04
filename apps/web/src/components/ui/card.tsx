@@ -14,14 +14,15 @@ export function EmptyState({ title, children, action }: { title: string; childre
   );
 }
 
-export function Badge({ tone = "neutral", children }: { tone?: "neutral" | "success" | "danger" | "brand"; children: ReactNode }) {
+export function Badge({ tone = "neutral", children }: { tone?: "neutral" | "success" | "danger" | "brand" | "warning"; children: ReactNode }) {
   const tones = {
     neutral: "bg-foreground/5 text-muted",
     success: "bg-success-soft text-success",
     danger: "bg-danger-soft text-danger",
     brand: "bg-brand-soft text-brand",
+    warning: "bg-amber-100 text-amber-800",
   };
-  return <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${tones[tone]}`}>{children}</span>;
+  return <span className={`inline-flex items-center whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium ${tones[tone]}`}>{children}</span>;
 }
 
 export function PageHeader({ title, subtitle, action }: { title: string; subtitle?: ReactNode; action?: ReactNode }) {

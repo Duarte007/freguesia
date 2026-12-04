@@ -31,7 +31,7 @@ const storage = () => {
   return {
     uploads,
     removed,
-    s: { upload: async (p: string) => void uploads.push(p), remove: async (p: string) => void removed.push(p), signedUrl: async () => null },
+    s: { upload: async (p: string) => void uploads.push(p), remove: async (p: string) => void removed.push(p), signedUrl: async () => null, download: async () => null },
   };
 };
 const png = { bytes: new Uint8Array([1, 2, 3]), contentType: "image/png" };

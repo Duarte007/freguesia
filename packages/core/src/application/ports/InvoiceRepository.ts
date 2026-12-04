@@ -51,6 +51,12 @@ export interface MyInvoiceBalance {
   openInvoices: number;
 }
 
+export interface PaymentReviewItem {
+  payment: Payment;
+  invoiceNumber: number;
+  customerName: string;
+}
+
 export interface InvoiceRepository {
   close(input: CloseInvoiceInput): Promise<string>;
   /** Closes the month for every customer with open sales; returns how many invoices were issued. */
@@ -61,6 +67,8 @@ export interface InvoiceRepository {
   payments(invoiceId: string): Promise<Payment[]>;
   /** Payments waiting for the owner's review in a store. */
   countReported(storeId: string): Promise<number>;
+  /** Payments waiting for review, oldest first, with what the receipt check found. */
+  reviewQueue(storeId: string): Promise<PaymentReviewItem[]>;
   paymentInfo(invoiceId: string): Promise<InvoicePaymentInfo | null>;
   reportPayment(input: ReportPaymentInput): Promise<string>;
   reviewPayment(paymentId: string, approve: boolean, reason: string | null): Promise<void>;

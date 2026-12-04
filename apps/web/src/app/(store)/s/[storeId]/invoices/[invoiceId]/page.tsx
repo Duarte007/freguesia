@@ -11,6 +11,7 @@ import { receipts } from "@/server/container";
 import { appUrl } from "@/server/env";
 import { CancelInvoice, RegisterPayment, ReviewPayment } from "./payment-forms";
 import { BackLink } from "@/components/ui/back-link";
+import { ReceiptCheck } from "@/components/store/receipt-check";
 
 export const metadata = { title: "Fatura" };
 
@@ -116,6 +117,7 @@ async function Detail({ storeId, invoiceId }: { storeId: string; invoiceId: stri
                   Ver comprovante
                 </a>
               ) : null}
+              {p.validation ? <ReceiptCheck validation={p.validation} /> : null}
               <ReviewPayment storeId={storeId} invoiceId={invoice.id} paymentId={p.id} />
             </Card>
           ))}
@@ -137,7 +139,7 @@ async function Detail({ storeId, invoiceId }: { storeId: string; invoiceId: stri
                     {PAYMENT_METHOD[p.method]} · {dateBr(p.paidOn)}
                   </p>
                   <p className="text-xs text-muted">
-                    {p.source === "customer_report" ? "Informado pelo cliente" : "Lançado pela loja"}
+                    {p.source === "owner_entry" ? "Lançado pela loja" : p.autoConfirmed ? "Informado pelo cliente · confirmado sozinho" : "Informado pelo cliente"}
                     {p.note ? ` · ${p.note}` : ""}
                     {p.rejectionReason ? ` · ${p.rejectionReason}` : ""}
                   </p>
@@ -145,6 +147,11 @@ async function Detail({ storeId, invoiceId }: { storeId: string; invoiceId: stri
                     <a href={p.receiptUrl} target="_blank" rel="noreferrer" className="text-xs text-brand underline">
                       Comprovante
                     </a>
+                  ) : null}
+                  {p.validation ? (
+                    <div className="mt-2">
+                      <ReceiptCheck validation={p.validation} collapsed />
+                    </div>
                   ) : null}
                 </div>
                 <div className="grid justify-items-end gap-1">

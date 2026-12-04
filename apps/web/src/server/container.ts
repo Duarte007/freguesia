@@ -15,11 +15,13 @@ import {
   SaveProduct,
   SyncUserFromAuth,
   UpdateStoreSettings,
+  ValidateReceipt,
   parsePlatformRole,
   type User,
 } from "@freguesia/core";
 import { ClerkAuthDirectory } from "@freguesia/infra/clerk";
 import { ConsoleEmailSender, ResendEmailSender } from "@freguesia/infra/email";
+import { ClaudeReceiptExtractor, CompositeReceiptExtractor, PdfTextReceiptExtractor } from "@freguesia/infra/receipts";
 import {
   SupabaseCashRepository,
   SupabaseCatalogRepository,
@@ -28,12 +30,14 @@ import {
   SupabaseNotificationContextLoader,
   SupabaseOutboxRepository,
   SupabaseReceiptStorage,
+  SupabaseReceiptValidationRepository,
   SupabaseSalesRepository,
   SupabaseStoreRepository,
   SupabaseUserRepository,
   createServiceClient,
   createUserClient,
 } from "@freguesia/infra/supabase";
+import { createHash } from "node:crypto";
 import { cache } from "react";
 import { appUrl, serverEnv } from "./env";
 
@@ -59,6 +63,14 @@ function emailSender() {
 }
 
 const newId = () => crypto.randomUUID();
+
+/** PDF text first (free); Claude's vision for images, scans and unclear PDFs when a key is set. */
+function receiptExtractor() {
+  const key = serverEnv().ANTHROPIC_API_KEY;
+  return new CompositeReceiptExtractor(new PdfTextReceiptExtractor(), key ? new ClaudeReceiptExtractor(key) : null);
+}
+
+const sha256 = async (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 
 function directory() {
   return new ClerkAuthDirectory(serverEnv().CLERK_SECRET_KEY);
@@ -125,8 +137,15 @@ export const useCases = {
   manageInvoices: (ctx: AppContext) => new ManageInvoices(ctx.invoices, receipts(), newId),
   reportPayment: (ctx: AppContext) => new ReportPayment(ctx.invoices, receipts(), newId),
   manageCash: (ctx: AppContext) => new ManageCash(ctx.cash),
+  validateReceipt: () =>
+    new ValidateReceipt(new SupabaseReceiptValidationRepository(serviceDb()), receipts(), receiptExtractor(), sha256),
   processOutbox: () => {
     const db = serviceDb();
-    return new ProcessOutbox(new SupabaseOutboxRepository(db), new SupabaseNotificationContextLoader(db, appUrl()), emailSender());
+    const validate = useCases.validateReceipt();
+    return new ProcessOutbox(new SupabaseOutboxRepository(db), new SupabaseNotificationContextLoader(db, appUrl()), emailSender(), {
+      "receipt.validate": async (e) => {
+        if (typeof e.payload.payment_id === "string") await validate.execute(e.payload.payment_id);
+      },
+    });
   },
 };

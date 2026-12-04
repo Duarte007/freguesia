@@ -6,7 +6,8 @@
   "exports": {
     "./supabase": "./src/supabase/index.ts",
     "./clerk": "./src/clerk/index.ts",
-    "./email": "./src/email/index.ts"
+    "./email": "./src/email/index.ts",
+    "./receipts": "./src/receipts/index.ts"
   },
   "scripts": {
     "lint": "cd ../.. && eslint packages/infra/src",
@@ -14,9 +15,12 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
     "@clerk/backend": "3.36.0",
     "@freguesia/core": "workspace:*",
-    "@supabase/supabase-js": "^2.120.0"
+    "@supabase/supabase-js": "^2.120.0",
+    "unpdf": "^2.2.3",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "typescript": "^5.9.3",
