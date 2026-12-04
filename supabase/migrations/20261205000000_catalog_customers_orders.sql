@@ -42,8 +42,7 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 -- a store's customer can also see the store (even a private one)
-drop policy stores_select on public.stores;
-create policy stores_select on public.stores for select to authenticated
+alter policy stores_select on public.stores
   using (
     private.is_store_member(id)
     or private.is_super_admin()
