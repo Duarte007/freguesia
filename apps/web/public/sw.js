@@ -3,7 +3,15 @@ const VERSION = "v1";
 const STATIC_CACHE = `freguesia-static-${VERSION}`;
 const PAGES_CACHE = `freguesia-pages-${VERSION}`;
 const OFFLINE_URL = "/offline";
-const PRECACHE = [OFFLINE_URL, "/icons/icon-192.png", "/icons/icon-512.png"];
+const PRECACHE = [OFFLINE_URL, "/icons/icon-192.png"];
+const MAX_STATIC_ENTRIES = 120;
+
+// Old builds leave hashed chunks behind: keep only the newest entries.
+async function trim(cacheName, max) {
+  const cache = await caches.open(cacheName);
+  const keys = await cache.keys();
+  await Promise.all(keys.slice(0, Math.max(0, keys.length - max)).map((k) => cache.delete(k)));
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(PAGES_CACHE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
@@ -25,7 +33,7 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== self.location.origin) return;
 
   // Hashed build assets never change: cache first.
-  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/")) {
+  if (url.pathname.startsWith("/_next/static/")) {
     event.respondWith(
       caches.match(req).then(
         (hit) =>
@@ -33,7 +41,7 @@ self.addEventListener("fetch", (event) => {
           fetch(req).then((res) => {
             if (res.ok) {
               const copy = res.clone();
-              caches.open(STATIC_CACHE).then((c) => c.put(req, copy));
+              event.waitUntil(caches.open(STATIC_CACHE).then((c) => c.put(req, copy)).then(() => trim(STATIC_CACHE, MAX_STATIC_ENTRIES)));
             }
             return res;
           }),
@@ -62,6 +70,8 @@ self.addEventListener("push", (event) => {
       icon: "/icons/icon-192.png",
       badge: "/icons/icon-192.png",
       tag: data.tag,
+      // a newer notice with the same tag replaces the old one and still alerts
+      renotify: Boolean(data.tag),
       data: { url: data.url || "/" },
     }),
   );
@@ -74,12 +84,13 @@ self.addEventListener("notificationclick", (event) => {
   const href = target.origin === self.location.origin ? target.href : self.location.origin;
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
-      for (const c of list) {
-        if (new URL(c.url).origin === self.location.origin && "focus" in c) {
-          return c.focus().then((w) => (w && "navigate" in w ? w.navigate(href) : w));
-        }
-      }
-      return self.clients.openWindow(href);
+      const open = list.find((c) => new URL(c.url).origin === self.location.origin && "focus" in c);
+      if (!open) return self.clients.openWindow(href);
+      // navigate() only works on pages this worker controls (not after a hard reload)
+      return open
+        .focus()
+        .then((w) => w.navigate(href))
+        .catch(() => self.clients.openWindow(href));
     }),
   );
 });

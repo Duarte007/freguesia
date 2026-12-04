@@ -44,11 +44,11 @@
 | 21 | Notificação | Push entregue ao service worker | ✅ Notificação "Pedido aceito: Marmitas da Tia Ana aceitou seu pedido." | log do teste |
 | 22 | Sem internet | Desligar a rede e abrir Meus pedidos | ✅ "Você está sem internet" com **Tentar de novo** | `23-offline` |
 
-Testes automáticos: `pnpm check` (lint, tipos, 91 testes do core e 4 do infra) e `pnpm test:db` (pgTAP, inclusive `rls_storefront`, `rls_customer_orders` e `rls_push`), todos passando.
+Testes automáticos: `pnpm check` (lint, tipos, 92 testes do core e 4 do infra) e `pnpm test:db` (pgTAP, inclusive `rls_storefront`, `rls_customer_orders` e `rls_push`), todos passando.
 
 ## Banco de dados
 
-Migrations aplicadas no Supabase de desenvolvimento (o mesmo da produção) pelo MCP: `storefront`, `customer_orders`, `phase4_review_fixes` e `push_notifications`.
+Migrations aplicadas no Supabase de desenvolvimento (o mesmo da produção) pelo MCP: `storefront`, `customer_orders`, `phase4_review_fixes`, `push_notifications` e `email_preference` (a escolha "E-mails das lojas" fica na conta e vale também para lojas novas).
 
 ## Pendências para a produção
 
@@ -63,3 +63,13 @@ Migrations aplicadas no Supabase de desenvolvimento (o mesmo da produção) pelo
 | ![](../images/phase-4/07-store-cart.png) | ![](../images/phase-4/08-checkout.png) | ![](../images/phase-4/09-customer-orders-pending.png) |
 | ![](../images/phase-4/12-owner-orders-queue.png) | ![](../images/phase-4/13-owner-adjust.png) | ![](../images/phase-4/16-customer-orders-answered.png) |
 | ![](../images/phase-4/20-account-off.png) | ![](../images/phase-4/24-account-iphone.png) | ![](../images/phase-4/23-offline.png) |
+
+## Revisão de código
+
+A revisão do PR achou 9 pontos, todos corrigidos:
+
+- **Celular compartilhado:** ao sair da conta, o aparelho para de receber os avisos; quem entra depois assume os avisos do aparelho.
+- **"E-mails das lojas" desligado** agora vale para lojas novas (convite ou primeiro pedido) e para quem ainda não é cliente de nenhuma loja.
+- **Avisos não se apagam mais em silêncio:** cada pedido novo tem o próprio aviso, faturas de lojas diferentes não se substituem, e um aviso atualizado toca de novo.
+- O push sai mesmo se o email falhar, e só uma vez.
+- Tocar no aviso abre a página certa mesmo depois de recarregar o app; o cache de arquivos não cresce sem limite; a barra fixa da venda não pula ao abrir; o iPad recebe a dica de instalar.

@@ -142,6 +142,24 @@ describe("notifications", () => {
       { send: async (u) => void pushed.push(u) },
     ).execute();
     expect(pushed).toEqual(["u-ana", "u-tia"]);
+    expect(buildInvoicePushes("invoice.issued", { ...ctx, customerUserId: "u-ana" }, "inv1")[0]!.message.tag).toBe("invoice-inv1");
+  });
+
+  it("pushes once even when the email fails and the event is retried", async () => {
+    const pushed: string[] = [];
+    const failed: string[] = [];
+    const run = (attempts: number) =>
+      new ProcessOutbox(
+        { claim: async () => [{ id: "e1", type: "invoice.issued", payload: { invoice_id: "inv1" }, attempts }], markDone: async () => {}, markFailed: async (id) => void failed.push(id) },
+        { load: async () => ({ ...ctx, customerUserId: "u-ana" }) },
+        { send: async () => { throw new Error("resend down"); } },
+        {},
+        { send: async (u) => void pushed.push(u) },
+      ).execute();
+    await run(0);
+    await run(1);
+    expect(pushed).toEqual(["u-ana"]);
+    expect(failed).toEqual(["e1", "e1"]);
   });
 
   it("escapes HTML", () => {

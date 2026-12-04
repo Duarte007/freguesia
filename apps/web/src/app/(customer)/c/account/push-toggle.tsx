@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useState, useTransition } from "react";
+import { useAuth } from "@clerk/nextjs";
 import { Switch } from "@/components/ui/switch";
+import { PUSH_USER_KEY } from "@/lib/push-device";
 import { removePushSubscriptionAction, savePushSubscriptionAction } from "./actions";
 
 type Support = "checking" | "ok" | "unsupported" | "ios-install" | "denied";
@@ -18,7 +20,8 @@ async function registration() {
 }
 
 function detectSupport(): Support {
-  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  // iPadOS Safari reports a Mac user agent; touch support gives it away
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (/macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   const standalone = window.matchMedia("(display-mode: standalone)").matches;
   // iPhone only allows push for apps added to the home screen
   if (ios && !standalone) return "ios-install";
@@ -33,6 +36,7 @@ export function PushToggle({ vapidKey }: { vapidKey: string | null }) {
   const [on, setOn] = useState(false);
   const [message, setMessage] = useState<{ error?: string; ok?: string } | null>(null);
   const [pending, start] = useTransition();
+  const { userId } = useAuth();
 
   useEffect(() => {
     let alive = true;
@@ -59,6 +63,7 @@ export function PushToggle({ vapidKey }: { vapidKey: string | null }) {
           const sub = await reg.pushManager.getSubscription();
           if (sub) {
             await sub.unsubscribe();
+            localStorage.removeItem(PUSH_USER_KEY);
             const res = await removePushSubscriptionAction(sub.endpoint);
             if (res?.error) return setMessage({ error: res.error });
           }
@@ -77,6 +82,7 @@ export function PushToggle({ vapidKey }: { vapidKey: string | null }) {
           (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: base64UrlToBytes(vapidKey) }));
         const res = await savePushSubscriptionAction(sub.toJSON(), navigator.userAgent);
         if (res?.error) return setMessage({ error: res.error });
+        if (userId) localStorage.setItem(PUSH_USER_KEY, userId);
         setOn(true);
         setMessage({ ok: "Pronto! Você vai receber os avisos neste aparelho." });
       } catch {

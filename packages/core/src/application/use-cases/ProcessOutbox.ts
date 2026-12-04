@@ -95,13 +95,15 @@ export function buildEmails(type: string, c: InvoiceNotificationContext): EmailM
 type Push = { userId: string; message: PushMessage };
 
 /** Push notifications for invoice events (short; the email carries the details). Exported for tests. */
-export function buildInvoicePushes(type: string, c: InvoiceNotificationContext): Push[] {
+export function buildInvoicePushes(type: string, c: InvoiceNotificationContext, invoiceId?: string): Push[] {
   const out: Push[] = [];
+  // invoice numbers restart per store: the id keeps tags from different stores apart
+  const tag = `invoice-${invoiceId ?? `${c.storeName}-${c.invoiceNumber}`}`;
   const toCustomer = (title: string, body: string) => {
-    if (c.customerUserId) out.push({ userId: c.customerUserId, message: { title, body, url: c.customerInvoiceUrl, tag: `invoice-${c.invoiceNumber}` } });
+    if (c.customerUserId) out.push({ userId: c.customerUserId, message: { title, body, url: c.customerInvoiceUrl, tag } });
   };
   const toOwner = (title: string, body: string) => {
-    if (c.ownerUserId) out.push({ userId: c.ownerUserId, message: { title, body, url: c.ownerInvoiceUrl, tag: `invoice-${c.invoiceNumber}` } });
+    if (c.ownerUserId) out.push({ userId: c.ownerUserId, message: { title, body, url: c.ownerInvoiceUrl, tag } });
   };
   switch (type) {
     case "invoice.issued":
@@ -122,12 +124,12 @@ export function buildInvoicePushes(type: string, c: InvoiceNotificationContext):
 }
 
 /** Push notifications for app orders. Exported for tests. */
-export function buildOrderPushes(type: string, c: OrderNotificationContext): Push[] {
+export function buildOrderPushes(type: string, c: OrderNotificationContext, orderId?: string): Push[] {
   const when = c.requestedFor ? ` para ${day(c.requestedFor)}` : "";
   switch (type) {
     case "order.placed":
       return c.ownerUserId
-        ? [{ userId: c.ownerUserId, message: { title: `Novo pedido: ${brl(c.totalCents)}`, body: `${c.customerName}${when}: ${c.itemsSummary}`, url: c.ownerOrdersUrl, tag: "orders" } }]
+        ? [{ userId: c.ownerUserId, message: { title: `Novo pedido: ${brl(c.totalCents)}`, body: `${c.customerName}${when}: ${c.itemsSummary}`, url: c.ownerOrdersUrl, tag: orderId ? `order-${orderId}` : undefined } }]
         : [];
     case "order.confirmed":
       return c.customerUserId
@@ -213,8 +215,9 @@ export class NotifyOrder {
     if (!orderId) return;
     const ctx = await this.contexts.load(orderId);
     if (!ctx) return;
+    // pushes go first and only once: a failing email (retried later) must not hold them back
+    if (e.attempts === 0) await sendPushes(this.push, buildOrderPushes(e.type, ctx, orderId));
     for (const m of buildOrderEmails(e.type, ctx)) await this.email.send(m);
-    await sendPushes(this.push, buildOrderPushes(e.type, ctx));
   }
 }
 
@@ -256,7 +259,7 @@ export class ProcessOutbox {
     const paymentId = typeof e.payload.payment_id === "string" ? e.payload.payment_id : null;
     const ctx = await this.contexts.load(invoiceId, paymentId);
     if (!ctx) return;
+    if (e.attempts === 0) await sendPushes(this.push, buildInvoicePushes(e.type, ctx, invoiceId));
     for (const m of buildEmails(e.type, ctx)) await this.email.send(m);
-    await sendPushes(this.push, buildInvoicePushes(e.type, ctx));
   }
 }
