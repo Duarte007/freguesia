@@ -1,0 +1,149 @@
+import type { Product } from "../domain/entities/Catalog";
+import type { Store } from "../domain/entities/Store";
+import type { StoreCustomer } from "../domain/entities/StoreCustomer";
+import type { User } from "../domain/entities/User";
+import type { PlatformRole } from "../domain/value-objects/PlatformRole";
+import type { AuthDirectory } from "../application/ports/AuthDirectory";
+import type { CatalogRepository, SaveProductInput } from "../application/ports/CatalogRepository";
+import type { CustomerRepository, SaveCustomerInput } from "../application/ports/CustomerRepository";
+import type { RegisterSaleInput, SalesRepository } from "../application/ports/SalesRepository";
+import type { CreateStoreInput, StoreRepository, UpdateStoreInput } from "../application/ports/StoreRepository";
+import type { UpsertUserInput, UserRepository } from "../application/ports/UserRepository";
+
+export class InMemoryUsers implements UserRepository {
+  rows = new Map<string, User>();
+  deleted: string[] = [];
+  async findByAuthId(id: string) {
+    return this.rows.get(id) ?? null;
+  }
+  async upsertProfile(input: UpsertUserInput) {
+    const existing = this.rows.get(input.authUserId);
+    const user: User = { id: existing?.id ?? `u-${this.rows.size + 1}`, platformRole: existing?.platformRole ?? "customer", ...input };
+    this.rows.set(input.authUserId, user);
+    return user;
+  }
+  async markDeleted(id: string) {
+    this.deleted.push(id);
+  }
+  async setPlatformRole(userId: string, role: PlatformRole) {
+    for (const [k, u] of this.rows) if (u.id === userId) this.rows.set(k, { ...u, platformRole: role });
+  }
+}
+
+export class FakeDirectory implements AuthDirectory {
+  calls: Array<[string, PlatformRole]> = [];
+  async setPlatformRole(authUserId: string, role: PlatformRole) {
+    this.calls.push([authUserId, role]);
+  }
+}
+
+export class InMemoryStores implements StoreRepository {
+  rows: Store[] = [];
+  async listMine() {
+    return this.rows;
+  }
+  async findById(id: string) {
+    return this.rows.find((s) => s.id === id) ?? null;
+  }
+  async isSlugTaken(slug: string) {
+    return this.rows.some((s) => s.slug === slug);
+  }
+  async create(input: CreateStoreInput) {
+    const store: Store = {
+      ...input,
+      id: `s-${this.rows.length + 1}`,
+      pixKeyType: null,
+      pixKey: null,
+      pixReceiverName: null,
+      pixReceiverCity: null,
+      defaultPaymentTermDays: 30,
+      defaultDeliveryFeeCents: 0,
+      acceptsCustomerOrders: false,
+    };
+    this.rows.push(store);
+    return store;
+  }
+  async update(id: string, input: UpdateStoreInput): Promise<Store> {
+    const i = this.rows.findIndex((s) => s.id === id);
+    if (i < 0) throw new Error("not found");
+    const store = { ...this.rows[i]!, ...input };
+    this.rows[i] = store;
+    return store;
+  }
+}
+
+export class InMemoryCatalog implements CatalogRepository {
+  saved: SaveProductInput[] = [];
+  async listCategories() {
+    return [];
+  }
+  async createCategory(): Promise<never> {
+    throw new Error("not used");
+  }
+  async listProducts() {
+    return [];
+  }
+  async findProduct() {
+    return null;
+  }
+  async saveProduct(input: SaveProductInput): Promise<Product> {
+    this.saved.push(input);
+    return {
+      id: input.id ?? "p-1",
+      storeId: input.storeId,
+      categoryId: input.categoryId,
+      name: input.name,
+      description: input.description,
+      isActive: input.isActive,
+      sortOrder: 0,
+      variants: input.variants.map((v, i) => ({ id: v.id ?? `v-${i}`, productId: "p-1", sortOrder: i, ...v })),
+    };
+  }
+  async setProductActive() {}
+  async softDeleteProduct() {}
+}
+
+export class InMemoryCustomers implements CustomerRepository {
+  saved: SaveCustomerInput[] = [];
+  async list() {
+    return [];
+  }
+  async findById() {
+    return null;
+  }
+  async save(input: SaveCustomerInput): Promise<StoreCustomer> {
+    this.saved.push(input);
+    return { id: input.id ?? "c-1", userId: null, inviteToken: "t", ...input };
+  }
+  async softDelete() {}
+  async balances() {
+    return [];
+  }
+  async myAccounts() {
+    return [];
+  }
+  async previewInvite() {
+    return null;
+  }
+  async acceptInvite(): Promise<string> {
+    throw new Error("not implemented");
+  }
+}
+
+export class FakeSales implements SalesRepository {
+  registered: RegisterSaleInput[] = [];
+  async registerSale(input: RegisterSaleInput) {
+    this.registered.push(input);
+    return "o-1";
+  }
+  cancelled: Array<{ orderId: string; reason: string | null }> = [];
+  async cancel(orderId: string, reason: string | null) {
+    this.cancelled.push({ orderId, reason });
+  }
+  async list() {
+    return [];
+  }
+  async summary() {
+    return { confirmedOrders: 0, totalCents: 0 };
+  }
+}

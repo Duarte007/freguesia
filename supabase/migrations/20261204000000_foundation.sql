@@ -1,9 +1,9 @@
--- Fase 0: usuários, lojas, membros e helpers de RLS.
--- Identidade vem do Clerk (Third-Party Auth): auth.jwt()->>'sub' = id do usuário no Clerk.
+-- Phase 0: users, stores, members and RLS helpers.
+-- Identity comes from Clerk (Third-Party Auth): auth.jwt()->>'sub' = Clerk user id.
 
 create schema if not exists private;
 
--- ---------- utilitários ----------
+-- ---------- utilities ----------
 create or replace function private.set_updated_at() returns trigger
 language plpgsql as $$
 begin
@@ -28,7 +28,7 @@ create table public.users (
 create trigger users_updated_at before update on public.users
   for each row execute function private.set_updated_at();
 
--- ---------- helpers de RLS (security definer: não sofrem RLS e evitam recursão) ----------
+-- ---------- RLS helpers (security definer: not subject to RLS, avoid recursion) ----------
 create or replace function private.current_user_id() returns uuid
 language sql stable security definer set search_path = '' as $$
   select id from public.users
@@ -123,7 +123,7 @@ language sql stable security definer set search_path = '' as $$
   )
 $$;
 
--- Quem cria a loja vira membro owner automaticamente.
+-- Whoever creates the store becomes an owner member automatically.
 create or replace function private.add_store_owner_member() returns trigger
 language plpgsql security definer set search_path = '' as $$
 begin
@@ -139,14 +139,14 @@ alter table public.stores enable row level security;
 alter table public.store_members enable row level security;
 alter table public.store_legal_info enable row level security;
 
--- users: cada um vê e edita o próprio perfil (sem mudar a role); super admin vê todos.
+-- users: each user sees and edits their own profile (without changing the role); super admin sees all.
 create policy users_select on public.users for select to authenticated
   using (id = private.current_user_id() or private.is_super_admin());
 create policy users_update_self on public.users for update to authenticated
   using (id = private.current_user_id())
   with check (id = private.current_user_id() and platform_role = private.current_platform_role());
 
--- stores: membros e super admin veem tudo; qualquer logado vê lojas públicas ativas.
+-- stores: members and super admin see everything; any signed-in user sees active public stores.
 create policy stores_select on public.stores for select to authenticated
   using (
     private.is_store_member(id)
@@ -161,7 +161,7 @@ create policy stores_insert on public.stores for insert to authenticated
 create policy stores_update on public.stores for update to authenticated
   using (private.is_store_owner(id) or private.is_super_admin())
   with check (private.is_store_owner(id) or private.is_super_admin());
--- sem policy de delete: exclusão é soft delete (deleted_at).
+-- no delete policy: deletion is a soft delete (deleted_at).
 
 create policy store_members_select on public.store_members for select to authenticated
   using (private.is_store_member(store_id) or private.is_super_admin());
@@ -173,8 +173,8 @@ create policy store_legal_info_all on public.store_legal_info for all to authent
   using (private.is_store_owner(store_id) or private.is_super_admin())
   with check (private.is_store_owner(store_id) or private.is_super_admin());
 
--- A coluna de role e o owner da loja não podem ser mudados por usuários comuns.
--- (grant por coluna: um grant de tabela cobriria todas as colunas)
+-- The role column and the store owner cannot be changed by regular users.
+-- (column-level grants: a table grant would cover every column)
 revoke update on public.users from anon, authenticated;
 grant update (name, email, phone_e164) on public.users to authenticated;
 revoke update on public.stores from anon, authenticated;
@@ -182,11 +182,11 @@ grant update (slug, name, description, logo_url, cover_url, brand_color, cuisine
   opening_hours, phone, visibility, pix_key_type, pix_key, pix_receiver_name, pix_receiver_city,
   default_payment_term_days, default_delivery_fee_cents, accepts_customer_orders, auto_confirm_receipts, deleted_at)
   on public.stores to authenticated;
--- status (suspender loja) só pelo super admin via backend (service role).
+-- status (suspending a store) only by super admin through the backend (service role).
 revoke insert, update, delete on public.users from anon, authenticated;
 grant update (name, email, phone_e164) on public.users to authenticated;
 
--- Funções do schema private não são chamáveis diretamente pela API.
+-- Functions in the private schema are not directly callable through the API.
 revoke all on schema private from anon, authenticated;
 grant usage on schema private to authenticated;
 revoke execute on all functions in schema private from public, anon;

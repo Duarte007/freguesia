@@ -1,34 +1,29 @@
 import "server-only";
-import { auth } from "@clerk/nextjs/server";
-import { canAccessArea, parsePlatformRole, type AppArea, type PlatformRole } from "@freguesia/core";
-import { redirect } from "next/navigation";
+import { canAccessArea, type AppArea, type Store } from "@freguesia/core";
+import { notFound, redirect } from "next/navigation";
+import { appContext, type AppContext } from "./container";
 
-export interface CurrentSession {
-  authUserId: string;
-  role: PlatformRole;
-  /** Preenchido quando um super admin está vendo o app como outra pessoa. */
-  impersonatorId: string | null;
+/**
+ * Guard for Server Components and Server Actions. The role comes from the database (source of truth),
+ * not the token, so a stale token right after a promotion doesn't matter.
+ */
+export async function requireArea(area: AppArea): Promise<AppContext> {
+  const ctx = await appContext();
+  if (!ctx) redirect("/sign-in");
+  if (!canAccessArea(ctx.user.platformRole, area)) redirect(area === "store" ? "/onboarding" : "/");
+  return ctx;
 }
 
-export async function currentSession(): Promise<CurrentSession | null> {
-  const { userId, sessionClaims, actor } = await auth();
-  if (!userId) return null;
-  return {
-    authUserId: userId,
-    role: parsePlatformRole((sessionClaims as { platformRole?: unknown } | null)?.platformRole),
-    impersonatorId: (actor as { sub?: string } | undefined)?.sub ?? null,
-  };
+/** Requires store membership (RLS only returns the store to members or super admins). */
+export async function requireStore(storeId: string): Promise<{ ctx: AppContext; store: Store }> {
+  const ctx = await requireArea("store");
+  const mine = await ctx.stores.listMine();
+  const store = mine.find((s) => s.id === storeId);
+  if (!store) notFound();
+  return { ctx, store };
 }
 
-/** Guard para Server Components e Server Actions. O proxy faz a primeira barreira; isto é a segunda. */
-export async function requireArea(area: AppArea): Promise<CurrentSession> {
-  const session = await currentSession();
-  if (!session) redirect("/sign-in");
-  if (!canAccessArea(session.role, area)) redirect(area === "store" ? "/onboarding" : "/");
-  return session;
-}
-
-/** Bloqueia escrita durante impersonation (modo somente leitura por padrão). */
-export function assertNotImpersonating(session: CurrentSession): void {
-  if (session.impersonatorId) throw new Error("Ação bloqueada durante impersonation (somente leitura).");
+/** Blocks writes while impersonating (read-only by default). */
+export function assertNotImpersonating(ctx: AppContext): void {
+  if (ctx.impersonatorId) throw new Error("Action blocked while impersonating (read-only).");
 }

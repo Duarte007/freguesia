@@ -1,6 +1,6 @@
 import { DomainError } from "../../shared/result";
 
-/** Valor monetário em centavos (inteiro), sempre em BRL. Imutável. */
+/** Monetary amount in integer cents, always BRL. Immutable. */
 export class Money {
   private constructor(readonly cents: number) {}
 
@@ -13,7 +13,7 @@ export class Money {
     return new Money(cents);
   }
 
-  /** Converte "12,50", "12.50" ou "R$ 1.234,56" para centavos. */
+  /** Parses "12,50", "12.50" or "R$ 1.234,56" into cents. */
   static parse(text: string): Money {
     const clean = text.replace(/R\$|\s/g, "");
     const normalized = clean.includes(",") ? clean.replace(/\./g, "").replace(",", ".") : clean;
@@ -40,7 +40,7 @@ export class Money {
     return Money.fromCents(this.cents * quantity);
   }
 
-  /** Percentual com arredondamento bancário-simples (meio para cima). */
+  /** Percentage with half-up rounding. */
   percent(pct: number): Money {
     if (pct < 0 || pct > 100) {
       throw new DomainError("money.invalid_percent", "Percentual deve estar entre 0 e 100");
@@ -72,7 +72,7 @@ export class Money {
     return values.reduce((acc, v) => acc.add(v), Money.ZERO);
   }
 
-  /** Formato brasileiro: "R$ 1.234,56". */
+  /** Brazilian format: "R$ 1.234,56". */
   format(): string {
     const abs = Math.abs(this.cents);
     const int = Math.floor(abs / 100)

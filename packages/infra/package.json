@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./supabase": "./src/supabase/index.ts"
+    "./supabase": "./src/supabase/index.ts",
+    "./clerk": "./src/clerk/index.ts"
   },
   "scripts": {
     "lint": "cd ../.. && eslint packages/infra/src",
@@ -12,6 +13,7 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@clerk/backend": "3.36.0",
     "@freguesia/core": "workspace:*",
     "@supabase/supabase-js": "^2.120.0"
   },

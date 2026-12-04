@@ -1,4 +1,4 @@
--- Advisor do Supabase (0011): função com search_path mutável.
+-- Supabase advisor (0011): function with a mutable search_path.
 create or replace function private.set_updated_at() returns trigger
 language plpgsql set search_path = '' as $$
 begin
