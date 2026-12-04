@@ -22,6 +22,21 @@ async function StoreName({ params }: { params: Promise<{ storeId: string }> }) {
   );
 }
 
+/**
+ * In the super admin's read-only view, a disabled fieldset turns off every form control and button
+ * on the page (links still work), so nothing that would be rejected can be submitted.
+ */
+async function ReadOnlyGuard({ params, children }: { params: Promise<{ storeId: string }>; children: React.ReactNode }) {
+  const { storeId } = await params;
+  const { readOnly } = await requireStore(storeId);
+  if (!readOnly) return children;
+  return (
+    <fieldset disabled className="contents">
+      {children}
+    </fieldset>
+  );
+}
+
 export default function StoreLayout({ children, params }: LayoutProps<"/s/[storeId]">) {
   return (
     <div className="min-h-dvh pb-24">
@@ -35,7 +50,11 @@ export default function StoreLayout({ children, params }: LayoutProps<"/s/[store
           </Suspense>
         </div>
       </header>
-      <main className="mx-auto max-w-2xl px-4 py-5">{children}</main>
+      <main className="mx-auto max-w-2xl px-4 py-5">
+        <Suspense fallback={<div className="h-64 animate-pulse rounded-2xl bg-foreground/5" />}>
+          <ReadOnlyGuard params={params}>{children}</ReadOnlyGuard>
+        </Suspense>
+      </main>
       <Suspense fallback={null}>
         <StoreNav />
       </Suspense>

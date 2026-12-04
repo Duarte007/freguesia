@@ -38,8 +38,7 @@
 | 64 | Convite reutilizado | Abrir o mesmo link de novo | ✅ "Convite inválido ou já usado" | `64-invite-reused` |
 | 37 | Selo "Usa o app" | Dona abre Clientes | ✅ Dona Maria com selo "Usa o app" | `37-customers-uses-app` |
 | 70 | Super admin | Abrir `/admin` | ✅ Página provisória com "Perfil: super_admin" | `70-admin-home` |
-| 71 | Super admin vê loja | Abrir `/s/<loja>` e tentar salvar os ajustes | ✅ Depois do PR #6 (antes: "Página não encontrada"). Abre em somente leitura e bloqueia o salvar; banco sem alteração | `71`, `72` |
-| 71 | Super admin vê loja | Abrir `/s/<loja>` e tentar salvar os ajustes | ✅ Depois do PR #6 (antes: "Página não encontrada"). Abre em somente leitura e bloqueia o salvar; banco sem alteração | `71`, `72` |
+| 71 | Super admin vê loja | Abrir `/s/<loja>` e tentar salvar os ajustes | ✅ Depois do PR #6 (antes: "Página não encontrada"). Abre em somente leitura, com botões e campos desativados; o servidor também recusa alterações | `71`, `72` |
 | — | Permissões | Cliente em `/admin` → início; cliente em `/s/<loja>` → onboarding; dona em `/admin` → início | ✅ | — |
 | — | Largura no celular | Medir rolagem horizontal em Início, Vendas e ficha do cliente | ✅ Depois do PR #4 (antes: 486 a 540 px numa tela de 400 px) | — |
 

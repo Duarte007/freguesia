@@ -24,7 +24,7 @@ Abra `/admin`. Por enquanto ela só confirma o perfil ("Perfil: super_admin"). C
 
 ## Ver uma loja (somente leitura)
 
-O super admin pode abrir qualquer loja pelo endereço `/s/<id da loja>` para dar suporte. O topo mostra **Visão do admin · somente leitura**: dá para navegar por Início, Vendas, Clientes, Cardápio e Ajustes, mas nada pode ser salvo. Se tentar, o app avisa "Modo de visualização do admin: alterações não são permitidas.".
+O super admin pode abrir qualquer loja pelo endereço `/s/<id da loja>` para dar suporte. O topo mostra **Visão do admin · somente leitura**: dá para navegar por Início, Vendas, Clientes, Cardápio e Ajustes, mas os botões e campos ficam desativados e nada pode ser salvo.
 
 | Loja vista pelo admin | Alteração bloqueada |
 |---|---|
