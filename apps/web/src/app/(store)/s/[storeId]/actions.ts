@@ -4,16 +4,12 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { toActionError, type ActionState } from "@/lib/action-result";
 import { parseMoneyInput } from "@/lib/format";
-import { assertNotImpersonating, requireStore } from "@/server/auth";
+import { requireStoreForWrite } from "@/server/auth";
 import { useCases } from "@/server/container";
 
 const id = z.string().uuid();
 
-async function storeCtx(storeId: string) {
-  const { ctx, store } = await requireStore(id.parse(storeId));
-  assertNotImpersonating(ctx);
-  return { ctx, store };
-}
+const storeCtx = (storeId: string) => requireStoreForWrite(id.parse(storeId));
 
 const optText = (max = 500) =>
   z
