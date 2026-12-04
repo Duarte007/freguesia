@@ -1,0 +1,194 @@
+-- Fase 0: usuários, lojas, membros e helpers de RLS.
+-- Identidade vem do Clerk (Third-Party Auth): auth.jwt()->>'sub' = id do usuário no Clerk.
+
+create schema if not exists private;
+
+-- ---------- utilitários ----------
+create or replace function private.set_updated_at() returns trigger
+language plpgsql as $$
+begin
+  new.updated_at := now();
+  return new;
+end $$;
+
+-- ---------- users ----------
+create type public.platform_role as enum ('customer', 'store_owner', 'super_admin');
+
+create table public.users (
+  id uuid primary key default gen_random_uuid(),
+  clerk_user_id text not null unique,
+  name text not null,
+  email text,
+  phone_e164 text,
+  platform_role public.platform_role not null default 'customer',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  deleted_at timestamptz
+);
+create trigger users_updated_at before update on public.users
+  for each row execute function private.set_updated_at();
+
+-- ---------- helpers de RLS (security definer: não sofrem RLS e evitam recursão) ----------
+create or replace function private.current_user_id() returns uuid
+language sql stable security definer set search_path = '' as $$
+  select id from public.users
+  where clerk_user_id = (auth.jwt() ->> 'sub') and deleted_at is null
+$$;
+
+create or replace function private.current_platform_role() returns public.platform_role
+language sql stable security definer set search_path = '' as $$
+  select platform_role from public.users
+  where clerk_user_id = (auth.jwt() ->> 'sub') and deleted_at is null
+$$;
+
+create or replace function private.is_super_admin() returns boolean
+language sql stable security definer set search_path = '' as $$
+  select coalesce(private.current_platform_role() = 'super_admin', false)
+$$;
+
+-- ---------- stores ----------
+create type public.store_visibility as enum ('public', 'customers_only');
+create type public.store_status as enum ('active', 'suspended');
+create type public.pix_key_type as enum ('cpf', 'cnpj', 'email', 'phone', 'random');
+
+create table public.stores (
+  id uuid primary key default gen_random_uuid(),
+  owner_user_id uuid not null references public.users(id),
+  slug text not null unique check (slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'),
+  name text not null check (length(trim(name)) > 0),
+  description text,
+  logo_url text,
+  cover_url text,
+  brand_color text,
+  cuisine_tags text[] not null default '{}',
+  city text,
+  neighborhood text,
+  lat double precision,
+  lng double precision,
+  opening_hours jsonb,
+  phone text,
+  visibility public.store_visibility not null default 'customers_only',
+  pix_key_type public.pix_key_type,
+  pix_key text,
+  pix_receiver_name text,
+  pix_receiver_city text,
+  default_payment_term_days int not null default 30 check (default_payment_term_days between 0 and 365),
+  default_delivery_fee_cents int not null default 0 check (default_delivery_fee_cents >= 0),
+  accepts_customer_orders boolean not null default false,
+  auto_confirm_receipts boolean not null default false,
+  status public.store_status not null default 'active',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  deleted_at timestamptz
+);
+create index stores_owner_idx on public.stores(owner_user_id);
+create trigger stores_updated_at before update on public.stores
+  for each row execute function private.set_updated_at();
+
+create type public.store_member_role as enum ('owner', 'staff');
+
+create table public.store_members (
+  store_id uuid not null references public.stores(id) on delete cascade,
+  user_id uuid not null references public.users(id),
+  role public.store_member_role not null default 'owner',
+  created_at timestamptz not null default now(),
+  primary key (store_id, user_id)
+);
+create index store_members_user_idx on public.store_members(user_id);
+
+create table public.store_legal_info (
+  store_id uuid primary key references public.stores(id) on delete cascade,
+  document_type text check (document_type in ('cpf', 'cnpj')),
+  document_number text,
+  legal_name text,
+  address text,
+  updated_at timestamptz not null default now()
+);
+create trigger store_legal_info_updated_at before update on public.store_legal_info
+  for each row execute function private.set_updated_at();
+
+create or replace function private.is_store_member(p_store uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.store_members
+    where store_id = p_store and user_id = private.current_user_id()
+  )
+$$;
+
+create or replace function private.is_store_owner(p_store uuid) returns boolean
+language sql stable security definer set search_path = '' as $$
+  select exists (
+    select 1 from public.store_members
+    where store_id = p_store and user_id = private.current_user_id() and role = 'owner'
+  )
+$$;
+
+-- Quem cria a loja vira membro owner automaticamente.
+create or replace function private.add_store_owner_member() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  insert into public.store_members (store_id, user_id, role) values (new.id, new.owner_user_id, 'owner');
+  return new;
+end $$;
+create trigger stores_add_owner after insert on public.stores
+  for each row execute function private.add_store_owner_member();
+
+-- ---------- RLS ----------
+alter table public.users enable row level security;
+alter table public.stores enable row level security;
+alter table public.store_members enable row level security;
+alter table public.store_legal_info enable row level security;
+
+-- users: cada um vê e edita o próprio perfil (sem mudar a role); super admin vê todos.
+create policy users_select on public.users for select to authenticated
+  using (id = private.current_user_id() or private.is_super_admin());
+create policy users_update_self on public.users for update to authenticated
+  using (id = private.current_user_id())
+  with check (id = private.current_user_id() and platform_role = private.current_platform_role());
+
+-- stores: membros e super admin veem tudo; qualquer logado vê lojas públicas ativas.
+create policy stores_select on public.stores for select to authenticated
+  using (
+    private.is_store_member(id)
+    or private.is_super_admin()
+    or (visibility = 'public' and status = 'active' and deleted_at is null)
+  );
+create policy stores_insert on public.stores for insert to authenticated
+  with check (
+    owner_user_id = private.current_user_id()
+    and private.current_platform_role() in ('store_owner', 'super_admin')
+  );
+create policy stores_update on public.stores for update to authenticated
+  using (private.is_store_owner(id) or private.is_super_admin())
+  with check (private.is_store_owner(id) or private.is_super_admin());
+-- sem policy de delete: exclusão é soft delete (deleted_at).
+
+create policy store_members_select on public.store_members for select to authenticated
+  using (private.is_store_member(store_id) or private.is_super_admin());
+create policy store_members_write on public.store_members for all to authenticated
+  using (private.is_store_owner(store_id))
+  with check (private.is_store_owner(store_id));
+
+create policy store_legal_info_all on public.store_legal_info for all to authenticated
+  using (private.is_store_owner(store_id) or private.is_super_admin())
+  with check (private.is_store_owner(store_id) or private.is_super_admin());
+
+-- A coluna de role e o owner da loja não podem ser mudados por usuários comuns.
+-- (grant por coluna: um grant de tabela cobriria todas as colunas)
+revoke update on public.users from anon, authenticated;
+grant update (name, email, phone_e164) on public.users to authenticated;
+revoke update on public.stores from anon, authenticated;
+grant update (slug, name, description, logo_url, cover_url, brand_color, cuisine_tags, city, neighborhood, lat, lng,
+  opening_hours, phone, visibility, pix_key_type, pix_key, pix_receiver_name, pix_receiver_city,
+  default_payment_term_days, default_delivery_fee_cents, accepts_customer_orders, auto_confirm_receipts, deleted_at)
+  on public.stores to authenticated;
+-- status (suspender loja) só pelo super admin via backend (service role).
+revoke insert, update, delete on public.users from anon, authenticated;
+grant update (name, email, phone_e164) on public.users to authenticated;
+
+-- Funções do schema private não são chamáveis diretamente pela API.
+revoke all on schema private from anon, authenticated;
+grant usage on schema private to authenticated;
+revoke execute on all functions in schema private from public, anon;
+grant execute on function private.current_user_id(), private.current_platform_role(), private.is_super_admin(),
+  private.is_store_member(uuid), private.is_store_owner(uuid) to authenticated;

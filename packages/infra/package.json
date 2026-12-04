@@ -1,0 +1,22 @@
+{
+  "name": "@freguesia/infra",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./supabase": "./src/supabase/index.ts"
+  },
+  "scripts": {
+    "lint": "cd ../.. && eslint packages/infra/src",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@freguesia/core": "workspace:*",
+    "@supabase/supabase-js": "^2.120.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  }
+}

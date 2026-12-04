@@ -1,0 +1,15 @@
+# Configuração da Supabase CLI (local e deploy de migrations).
+project_id = "freguesia"
+
+[api]
+schemas = ["public"]
+extra_search_path = ["public", "extensions"]
+
+[db]
+major_version = 17
+
+# Clerk como provedor de identidade (Third-Party Auth).
+# Domínio = Frontend API do Clerk, sem https:// (ex.: xxxx.clerk.accounts.dev).
+[auth.third_party.clerk]
+enabled = true
+domain = "env(CLERK_FRONTEND_API_DOMAIN)"
