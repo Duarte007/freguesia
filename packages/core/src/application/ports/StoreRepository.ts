@@ -1,3 +1,4 @@
+import type { OpeningHours } from "../../domain/storefront/Storefront";
 import type { PixKeyType, Store, StoreVisibility } from "../../domain/entities/Store";
 
 export interface CreateStoreInput {
@@ -18,6 +19,10 @@ export interface UpdateStoreInput {
   city: string | null;
   neighborhood: string | null;
   visibility: StoreVisibility;
+  cuisineTags: string[];
+  brandColor: string | null;
+  openingHours: OpeningHours | null;
+  acceptsCustomerOrders: boolean;
   pixKeyType: PixKeyType | null;
   pixKey: string | null;
   pixReceiverName: string | null;

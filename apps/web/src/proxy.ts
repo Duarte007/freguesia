@@ -12,6 +12,8 @@ const isProtected = createRouteMatcher([
   "/invite/(.*)",
   "/admin",
   "/admin/(.*)",
+  // the storefront (/explore, /stores/[slug]) is public; ordering needs an account
+  "/stores/(.*)/checkout",
 ]);
 
 export default clerkMiddleware(async (auth, req) => {

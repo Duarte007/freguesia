@@ -1,3 +1,4 @@
+import { parseOpeningHours } from "@freguesia/core";
 import type { CreateStoreInput, PixKeyType, Store, StoreRepository, StoreVisibility, UpdateStoreInput } from "@freguesia/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { check, checkOne } from "./errors";
@@ -12,6 +13,9 @@ interface StoreRow {
   city: string | null;
   neighborhood: string | null;
   visibility: StoreVisibility;
+  cuisine_tags: string[] | null;
+  brand_color: string | null;
+  opening_hours: unknown;
   pix_key_type: PixKeyType | null;
   pix_key: string | null;
   pix_receiver_name: string | null;
@@ -23,7 +27,7 @@ interface StoreRow {
 }
 
 const COLS =
-  "id, owner_user_id, slug, name, description, phone, city, neighborhood, visibility, pix_key_type, pix_key, pix_receiver_name, pix_receiver_city, default_payment_term_days, default_delivery_fee_cents, accepts_customer_orders, auto_confirm_receipts";
+  "id, owner_user_id, slug, name, description, phone, city, neighborhood, visibility, cuisine_tags, brand_color, opening_hours, pix_key_type, pix_key, pix_receiver_name, pix_receiver_city, default_payment_term_days, default_delivery_fee_cents, accepts_customer_orders, auto_confirm_receipts";
 
 const toStore = (r: StoreRow): Store => ({
   id: r.id,
@@ -35,6 +39,9 @@ const toStore = (r: StoreRow): Store => ({
   city: r.city,
   neighborhood: r.neighborhood,
   visibility: r.visibility,
+  cuisineTags: r.cuisine_tags ?? [],
+  brandColor: r.brand_color,
+  openingHours: parseOpeningHours(r.opening_hours),
   pixKeyType: r.pix_key_type,
   pixKey: r.pix_key,
   pixReceiverName: r.pix_receiver_name,
@@ -114,6 +121,10 @@ export class SupabaseStoreRepository implements StoreRepository {
           city: input.city,
           neighborhood: input.neighborhood,
           visibility: input.visibility,
+          cuisine_tags: input.cuisineTags,
+          brand_color: input.brandColor,
+          opening_hours: input.openingHours,
+          accepts_customer_orders: input.acceptsCustomerOrders,
           pix_key_type: input.pixKeyType,
           pix_key: input.pixKey,
           pix_receiver_name: input.pixReceiverName,

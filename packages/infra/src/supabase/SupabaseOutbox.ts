@@ -1,4 +1,11 @@
-import type { InvoiceNotificationContext, NotificationContextLoader, OutboxEvent, OutboxRepository } from "@freguesia/core";
+import type {
+  InvoiceNotificationContext,
+  NotificationContextLoader,
+  OrderNotificationContext,
+  OrderNotificationContextLoader,
+  OutboxEvent,
+  OutboxRepository,
+} from "@freguesia/core";
 import { invoiceBalanceCents } from "@freguesia/core";
 import { DateTime } from "@freguesia/core/date";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -123,6 +130,56 @@ export class SupabaseNotificationContextLoader implements NotificationContextLoa
       payment,
       customerInvoiceUrl: `${base}/c/invoices/${inv.id}`,
       ownerInvoiceUrl: `${base}/s/${inv.store_id}/invoices/${inv.id}`,
+    };
+  }
+}
+
+interface OrderContextRow {
+  id: string;
+  store_id: string;
+  total_cents: number;
+  requested_for: string | null;
+  notes: string | null;
+  rejection_reason: string | null;
+  stores: { name: string; users: { email: string | null } | null } | null;
+  store_customers: { display_name: string; email: string | null; notify_email: boolean; users: { email: string | null } | null } | null;
+  order_items: { product_name_snapshot: string; variant_name_snapshot: string; quantity: number }[];
+}
+
+/** Loads app-order data for notifications with the service role. */
+export class SupabaseOrderNotificationContextLoader implements OrderNotificationContextLoader {
+  constructor(
+    private readonly service: SupabaseClient,
+    private readonly appUrl: string,
+  ) {}
+
+  async load(orderId: string): Promise<OrderNotificationContext | null> {
+    const o = check(
+      await this.service
+        .from("orders")
+        .select(
+          "id, store_id, total_cents, requested_for, notes, rejection_reason, stores(name, users!stores_owner_user_id_fkey(email)), store_customers(display_name, email, notify_email, users(email)), order_items(product_name_snapshot, variant_name_snapshot, quantity)",
+        )
+        .eq("id", orderId)
+        .maybeSingle(),
+    ) as unknown as OrderContextRow | null;
+    if (!o) return null;
+    const customer = o.store_customers;
+    const base = this.appUrl.replace(/\/$/, "");
+    return {
+      storeName: o.stores?.name ?? "",
+      ownerEmail: o.stores?.users?.email ?? null,
+      customerName: customer?.display_name ?? "",
+      customerEmail: customer?.notify_email ? (customer.users?.email ?? customer.email ?? null) : null,
+      totalCents: o.total_cents,
+      itemsSummary: o.order_items
+        .map((i) => `${i.quantity}× ${i.product_name_snapshot}${i.variant_name_snapshot !== "Único" ? ` ${i.variant_name_snapshot}` : ""}`)
+        .join(", "),
+      requestedFor: o.requested_for,
+      notes: o.notes,
+      rejectionReason: o.rejection_reason,
+      customerOrdersUrl: `${base}/c/orders`,
+      ownerOrdersUrl: `${base}/s/${o.store_id}/orders`,
     };
   }
 }

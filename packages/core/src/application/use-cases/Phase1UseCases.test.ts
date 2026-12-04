@@ -179,6 +179,10 @@ describe("UpdateStoreSettings", () => {
     city: null,
     neighborhood: null,
     visibility: "customers_only" as const,
+    cuisineTags: [] as string[],
+    brandColor: null,
+    openingHours: null,
+    acceptsCustomerOrders: false,
     pixKeyType: null,
     pixKey: null,
     pixReceiverName: null,
@@ -187,6 +191,19 @@ describe("UpdateStoreSettings", () => {
     defaultDeliveryFeeCents: 0,
     autoConfirmReceipts: false,
   };
+
+  it("keeps only known cuisines and valid hours, and checks the color", async () => {
+    const stores = new InMemoryStores();
+    const created = await stores.create({ ownerUserId: "u1", slug: "m", name: "M", description: null, phone: null, city: null, neighborhood: null, visibility: "public" });
+    const saved = await new UpdateStoreSettings(stores).execute(created.id, {
+      ...base,
+      cuisineTags: ["marmitas", "x", "marmitas"],
+      openingHours: { days: [1], open: "11:00", close: "11:00" },
+    });
+    expect(saved.cuisineTags).toEqual(["marmitas"]);
+    expect(saved.openingHours).toBeNull();
+    await expect(new UpdateStoreSettings(stores).execute(created.id, { ...base, brandColor: "red" })).rejects.toThrow("Cor");
+  });
 
   it("normalizes the phone and saves", async () => {
     const stores = new InMemoryStores();

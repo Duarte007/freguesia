@@ -1,3 +1,4 @@
+import { SALE_STATUSES } from "@/lib/orders";
 import { DateTime } from "@freguesia/core";
 import { Suspense } from "react";
 import { OrderRow } from "@/components/store/order-row";
@@ -19,7 +20,7 @@ async function Sales({ storeId, month }: { storeId: string; month: string }) {
   const start = DateTime.parse(`${month}-01`).startOfMonth();
   const end = start.addMonths(1);
   const [orders, summary] = await Promise.all([
-    ctx.sales.list({ storeId, from: start.toISO(), to: end.toISO(), limit: LIST_LIMIT }),
+    ctx.sales.list({ storeId, statuses: SALE_STATUSES, from: start.toISO(), to: end.toISO(), limit: LIST_LIMIT }),
     ctx.sales.summary(storeId, start.toISO(), end.toISO()),
   ]);
   if (orders.length === 0)

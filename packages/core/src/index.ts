@@ -15,7 +15,8 @@ export type { AuthDirectory } from "./application/ports/AuthDirectory";
 export type { StoreRepository, CreateStoreInput, UpdateStoreInput } from "./application/ports/StoreRepository";
 export type { CatalogRepository, SaveProductInput, VariantInput } from "./application/ports/CatalogRepository";
 export type { CustomerAccount, CustomerRepository, InvitePreview, SaveCustomerInput } from "./application/ports/CustomerRepository";
-export type { SalesRepository, SalesSummary, RegisterSaleInput, ListOrdersFilter } from "./application/ports/SalesRepository";
+export type { SalesRepository, SalesSummary, RegisterSaleInput, ListOrdersFilter, PlaceOrderInput, ReviewOrderInput } from "./application/ports/SalesRepository";
+export { PlaceOrder, ReviewOrder, MAX_ORDER_QUANTITY, MAX_ORDER_DAYS_AHEAD } from "./application/use-cases/CustomerOrders";
 export { SyncUserFromAuth, type AuthUserEvent } from "./application/use-cases/SyncUserFromAuth";
 export { EnsureUserFromAuth } from "./application/use-cases/EnsureUserFromAuth";
 export { BecomeStoreOwner, type CreateStoreCommand } from "./application/use-cases/BecomeStoreOwner";
@@ -57,11 +58,13 @@ export type {
   OutboxRepository,
   InvoiceNotificationContext,
   NotificationContextLoader,
+  OrderNotificationContext,
+  OrderNotificationContextLoader,
   EmailMessage,
   EmailSender,
 } from "./application/ports/Notifications";
 export { ManageInvoices, ReportPayment, ManageCash, RECEIPT_TYPES, RECEIPT_MAX_BYTES, type ReceiptFile } from "./application/use-cases/Invoicing";
-export { ProcessOutbox, buildEmails } from "./application/use-cases/ProcessOutbox";
+export { ProcessOutbox, buildEmails, buildOrderEmails, NotifyOrder } from "./application/use-cases/ProcessOutbox";
 export {
   validateReceipt,
   sanitizeExtracted,
@@ -88,3 +91,20 @@ export type {
   SavedReceiptValidation,
 } from "./application/ports/ReceiptValidation";
 export { ValidateReceipt, type ValidateReceiptOutcome } from "./application/use-cases/ValidateReceipt";
+export {
+  CUISINES,
+  BRAND_COLORS,
+  WEEKDAYS,
+  isCuisine,
+  parseOpeningHours,
+  isOpenAt,
+  describeOpeningHours,
+  menuSections,
+  type CuisineId,
+  type OpeningHours,
+  type StorefrontStore,
+  type StorefrontPage,
+  type StorefrontProduct,
+  type StorefrontVariant,
+} from "./domain/storefront/Storefront";
+export type { StorefrontRepository, StorefrontSearch } from "./application/ports/StorefrontRepository";

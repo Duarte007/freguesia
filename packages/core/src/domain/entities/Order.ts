@@ -19,6 +19,10 @@ export interface Order {
   /** Set once the sale is part of an invoice (it can no longer be cancelled). */
   invoiceId: string | null;
   orderedAt: string;
+  /** Date the customer wants it (`YYYY-MM-DD`), for orders placed through the app. */
+  requestedFor: string | null;
+  /** Why the store rejected (or the customer cancelled) the order. */
+  rejectionReason: string | null;
   notes: string | null;
   subtotalCents: number;
   discountCents: number;

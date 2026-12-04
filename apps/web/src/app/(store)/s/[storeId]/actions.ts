@@ -198,6 +198,14 @@ const storeSchema = z.object({
   defaultPaymentTermDays: z.coerce.number().int().min(0, "Prazo entre 0 e 365 dias.").max(365, "Prazo entre 0 e 365 dias."),
   defaultDeliveryFee: z.string().trim().optional(),
   autoConfirmReceipts: z.literal("on").optional(),
+  acceptsCustomerOrders: z.literal("on").optional(),
+  brandColor: z
+    .string()
+    .regex(/^(#[0-9a-fA-F]{6})?$/, "Cor inválida.")
+    .optional()
+    .transform((v) => v || null),
+  opensAt: z.string().regex(/^(\d{2}:\d{2})?$/).optional(),
+  closesAt: z.string().regex(/^(\d{2}:\d{2})?$/).optional(),
 });
 
 export async function updateStoreAction(storeId: string, _: ActionState, form: FormData): Promise<ActionState> {
@@ -205,9 +213,18 @@ export async function updateStoreAction(storeId: string, _: ActionState, form: F
     const { ctx } = await storeCtx(storeId);
     const parsed = storeSchema.safeParse(Object.fromEntries(form));
     if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
-    const { defaultDeliveryFee, autoConfirmReceipts, ...d } = parsed.data;
+    const { defaultDeliveryFee, autoConfirmReceipts, acceptsCustomerOrders, opensAt, closesAt, ...d } = parsed.data;
+    // multi-value fields (checkbox groups)
+    const cuisineTags = form.getAll("cuisineTags").map(String).slice(0, 10);
+    const days = form.getAll("openDays").map(Number);
+    if (days.length > 0 && (!opensAt || !closesAt || opensAt === closesAt)) {
+      return { error: "Informe o horário de abrir e de fechar (diferentes)." };
+    }
     await useCases.updateStoreSettings(ctx).execute(storeId, {
       ...d,
+      cuisineTags,
+      openingHours: days.length > 0 ? { days, open: opensAt!, close: closesAt! } : null,
+      acceptsCustomerOrders: acceptsCustomerOrders === "on",
       defaultDeliveryFeeCents: parseMoneyInput(defaultDeliveryFee) ?? 0,
       autoConfirmReceipts: autoConfirmReceipts === "on",
     });

@@ -44,3 +44,24 @@ export interface EmailMessage {
 export interface EmailSender {
   send(message: EmailMessage): Promise<void>;
 }
+
+/** Everything a notification about an app order needs (loaded with the service role). */
+export interface OrderNotificationContext {
+  storeName: string;
+  ownerEmail: string | null;
+  customerName: string;
+  /** null when the customer has no email or turned email off. */
+  customerEmail: string | null;
+  totalCents: number;
+  /** "2× Marmita P, 1× Suco" */
+  itemsSummary: string;
+  requestedFor: string | null;
+  notes: string | null;
+  rejectionReason: string | null;
+  customerOrdersUrl: string;
+  ownerOrdersUrl: string;
+}
+
+export interface OrderNotificationContextLoader {
+  load(orderId: string): Promise<OrderNotificationContext | null>;
+}

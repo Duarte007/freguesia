@@ -55,6 +55,9 @@ export class InMemoryStores implements StoreRepository {
     const store: Store = {
       ...input,
       id: `s-${this.rows.length + 1}`,
+      cuisineTags: [],
+      brandColor: null,
+      openingHours: null,
       pixKeyType: null,
       pixKey: null,
       pixReceiverName: null,
@@ -149,5 +152,13 @@ export class FakeSales implements SalesRepository {
   }
   async summary() {
     return { confirmedOrders: 0, totalCents: 0 };
+  }
+  async placeOrder() {
+    return "o-2";
+  }
+  async reviewOrder() {}
+  async cancelMyOrder() {}
+  async countPending() {
+    return 0;
   }
 }

@@ -6,10 +6,11 @@ import { requireStore } from "@/server/auth";
 export const metadata = { title: "Mais" };
 
 const STORE_LINKS = [
+  { href: "/orders", title: "Pedidos do app", text: "Aceitar ou recusar pedidos dos clientes" },
   { href: "/sales", title: "Vendas", text: "Todas as vendas, por mês" },
   { href: "/menu", title: "Cardápio", text: "Produtos, tamanhos e preços" },
   { href: "/cash", title: "Caixa", text: "Entradas, despesas e resultado do mês" },
-  { href: "/settings", title: "Ajustes da loja", text: "Dados da loja, Pix e prazos" },
+  { href: "/settings", title: "Ajustes da loja", text: "Dados da loja, vitrine, Pix e prazos" },
 ];
 
 function LinkList({ links }: { links: { href: string; title: string; text: string }[] }) {
@@ -32,7 +33,7 @@ function LinkList({ links }: { links: { href: string; title: string; text: strin
 
 async function Links({ params }: { params: Promise<{ storeId: string }> }) {
   const { storeId } = await params;
-  const { ctx, readOnly } = await requireStore(storeId);
+  const { ctx, store, readOnly } = await requireStore(storeId);
   const stores = readOnly ? [] : await ctx.stores.listMine();
   const account = [
     ...(stores.length > 1 ? [{ href: "/s", title: "Trocar de loja", text: `Você tem ${stores.length} lojas` }] : []),
@@ -40,7 +41,16 @@ async function Links({ params }: { params: Promise<{ storeId: string }> }) {
   ];
   return (
     <>
-      <LinkList links={STORE_LINKS.map((l) => ({ ...l, href: `/s/${storeId}${l.href}` }))} />
+      <LinkList
+        links={[
+          ...STORE_LINKS.map((l) => ({ ...l, href: `/s/${storeId}${l.href}` })),
+          {
+            href: `/stores/${store.slug}`,
+            title: "Ver minha página",
+            text: store.visibility === "public" ? "Como a loja aparece na vitrine" : "Só seus clientes veem",
+          },
+        ]}
+      />
       {readOnly ? null : (
         <section className="grid gap-2">
           <h2 className="text-sm font-medium text-muted">Sua conta</h2>

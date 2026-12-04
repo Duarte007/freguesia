@@ -1,3 +1,4 @@
+import { SALE_STATUSES } from "@/lib/orders";
 import { UserButton } from "@clerk/nextjs";
 import { invoiceBalanceCents } from "@freguesia/core";
 import Link from "next/link";
@@ -22,7 +23,7 @@ async function MyPurchases() {
     Promise.all(
       accounts.map(async (account) => {
         const [orders, invoices] = await Promise.all([
-          ctx.sales.list({ storeCustomerId: account.storeCustomerId, limit: 50 }),
+          ctx.sales.list({ storeCustomerId: account.storeCustomerId, statuses: SALE_STATUSES, limit: 50 }),
           ctx.invoices.list({ storeCustomerId: account.storeCustomerId, limit: 6 }),
         ]);
         return { account, orders, invoices: invoices.filter((i) => i.status !== "cancelled") };

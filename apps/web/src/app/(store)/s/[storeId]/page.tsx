@@ -1,3 +1,4 @@
+import { SALE_STATUSES } from "@/lib/orders";
 import { DateTime } from "@freguesia/core";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -12,13 +13,14 @@ export const metadata = { title: "Início" };
 async function Dashboard({ storeId }: { storeId: string }) {
   const { ctx, store } = await requireStore(storeId);
   const now = DateTime.now();
-  const [recent, month, today, balances, customers, products] = await Promise.all([
-    ctx.sales.list({ storeId, limit: 5 }),
+  const [recent, month, today, balances, customers, products, pendingOrders] = await Promise.all([
+    ctx.sales.list({ storeId, statuses: SALE_STATUSES, limit: 5 }),
     ctx.sales.summary(storeId, now.startOfMonth().toISO(), now.addMonths(1).startOfMonth().toISO()),
     ctx.sales.summary(storeId, now.startOfDay().toISO(), now.addDays(1).startOfDay().toISO()),
     ctx.customers.balances(storeId),
     ctx.customers.list(storeId),
     ctx.catalog.listProducts(storeId),
+    ctx.sales.countPending(storeId),
   ]);
   const owedOf = (b: (typeof balances)[number]) => b.unbilledCents + b.invoicedOpenCents;
   const owed = balances.reduce((a, b) => a + owedOf(b), 0);
@@ -63,6 +65,18 @@ async function Dashboard({ storeId }: { storeId: string }) {
             <li>3. Anote a primeira venda</li>
           </ol>
         </Card>
+      ) : null}
+
+      {pendingOrders > 0 ? (
+        <Link
+          href={`/s/${storeId}/orders`}
+          className="flex items-center justify-between gap-3 rounded-2xl border border-brand/30 bg-brand-soft px-4 py-3"
+        >
+          <span className="font-medium">
+            {pendingOrders === 1 ? "1 pedido pelo app esperando você" : `${pendingOrders} pedidos pelo app esperando você`}
+          </span>
+          <span className="text-sm font-medium text-brand">Ver</span>
+        </Link>
       ) : null}
 
       <LinkButton href={`/s/${storeId}/sell`} size="lg">
