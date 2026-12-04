@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { requireArea } from "@/server/auth";
 import { StoreForm } from "./store-form";
+import { BackLink } from "@/components/ui/back-link";
 
 export const metadata = { title: "Quero vender" };
 
@@ -28,9 +29,7 @@ export default function Page() {
   return (
     <main className="mx-auto grid max-w-md gap-6 px-4 py-8">
       <header className="grid gap-2">
-        <Link href="/" className="text-sm text-muted">
-          ← Freguesia
-        </Link>
+        <BackLink href="/">Freguesia</BackLink>
         <h1 className="text-3xl font-semibold tracking-tight">Quero vender</h1>
         <p className="text-muted">
           Cadastre sua loja em um minuto. CPF/CNPJ não é obrigatório agora. Depois você monta o cardápio e começa a anotar as

@@ -6,6 +6,7 @@ import { Field, FormMessage, Input, Select } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { useFormAction } from "@/lib/use-form-action";
 import { cancelInvoiceAction, registerPaymentAction, reviewPaymentAction } from "../actions";
+import { FileInput } from "@/components/ui/file-input";
 
 export function ReviewPayment({ storeId, invoiceId, paymentId }: { storeId: string; invoiceId: string; paymentId: string }) {
   const confirm = useFormAction(reviewPaymentAction.bind(null, storeId, invoiceId, paymentId, true));
@@ -65,7 +66,7 @@ export function RegisterPayment({ storeId, invoiceId, balance, today }: { storeI
           <Input name="note" maxLength={200} placeholder="Opcional" />
         </Field>
         <Field label="Comprovante" hint="Opcional. Foto ou PDF até 4 MB.">
-          <Input name="receipt" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" className="py-2" />
+          <FileInput name="receipt" accept="image/jpeg,image/png,image/webp,application/pdf" />
         </Field>
         <SubmitButton pending={pending}>Registrar pagamento</SubmitButton>
         <FormMessage state={state} />

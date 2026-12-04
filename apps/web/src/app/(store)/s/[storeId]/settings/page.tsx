@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { PageHeader } from "@/components/ui/card";
+import { BackLink } from "@/components/ui/back-link";
 import { requireStore } from "@/server/auth";
 import { SettingsForm } from "./settings-form";
 
@@ -14,6 +15,7 @@ async function PageBody({ params }: PageProps<"/s/[storeId]/settings">) {
   const { storeId } = await params;
   return (
     <div className="grid gap-4">
+      <BackLink href={`/s/${storeId}/more`}>Mais</BackLink>
       <PageHeader title="Ajustes da loja" subtitle="Dados da loja, Pix e valores padrão das vendas." />
       <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-foreground/5" />}>
         <Settings storeId={storeId} />

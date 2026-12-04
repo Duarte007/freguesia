@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { Suspense } from "react";
 import { PageHeader } from "@/components/ui/card";
 import { requireStore } from "@/server/auth";
 import { CustomerForm } from "../customer-form";
+import { BackLink } from "@/components/ui/back-link";
 
 export const metadata = { title: "Novo cliente" };
 
@@ -16,7 +16,7 @@ async function PageBody({ params, searchParams }: PageProps<"/s/[storeId]/custom
   const next = (await searchParams).next;
   return (
     <div className="grid gap-5">
-      <Link href={`/s/${storeId}/customers`} className="text-sm text-muted">← Clientes</Link>
+      <BackLink href={`/s/${storeId}/customers`}>Clientes</BackLink>
       <PageHeader title="Novo cliente" />
       <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-foreground/5" />}>
         <Form storeId={storeId} next={typeof next === "string" ? next : undefined} />

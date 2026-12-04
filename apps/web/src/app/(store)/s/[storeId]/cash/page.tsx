@@ -1,9 +1,10 @@
 import { DateTime } from "@freguesia/core";
-import Link from "next/link";
 import { Suspense } from "react";
 import { Card, EmptyState, PageHeader } from "@/components/ui/card";
 import { brl, dateBr } from "@/lib/format";
-import { CASH_CATEGORY, MONTH_RE, monthLabel, shiftMonth } from "@/lib/invoice";
+import { BackLink } from "@/components/ui/back-link";
+import { MonthNav } from "@/components/ui/month-nav";
+import { CASH_CATEGORY, MONTH_RE, shiftMonth } from "@/lib/invoice";
 import { requireStore } from "@/server/auth";
 import { AddCashEntry, RemoveCashEntry } from "./cash-forms";
 
@@ -20,21 +21,10 @@ async function Cash({ storeId, monthParam }: { storeId: string; monthParam: stri
 
   return (
     <div className="grid gap-5">
+      <BackLink href={`/s/${storeId}/more`}>Mais</BackLink>
       <PageHeader title="Caixa" subtitle="Dinheiro que entrou e saiu da loja." />
 
-      <nav className="flex items-center justify-between" aria-label="Mês">
-        <Link href={`?month=${shiftMonth(month, -1)}`} className="px-2 py-1 text-brand" aria-label="Mês anterior">
-          ←
-        </Link>
-        <span className="font-medium first-letter:uppercase">{monthLabel(month)}</span>
-        {month < current ? (
-          <Link href={`?month=${shiftMonth(month, 1)}`} className="px-2 py-1 text-brand" aria-label="Próximo mês">
-            →
-          </Link>
-        ) : (
-          <span className="px-2 py-1 text-muted/40">→</span>
-        )}
-      </nav>
+      <MonthNav month={month} max={current} />
 
       <section className="grid grid-cols-3 gap-2">
         <Card className="p-3">
@@ -70,7 +60,7 @@ async function Cash({ storeId, monthParam }: { storeId: string; monthParam: stri
                 </div>
                 <div className="grid justify-items-end gap-1">
                   <span className={`font-semibold ${e.kind === "in" ? "text-success" : "text-danger"}`}>
-                    {e.kind === "in" ? "+" : "−"} {brl(e.amountCents)}
+                    {e.kind === "in" ? `+${brl(e.amountCents)}` : brl(-e.amountCents)}
                   </span>
                   {e.paymentId ? null : <RemoveCashEntry storeId={storeId} entryId={e.id} />}
                 </div>

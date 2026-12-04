@@ -1,6 +1,5 @@
 import { DateTime, acceptsPayment, buildPixPayload, invoiceBalanceCents } from "@freguesia/core";
-import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import QRCode from "qrcode";
 import { Suspense } from "react";
 import { Badge, Card } from "@/components/ui/card";
@@ -9,6 +8,7 @@ import { INVOICE_STATUS, PAYMENT_METHOD, PAYMENT_STATUS, monthLabel } from "@/li
 import { requireArea } from "@/server/auth";
 import { receipts } from "@/server/container";
 import { CopyPix, ReportPayment } from "./report-payment";
+import { BackLink } from "@/components/ui/back-link";
 
 export const metadata = { title: "Fatura" };
 
@@ -28,6 +28,10 @@ async function Detail({ invoiceId }: { invoiceId: string }) {
   // RLS: a customer only finds their own invoices
   const invoice = await ctx.invoices.findById(invoiceId);
   if (!invoice) notFound();
+  // Store staff (and the super admin) can read the invoice too, but this is the customer's screen:
+  // anyone who isn't the invoice's customer goes to the store view of it.
+  const accounts = await ctx.customers.myAccounts();
+  if (!accounts.some((a) => a.storeCustomerId === invoice.storeCustomerId)) redirect(`/s/${invoice.storeId}/invoices/${invoiceId}`);
   const [orders, payments, info] = await Promise.all([
     ctx.sales.list({ invoiceId, limit: 500 }),
     ctx.invoices.payments(invoiceId),
@@ -185,9 +189,7 @@ async function PageBody({ params }: PageProps<"/c/invoices/[invoiceId]">) {
 export default function Page(props: PageProps<"/c/invoices/[invoiceId]">) {
   return (
     <main className="mx-auto grid max-w-xl gap-5 px-4 py-6">
-      <Link href="/c" className="text-sm text-muted">
-        ← Minhas compras
-      </Link>
+      <BackLink href="/c">Minhas compras</BackLink>
       <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-foreground/5" />}>
         <PageBody {...props} />
       </Suspense>

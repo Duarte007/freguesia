@@ -1,9 +1,9 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PageHeader } from "@/components/ui/card";
 import { requireStore } from "@/server/auth";
 import { ProductForm } from "../product-form";
+import { BackLink } from "@/components/ui/back-link";
 
 export const metadata = { title: "Editar produto" };
 
@@ -18,7 +18,7 @@ async function PageBody({ params }: PageProps<"/s/[storeId]/menu/[productId]">) 
   const { storeId, productId } = await params;
   return (
     <div className="grid gap-5">
-      <Link href={`/s/${storeId}/menu`} className="text-sm text-muted">← Cardápio</Link>
+      <BackLink href={`/s/${storeId}/menu`}>Cardápio</BackLink>
       <PageHeader title="Editar produto" />
       <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-foreground/5" />}>
         <Form storeId={storeId} productId={productId} />

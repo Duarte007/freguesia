@@ -1,5 +1,4 @@
 import { DateTime, acceptsPayment, invoiceBalanceCents, type Payment } from "@freguesia/core";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { OrderRow } from "@/components/store/order-row";
@@ -11,6 +10,7 @@ import { requireStore } from "@/server/auth";
 import { receipts } from "@/server/container";
 import { appUrl } from "@/server/env";
 import { CancelInvoice, RegisterPayment, ReviewPayment } from "./payment-forms";
+import { BackLink } from "@/components/ui/back-link";
 
 export const metadata = { title: "Fatura" };
 
@@ -180,9 +180,7 @@ async function PageBody({ params }: PageProps<"/s/[storeId]/invoices/[invoiceId]
   if (!/^[0-9a-f-]{36}$/i.test(invoiceId)) notFound();
   return (
     <div className="grid gap-5">
-      <Link href={`/s/${storeId}/invoices`} className="text-sm text-muted">
-        ← Faturas
-      </Link>
+      <BackLink href={`/s/${storeId}/invoices`}>Faturas</BackLink>
       <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-foreground/5" />}>
         <Detail storeId={storeId} invoiceId={invoiceId} />
       </Suspense>

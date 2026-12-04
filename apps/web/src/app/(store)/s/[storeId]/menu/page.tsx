@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { LinkButton } from "@/components/ui/button";
 import { Badge, Card, EmptyState, PageHeader } from "@/components/ui/card";
 import { brl } from "@/lib/format";
+import { BackLink } from "@/components/ui/back-link";
 import { requireStore } from "@/server/auth";
 import { ToggleActive } from "./toggle-active";
 
@@ -60,6 +61,7 @@ async function PageBody({ params }: PageProps<"/s/[storeId]/menu">) {
   const { storeId } = await params;
   return (
     <div className="grid gap-5">
+      <BackLink href={`/s/${storeId}/more`}>Mais</BackLink>
       <PageHeader title="Cardápio" action={<LinkButton href={`/s/${storeId}/menu/new`} size="sm">+ Produto</LinkButton>} />
       <Suspense fallback={<div className="h-64 animate-pulse rounded-2xl bg-foreground/5" />}>
         <Catalog storeId={storeId} />

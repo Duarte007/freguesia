@@ -1,30 +1,53 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { Card, PageHeader } from "@/components/ui/card";
+import { requireStore } from "@/server/auth";
 
 export const metadata = { title: "Mais" };
 
-const LINKS = [
+const STORE_LINKS = [
   { href: "/sales", title: "Vendas", text: "Todas as vendas, por mês" },
   { href: "/menu", title: "Cardápio", text: "Produtos, tamanhos e preços" },
   { href: "/cash", title: "Caixa", text: "Entradas, despesas e resultado do mês" },
   { href: "/settings", title: "Ajustes da loja", text: "Dados da loja, Pix e prazos" },
 ];
 
-async function Links({ params }: { params: Promise<{ storeId: string }> }) {
-  const { storeId } = await params;
+function LinkList({ links }: { links: { href: string; title: string; text: string }[] }) {
   return (
     <Card className="divide-y divide-border p-0">
-      {LINKS.map((l) => (
-        <Link key={l.href} href={`/s/${storeId}${l.href}`} className="flex items-center justify-between px-4 py-3">
+      {links.map((l) => (
+        <Link key={l.href} href={l.href} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-brand-soft/50">
           <div>
             <p className="font-medium">{l.title}</p>
             <p className="text-sm text-muted">{l.text}</p>
           </div>
-          <span className="text-muted">→</span>
+          <svg viewBox="0 0 24 24" className="size-5 shrink-0 text-muted" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M9 18l6-6-6-6" />
+          </svg>
         </Link>
       ))}
     </Card>
+  );
+}
+
+async function Links({ params }: { params: Promise<{ storeId: string }> }) {
+  const { storeId } = await params;
+  const { ctx, readOnly } = await requireStore(storeId);
+  const stores = readOnly ? [] : await ctx.stores.listMine();
+  const account = [
+    ...(stores.length > 1 ? [{ href: "/s", title: "Trocar de loja", text: `Você tem ${stores.length} lojas` }] : []),
+    { href: "/c", title: "Minhas compras", text: "O que você comprou fiado em outras lojas" },
+  ];
+  return (
+    <>
+      <LinkList links={STORE_LINKS.map((l) => ({ ...l, href: `/s/${storeId}${l.href}` }))} />
+      {readOnly ? null : (
+        <section className="grid gap-2">
+          <h2 className="text-sm font-medium text-muted">Sua conta</h2>
+          <LinkList links={account} />
+        </section>
+      )}
+    </>
   );
 }
 

@@ -29,6 +29,8 @@ export interface UpdateStoreInput {
 export interface StoreRepository {
   /** Stores the current user is a member of. */
   listMine(): Promise<Store[]>;
+  /** Every store the current user may read (RLS decides): for the super admin, all stores. Newest first. */
+  listReadable(limit: number): Promise<Store[]>;
   findById(id: string): Promise<Store | null>;
   isSlugTaken(slug: string): Promise<boolean>;
   create(input: CreateStoreInput): Promise<Store>;
