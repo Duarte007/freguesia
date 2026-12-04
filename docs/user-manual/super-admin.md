@@ -22,7 +22,15 @@ Abra `/admin`. Por enquanto ela só confirma o perfil ("Perfil: super_admin"). C
 
 ![Página do super admin](../images/phase-1/70-admin-home.png)
 
-## Limitações conhecidas da fase 1
+## Ver uma loja (somente leitura)
 
-- O super admin vê todas as lojas no banco (as regras de acesso permitem), mas **ainda não abre as telas de uma loja no app**: `/s/<loja>` mostra "Página não encontrada". Fica para a fase 5, junto com a impersonation.
-- Ainda não há tela para trocar o papel de um usuário nem para suspender uma loja.
+O super admin pode abrir qualquer loja pelo endereço `/s/<id da loja>` para dar suporte. O topo mostra **Visão do admin · somente leitura**: dá para navegar por Início, Vendas, Clientes, Cardápio e Ajustes, mas nada pode ser salvo. Se tentar, o app avisa "Modo de visualização do admin: alterações não são permitidas.".
+
+| Loja vista pelo admin | Alteração bloqueada |
+|---|---|
+| ![Visão do admin](../images/phase-1/71-admin-sees-store.png) | ![Alteração bloqueada](../images/phase-1/72-admin-write-blocked.png) |
+
+## Limitações conhecidas
+
+- Ainda não há lista de lojas no `/admin`: é preciso saber o id da loja.
+- Ainda não há tela para trocar o papel de um usuário nem para suspender uma loja (fase 5).

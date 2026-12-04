@@ -1,5 +1,5 @@
 import "server-only";
-import { canAccessArea, type AppArea, type Store } from "@freguesia/core";
+import { canAccessArea, DomainError, type AppArea, type Store } from "@freguesia/core";
 import { notFound, redirect } from "next/navigation";
 import { appContext, type AppContext } from "./container";
 
@@ -14,12 +14,27 @@ export async function requireArea(area: AppArea): Promise<AppContext> {
   return ctx;
 }
 
-/** Requires store membership (RLS only returns the store to members or super admins). */
-export async function requireStore(storeId: string): Promise<{ ctx: AppContext; store: Store }> {
+/**
+ * Requires store membership. A super admin who is not a member can open any store in read-only
+ * mode (support): RLS lets them read every store, and `readOnly` blocks writes in Server Actions.
+ */
+export async function requireStore(storeId: string): Promise<{ ctx: AppContext; store: Store; readOnly: boolean }> {
   const ctx = await requireArea("store");
   const mine = await ctx.stores.listMine();
-  const store = mine.find((s) => s.id === storeId);
-  if (!store) notFound();
+  const own = mine.find((s) => s.id === storeId);
+  if (own) return { ctx, store: own, readOnly: false };
+  if (ctx.user.platformRole === "super_admin") {
+    const store = await ctx.stores.findById(storeId);
+    if (store) return { ctx, store, readOnly: true };
+  }
+  notFound();
+}
+
+/** Like requireStore, for writes: blocks impersonation and the super admin's read-only view. */
+export async function requireStoreForWrite(storeId: string): Promise<{ ctx: AppContext; store: Store }> {
+  const { ctx, store, readOnly } = await requireStore(storeId);
+  assertNotImpersonating(ctx);
+  if (readOnly) throw new DomainError("forbidden", "Modo de visualização do admin: alterações não são permitidas.");
   return { ctx, store };
 }
 

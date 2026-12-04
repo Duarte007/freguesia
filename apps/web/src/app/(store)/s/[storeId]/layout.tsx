@@ -6,7 +6,14 @@ import { requireStore } from "@/server/auth";
 
 async function StoreName({ params }: { params: Promise<{ storeId: string }> }) {
   const { storeId } = await params;
-  const { store } = await requireStore(storeId);
+  const { store, readOnly } = await requireStore(storeId);
+  if (readOnly)
+    return (
+      <div className="min-w-0">
+        <p className="truncate font-semibold">{store.name}</p>
+        <p className="text-xs font-medium text-amber-700">Visão do admin · somente leitura</p>
+      </div>
+    );
   return (
     <Link href={`/s/${store.id}/settings`} className="min-w-0">
       <p className="truncate font-semibold">{store.name}</p>
