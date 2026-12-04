@@ -8,9 +8,9 @@ import { centsToInput, phoneBr } from "@/lib/format";
 import { updateStoreAction } from "../actions";
 
 export function SettingsForm({ store }: { store: Store }) {
-  const { state, onSubmit, pending } = useFormAction(updateStoreAction.bind(null, store.id));
+  const { state, action, onSubmit, pending } = useFormAction(updateStoreAction.bind(null, store.id));
   return (
-    <form onSubmit={onSubmit} className="grid gap-5">
+    <form action={action} onSubmit={onSubmit} className="grid gap-5">
       <Card className="grid gap-4">
         <h2 className="font-semibold">Loja</h2>
         <Field label="Nome">

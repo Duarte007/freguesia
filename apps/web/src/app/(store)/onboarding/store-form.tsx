@@ -7,14 +7,14 @@ import { useFormAction } from "@/lib/use-form-action";
 import { createStoreAction } from "./actions";
 
 export function StoreForm() {
-  const { state, onSubmit, pending } = useFormAction(createStoreAction);
+  const { state, action, onSubmit, pending } = useFormAction(createStoreAction);
   const [name, setName] = useState("");
   const [slug, setSlug] = useState("");
   const [slugTouched, setSlugTouched] = useState(false);
   const shownSlug = slugTouched ? slug : slugify(name);
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-4">
+    <form action={action} onSubmit={onSubmit} className="grid gap-4">
       <Field label="Nome da loja">
         <Input name="name" required autoFocus placeholder="Ex.: Marmitas da Tia Ana" value={name} onChange={(e) => setName(e.target.value)} />
       </Field>

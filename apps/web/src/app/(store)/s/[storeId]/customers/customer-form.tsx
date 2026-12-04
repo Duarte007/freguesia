@@ -7,9 +7,9 @@ import { phoneBr } from "@/lib/format";
 import { saveCustomerAction } from "../actions";
 
 export function CustomerForm({ storeId, customer, next, defaultTerm }: { storeId: string; customer?: StoreCustomer; next?: string; defaultTerm: number }) {
-  const { state, onSubmit, pending } = useFormAction(saveCustomerAction.bind(null, storeId));
+  const { state, action, onSubmit, pending } = useFormAction(saveCustomerAction.bind(null, storeId));
   return (
-    <form onSubmit={onSubmit} className="grid gap-4">
+    <form action={action} onSubmit={onSubmit} className="grid gap-4">
       <input type="hidden" name="id" value={customer?.id ?? ""} />
       <input type="hidden" name="next" value={next ?? ""} />
       <Field label="Nome">
