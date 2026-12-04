@@ -28,15 +28,18 @@ async function Detail({ invoiceId }: { invoiceId: string }) {
   // RLS: a customer only finds their own invoices
   const invoice = await ctx.invoices.findById(invoiceId);
   if (!invoice) notFound();
-  // Store staff (and the super admin) can read the invoice too, but this is the customer's screen:
-  // anyone who isn't the invoice's customer goes to the store view of it.
-  const accounts = await ctx.customers.myAccounts();
-  if (!accounts.some((a) => a.storeCustomerId === invoice.storeCustomerId)) redirect(`/s/${invoice.storeId}/invoices/${invoiceId}`);
-  const [orders, payments, info] = await Promise.all([
+  const [orders, payments, info, accounts, myStores] = await Promise.all([
     ctx.sales.list({ invoiceId, limit: 500 }),
     ctx.invoices.payments(invoiceId),
     ctx.invoices.paymentInfo(invoiceId),
+    ctx.customers.myAccounts(),
+    ctx.user.platformRole === "customer" ? Promise.resolve([]) : ctx.stores.listMine(),
   ]);
+  // Store staff and the super admin can read the invoice too, but this is the customer's screen:
+  // send them to the store view of it. Only them: a customer whose store was deleted keeps this page.
+  const isCustomer = accounts.some((a) => a.storeCustomerId === invoice.storeCustomerId);
+  const isStaff = ctx.user.platformRole === "super_admin" || myStores.some((s) => s.id === invoice.storeId);
+  if (!isCustomer && isStaff) redirect(`/s/${invoice.storeId}/invoices/${invoiceId}`);
   const storage = receipts();
   const paymentsWithUrls = await Promise.all(
     payments.map(async (p) => ({ ...p, receiptUrl: p.receiptPath ? await storage.signedUrl(p.receiptPath) : null })),

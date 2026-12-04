@@ -14,7 +14,9 @@ async function Stores() {
   if (stores.length === 0) return <EmptyState title="Nenhuma loja cadastrada ainda" />;
   return (
     <section className="grid gap-2">
-      <h2 className="font-semibold">Lojas ({stores.length})</h2>
+      <h2 className="font-semibold">
+        Lojas ({stores.length === STORE_LIMIT ? `${STORE_LIMIT} mais recentes` : stores.length})
+      </h2>
       <p className="text-sm text-muted">Abrir uma loja mostra tudo o que a dona vê, só para leitura.</p>
       <Card className="divide-y divide-border p-0">
         {stores.map((s) => (
