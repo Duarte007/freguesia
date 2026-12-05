@@ -7,10 +7,11 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { useFormAction } from "@/lib/use-form-action";
 import { cancelInvoiceAction, registerPaymentAction, reviewPaymentAction } from "../actions";
 import { FileInput } from "@/components/ui/file-input";
+import { DateInput } from "@/components/ui/date-input";
 
 export function ReviewPayment({ storeId, invoiceId, paymentId }: { storeId: string; invoiceId: string; paymentId: string }) {
-  const confirm = useFormAction(reviewPaymentAction.bind(null, storeId, invoiceId, paymentId, true));
-  const reject = useFormAction(reviewPaymentAction.bind(null, storeId, invoiceId, paymentId, false));
+  const confirm = useFormAction(reviewPaymentAction.bind(null, storeId, invoiceId, paymentId, true), { flash: true });
+  const reject = useFormAction(reviewPaymentAction.bind(null, storeId, invoiceId, paymentId, false), { flash: true });
   return (
     <div className="grid gap-2">
       <form action={confirm.action} onSubmit={confirm.onSubmit}>
@@ -35,7 +36,7 @@ export function ReviewPayment({ storeId, invoiceId, paymentId }: { storeId: stri
 }
 
 export function RegisterPayment({ storeId, invoiceId, balance, today }: { storeId: string; invoiceId: string; balance: string; today: string }) {
-  const { state, action, onSubmit, pending } = useFormAction(registerPaymentAction.bind(null, storeId, invoiceId));
+  const { state, action, onSubmit, pending } = useFormAction(registerPaymentAction.bind(null, storeId, invoiceId), { flash: true });
   const ref = useRef<HTMLFormElement>(null);
   useEffect(() => {
     if (state?.ok) ref.current?.reset();
@@ -52,7 +53,7 @@ export function RegisterPayment({ storeId, invoiceId, balance, today }: { storeI
             <Input name="amount" inputMode="decimal" defaultValue={balance} required />
           </Field>
           <Field label="Data">
-            <Input name="paidOn" type="date" defaultValue={today} max={today} required />
+            <DateInput name="paidOn" defaultValue={today} max={today} required />
           </Field>
         </div>
         <Field label="Forma">
@@ -76,7 +77,7 @@ export function RegisterPayment({ storeId, invoiceId, balance, today }: { storeI
 }
 
 export function CancelInvoice({ storeId, invoiceId }: { storeId: string; invoiceId: string }) {
-  const { state, action, onSubmit, pending } = useFormAction(cancelInvoiceAction.bind(null, storeId, invoiceId));
+  const { state, action, onSubmit, pending } = useFormAction(cancelInvoiceAction.bind(null, storeId, invoiceId), { flash: true });
   return (
     <details className="rounded-2xl border border-border px-4 py-3">
       <summary className="cursor-pointer text-sm text-danger">Cancelar fatura</summary>

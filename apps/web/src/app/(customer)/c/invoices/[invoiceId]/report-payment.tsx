@@ -7,9 +7,10 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { useFormAction } from "@/lib/use-form-action";
 import { reportPaymentAction } from "./actions";
 import { FileInput } from "@/components/ui/file-input";
+import { DateInput } from "@/components/ui/date-input";
 
 export function ReportPayment({ invoiceId, balance, today }: { invoiceId: string; balance: string; today: string }) {
-  const { state, action, onSubmit, pending } = useFormAction(reportPaymentAction.bind(null, invoiceId));
+  const { state, action, onSubmit, pending } = useFormAction(reportPaymentAction.bind(null, invoiceId), { flash: true });
   const ref = useRef<HTMLFormElement>(null);
   useEffect(() => {
     if (state?.ok) ref.current?.reset();
@@ -26,7 +27,7 @@ export function ReportPayment({ invoiceId, balance, today }: { invoiceId: string
             <Input name="amount" inputMode="decimal" defaultValue={balance} required />
           </Field>
           <Field label="Data do pagamento">
-            <Input name="paidOn" type="date" defaultValue={today} max={today} required />
+            <DateInput name="paidOn" defaultValue={today} max={today} required />
           </Field>
         </div>
         <Field label="Comprovante" hint="Foto ou PDF, até 4 MB.">

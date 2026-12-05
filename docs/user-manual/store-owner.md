@@ -194,7 +194,9 @@ Quando o cliente informa um pagamento, aparece o aviso **"1 pagamento informado 
 
 1. Abra o pagamento na fila (ou a fatura) e veja a **Conferência automática** e o **Ver comprovante**.
 2. Na dúvida, confira no seu banco se o dinheiro caiu.
-3. Toque em **Confirmar pagamento**. Se não caiu, toque em **Recusar…**, escreva o motivo (o cliente vê) e **Recusar pagamento**.
+3. Toque em **Confirmar pagamento**. Se não caiu, toque em **Recusar…**, escreva o motivo (o cliente vê) e **Recusar pagamento**. A confirmação aparece no topo da fatura.
+
+![Pagamento confirmado](../images/fixes/03-owner-flash.png)
 
 | Fila | Conferir | Paga |
 |---|---|---|

@@ -3,13 +3,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { Card, EmptyState } from "@/components/ui/card";
-import { Field, FormMessage, Input, Textarea } from "@/components/ui/field";
+import { Field, FormMessage, Textarea } from "@/components/ui/field";
 import { Button } from "@/components/ui/button";
 import { Stepper } from "@/components/storefront/stepper";
 import type { ActionState } from "@/lib/action-result";
 import { type CartLine, useCart } from "@/lib/cart";
 import { brl } from "@/lib/format";
 import { placeOrderAction } from "../../../actions";
+import { DateInput } from "@/components/ui/date-input";
 
 interface Props {
   storeId: string;
@@ -112,7 +113,7 @@ export function CheckoutForm({ storeId, slug, storeName, menu, deliveryFeeCents,
       </Card>
 
       <Field label="Para quando?" hint="Hoje é o quanto antes. Troque a data para agendar outro dia.">
-        <Input type="date" name="requestedFor" min={minDate} max={maxDate} defaultValue={minDate} />
+        <DateInput name="requestedFor" min={minDate} max={maxDate} defaultValue={minDate} />
       </Field>
       <Field label="Observação">
         <Textarea name="notes" rows={2} maxLength={500} placeholder="Ex.: sem cebola, entregar na portaria" />

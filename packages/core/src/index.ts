@@ -5,7 +5,7 @@ export * from "./domain/value-objects/PlatformRole";
 export { slugify, assertSlug } from "./domain/value-objects/Slug";
 export { normalizePhoneBr, formatPhoneBr } from "./domain/value-objects/Phone";
 export { priceOrder, type Discount, type OrderTotals, type PricedLine } from "./domain/services/OrderPricing";
-export type { User } from "./domain/entities/User";
+export { isProfileComplete, placeholderNames, type User } from "./domain/entities/User";
 export type { Store, StoreStatus, StoreVisibility, PixKeyType } from "./domain/entities/Store";
 export type { Product, ProductVariant, ProductCategory } from "./domain/entities/Catalog";
 export type { StoreCustomer, CustomerBalance } from "./domain/entities/StoreCustomer";
@@ -19,6 +19,7 @@ export type { SalesRepository, SalesSummary, RegisterSaleInput, ListOrdersFilter
 export { PlaceOrder, ReviewOrder, MAX_ORDER_QUANTITY, MAX_ORDER_DAYS_AHEAD } from "./application/use-cases/CustomerOrders";
 export { SyncUserFromAuth, type AuthUserEvent } from "./application/use-cases/SyncUserFromAuth";
 export { EnsureUserFromAuth } from "./application/use-cases/EnsureUserFromAuth";
+export { CompleteProfile, splitName } from "./application/use-cases/CompleteProfile";
 export { BecomeStoreOwner, type CreateStoreCommand } from "./application/use-cases/BecomeStoreOwner";
 export { SaveProduct } from "./application/use-cases/SaveProduct";
 export { SaveCustomer, type SaveCustomerCommand } from "./application/use-cases/SaveCustomer";

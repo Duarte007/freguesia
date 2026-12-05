@@ -32,10 +32,29 @@ export class SupabaseUserRepository implements UserRepository {
     const { data, error } = await this.db
       .from("users")
       .upsert(
-        { clerk_user_id: input.authUserId, name: input.name, email: input.email, phone_e164: input.phoneE164, deleted_at: null },
+        {
+          clerk_user_id: input.authUserId,
+          name: input.name,
+          email: input.email,
+          // no phone: it is typed in the app (/welcome, Account) and the provider must not overwrite it
+          deleted_at: null,
+        },
         { onConflict: "clerk_user_id" },
       )
       .select("*")
+      .single<UserRow>();
+    if (error) throw error;
+    return toUser(data);
+  }
+
+  async completeProfile(userId: string, input: { name: string; phoneE164: string; placeholderNames: string[] }): Promise<User> {
+    const { data, error } = await this.db
+      .rpc("complete_profile", {
+        p_user_id: userId,
+        p_name: input.name,
+        p_phone: input.phoneE164,
+        p_placeholder_names: input.placeholderNames,
+      })
       .single<UserRow>();
     if (error) throw error;
     return toUser(data);

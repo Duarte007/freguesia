@@ -13,6 +13,10 @@ export class ClerkAuthDirectory implements AuthDirectory {
     await this.clerk.users.updateUserMetadata(authUserId, { publicMetadata: { platformRole: role } });
   }
 
+  async setName(authUserId: string, firstName: string, lastName: string): Promise<void> {
+    await this.clerk.users.updateUser(authUserId, { firstName, lastName });
+  }
+
   async createImpersonationTicket(authUserId: string, actorAuthUserId: string): Promise<string> {
     let token;
     try {

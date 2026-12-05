@@ -18,12 +18,26 @@ export class InMemoryUsers implements UserRepository {
   }
   async upsertProfile(input: UpsertUserInput) {
     const existing = this.rows.get(input.authUserId);
-    const user: User = { id: existing?.id ?? `u-${this.rows.size + 1}`, platformRole: existing?.platformRole ?? "customer", ...input };
+    const user: User = {
+      id: existing?.id ?? `u-${this.rows.size + 1}`,
+      platformRole: existing?.platformRole ?? "customer",
+      ...input,
+      phoneE164: existing ? existing.phoneE164 : null,
+    };
     this.rows.set(input.authUserId, user);
     return user;
   }
   async markDeleted(id: string) {
     this.deleted.push(id);
+  }
+  async completeProfile(userId: string, input: { name: string; phoneE164: string; placeholderNames: string[] }) {
+    for (const [k, u] of this.rows)
+      if (u.id === userId) {
+        const user = { ...u, name: input.name, phoneE164: input.phoneE164 };
+        this.rows.set(k, user);
+        return user;
+      }
+    throw new Error("user not found");
   }
   async setPlatformRole(userId: string, role: PlatformRole) {
     for (const [k, u] of this.rows) if (u.id === userId) this.rows.set(k, { ...u, platformRole: role });
@@ -32,8 +46,12 @@ export class InMemoryUsers implements UserRepository {
 
 export class FakeDirectory implements AuthDirectory {
   calls: Array<[string, PlatformRole]> = [];
+  names: Array<[string, string, string]> = [];
   async setPlatformRole(authUserId: string, role: PlatformRole) {
     this.calls.push([authUserId, role]);
+  }
+  async setName(authUserId: string, firstName: string, lastName: string) {
+    this.names.push([authUserId, firstName, lastName]);
   }
   async createImpersonationTicket(authUserId: string, actorAuthUserId: string) {
     return `ticket:${authUserId}:${actorAuthUserId}`;
