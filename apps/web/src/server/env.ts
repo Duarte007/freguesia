@@ -44,5 +44,7 @@ export function appUrl(): string {
 
 /** Contact email for the legal pages, when set. */
 export function supportEmail(): string | null {
-  return serverEnv().SUPPORT_EMAIL ?? null;
+  // read on its own: the legal pages are prerendered, also where the other server vars are absent (CI)
+  const parsed = z.email().safeParse(process.env.SUPPORT_EMAIL);
+  return parsed.success ? parsed.data : null;
 }
