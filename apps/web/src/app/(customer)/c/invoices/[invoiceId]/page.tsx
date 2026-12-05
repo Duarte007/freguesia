@@ -9,6 +9,7 @@ import { requireArea } from "@/server/auth";
 import { receipts } from "@/server/container";
 import { CopyPix, ReportPayment } from "./report-payment";
 import { BackLink } from "@/components/ui/back-link";
+import { FlashProvider } from "@/components/ui/flash";
 
 export const metadata = { title: "Fatura" };
 
@@ -64,121 +65,123 @@ async function Detail({ invoiceId }: { invoiceId: string }) {
 
   return (
     <div className="grid gap-5">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="truncate text-2xl font-semibold tracking-tight">{info?.storeName ?? "Fatura"}</h1>
-          <p className="text-sm text-muted">
-            Fatura de {monthLabel(invoice.periodMonth)} · nº {invoice.number}
-          </p>
+      <FlashProvider>
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="truncate text-2xl font-semibold tracking-tight">{info?.storeName ?? "Fatura"}</h1>
+            <p className="text-sm text-muted">
+              Fatura de {monthLabel(invoice.periodMonth)} · nº {invoice.number}
+            </p>
+          </div>
+          <span className="shrink-0 whitespace-nowrap">
+            <Badge tone={st.tone}>{st.label}</Badge>
+          </span>
         </div>
-        <span className="shrink-0 whitespace-nowrap">
-          <Badge tone={st.tone}>{st.label}</Badge>
-        </span>
-      </div>
 
-      <Card className="grid gap-2 bg-brand-soft">
-        <div className="flex items-baseline justify-between">
-          <span className="text-sm text-muted">{invoice.status === "paid" ? "Total pago" : "Valor a pagar"}</span>
-          <span className="text-3xl font-semibold">{brl(invoice.status === "paid" ? invoice.totalCents : balance)}</span>
-        </div>
-        <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 text-sm">
-          <dt className="text-muted">Compras ({orders.length})</dt>
-          <dd>{brl(invoice.ordersTotalCents)}</dd>
-          {invoice.adjustmentCents !== 0 ? (
-            <>
-              <dt className="text-muted">
-                {invoice.adjustmentCents < 0 ? "Desconto" : "Acréscimo"}
-                {invoice.adjustmentReason ? ` (${invoice.adjustmentReason})` : ""}
-              </dt>
-              <dd>{brl(invoice.adjustmentCents)}</dd>
-            </>
-          ) : null}
-          {invoice.paidCents > 0 ? (
-            <>
-              <dt className="text-muted">Já pago</dt>
-              <dd>{brl(invoice.paidCents)}</dd>
-            </>
-          ) : null}
-          <dt className="text-muted">Vencimento</dt>
-          <dd className={invoice.status === "overdue" ? "font-medium text-danger" : ""}>{dateBr(invoice.dueDate)}</dd>
-        </dl>
-      </Card>
-
-      {reported > 0 && invoice.status !== "paid" ? (
-        <p className="rounded-xl bg-brand-soft px-3 py-2 text-sm text-brand">
-          Você informou {brl(reported)}. A loja ainda vai confirmar.
-        </p>
-      ) : null}
-
-      {pix ? (
-        <Card className="grid justify-items-center gap-3 text-center">
-          <h2 className="font-semibold">Pague com Pix</h2>
-          <div
-            className="size-56 rounded-xl bg-white p-2 [&>svg]:size-full"
-            role="img"
-            aria-label="QR Code Pix"
-            dangerouslySetInnerHTML={{ __html: pix.svg }}
-          />
-          <p className="text-sm text-muted">
-            {brl(toPay)} para {info?.pixReceiverName}. Abra o app do banco e leia o QR Code, ou copie o código.
-          </p>
-          <CopyPix code={pix.code} />
-          <details className="w-full text-left">
-            <summary className="cursor-pointer text-xs text-muted">Ver código Pix copia e cola</summary>
-            <p className="mt-2 break-all rounded-lg bg-foreground/5 p-2 font-mono text-xs">{pix.code}</p>
-          </details>
+        <Card className="grid gap-2 bg-brand-soft">
+          <div className="flex items-baseline justify-between">
+            <span className="text-sm text-muted">{invoice.status === "paid" ? "Total pago" : "Valor a pagar"}</span>
+            <span className="text-3xl font-semibold">{brl(invoice.status === "paid" ? invoice.totalCents : balance)}</span>
+          </div>
+          <dl className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1 text-sm">
+            <dt className="text-muted">Compras ({orders.length})</dt>
+            <dd>{brl(invoice.ordersTotalCents)}</dd>
+            {invoice.adjustmentCents !== 0 ? (
+              <>
+                <dt className="text-muted">
+                  {invoice.adjustmentCents < 0 ? "Desconto" : "Acréscimo"}
+                  {invoice.adjustmentReason ? ` (${invoice.adjustmentReason})` : ""}
+                </dt>
+                <dd>{brl(invoice.adjustmentCents)}</dd>
+              </>
+            ) : null}
+            {invoice.paidCents > 0 ? (
+              <>
+                <dt className="text-muted">Já pago</dt>
+                <dd>{brl(invoice.paidCents)}</dd>
+              </>
+            ) : null}
+            <dt className="text-muted">Vencimento</dt>
+            <dd className={invoice.status === "overdue" ? "font-medium text-danger" : ""}>{dateBr(invoice.dueDate)}</dd>
+          </dl>
         </Card>
-      ) : canPay ? (
-        <p className="rounded-xl border border-border px-3 py-2 text-sm text-muted">
-          A loja ainda não tem um Pix válido cadastrado. Combine o pagamento com ela.
-        </p>
-      ) : null}
 
-      {canPay ? <ReportPayment invoiceId={invoice.id} balance={centsToInput(toPay)} today={DateTime.now().toDateString()} /> : null}
+        {reported > 0 && invoice.status !== "paid" ? (
+          <p className="rounded-xl bg-brand-soft px-3 py-2 text-sm text-brand">
+            Você informou {brl(reported)}. A loja ainda vai confirmar.
+          </p>
+        ) : null}
 
-      {paymentsWithUrls.length > 0 ? (
+        {pix ? (
+          <Card className="grid justify-items-center gap-3 text-center">
+            <h2 className="font-semibold">Pague com Pix</h2>
+            <div
+              className="size-56 rounded-xl bg-white p-2 [&>svg]:size-full"
+              role="img"
+              aria-label="QR Code Pix"
+              dangerouslySetInnerHTML={{ __html: pix.svg }}
+            />
+            <p className="text-sm text-muted">
+              {brl(toPay)} para {info?.pixReceiverName}. Abra o app do banco e leia o QR Code, ou copie o código.
+            </p>
+            <CopyPix code={pix.code} />
+            <details className="w-full text-left">
+              <summary className="cursor-pointer text-xs text-muted">Ver código Pix copia e cola</summary>
+              <p className="mt-2 break-all rounded-lg bg-foreground/5 p-2 font-mono text-xs">{pix.code}</p>
+            </details>
+          </Card>
+        ) : canPay ? (
+          <p className="rounded-xl border border-border px-3 py-2 text-sm text-muted">
+            A loja ainda não tem um Pix válido cadastrado. Combine o pagamento com ela.
+          </p>
+        ) : null}
+
+        {canPay ? <ReportPayment invoiceId={invoice.id} balance={centsToInput(toPay)} today={DateTime.now().toDateString()} /> : null}
+
+        {paymentsWithUrls.length > 0 ? (
+          <section className="grid gap-2">
+            <h2 className="font-semibold">Pagamentos</h2>
+            <Card className="divide-y divide-border p-0">
+              {paymentsWithUrls.map((p) => (
+                <div key={p.id} className="flex items-start justify-between gap-3 px-4 py-3">
+                  <div className="w-0 min-w-0 flex-1">
+                    <p className="text-sm font-medium">
+                      {PAYMENT_METHOD[p.method]} · {dateBr(p.paidOn)}
+                    </p>
+                    {p.rejectionReason ? <p className="text-xs text-danger">Motivo: {p.rejectionReason}</p> : null}
+                    {p.receiptUrl ? (
+                      <a href={p.receiptUrl} target="_blank" rel="noreferrer" className="text-xs text-brand underline">
+                        Comprovante
+                      </a>
+                    ) : null}
+                  </div>
+                  <div className="grid justify-items-end gap-1">
+                    <span className={`font-semibold ${p.status === "rejected" ? "line-through" : ""}`}>{brl(p.amountCents)}</span>
+                    <Badge tone={PAYMENT_STATUS[p.status].tone}>{PAYMENT_STATUS[p.status].label}</Badge>
+                  </div>
+                </div>
+              ))}
+            </Card>
+          </section>
+        ) : null}
+
         <section className="grid gap-2">
-          <h2 className="font-semibold">Pagamentos</h2>
+          <h2 className="font-semibold">Compras da fatura</h2>
           <Card className="divide-y divide-border p-0">
-            {paymentsWithUrls.map((p) => (
-              <div key={p.id} className="flex items-start justify-between gap-3 px-4 py-3">
+            {orders.map((o) => (
+              <div key={o.id} className="flex items-start justify-between gap-3 px-4 py-3">
                 <div className="w-0 min-w-0 flex-1">
-                  <p className="text-sm font-medium">
-                    {PAYMENT_METHOD[p.method]} · {dateBr(p.paidOn)}
+                  <p className="truncate text-sm font-medium">
+                    {o.items.map((i) => `${i.quantity}× ${i.productName}${i.variantName !== "Único" ? ` ${i.variantName}` : ""}`).join(", ")}
                   </p>
-                  {p.rejectionReason ? <p className="text-xs text-danger">Motivo: {p.rejectionReason}</p> : null}
-                  {p.receiptUrl ? (
-                    <a href={p.receiptUrl} target="_blank" rel="noreferrer" className="text-xs text-brand underline">
-                      Comprovante
-                    </a>
-                  ) : null}
+                  <p className="text-xs text-muted">{dateTimeBr(o.orderedAt)}</p>
                 </div>
-                <div className="grid justify-items-end gap-1">
-                  <span className={`font-semibold ${p.status === "rejected" ? "line-through" : ""}`}>{brl(p.amountCents)}</span>
-                  <Badge tone={PAYMENT_STATUS[p.status].tone}>{PAYMENT_STATUS[p.status].label}</Badge>
-                </div>
+                <span className="font-semibold">{brl(o.totalCents)}</span>
               </div>
             ))}
           </Card>
         </section>
-      ) : null}
-
-      <section className="grid gap-2">
-        <h2 className="font-semibold">Compras da fatura</h2>
-        <Card className="divide-y divide-border p-0">
-          {orders.map((o) => (
-            <div key={o.id} className="flex items-start justify-between gap-3 px-4 py-3">
-              <div className="w-0 min-w-0 flex-1">
-                <p className="truncate text-sm font-medium">
-                  {o.items.map((i) => `${i.quantity}× ${i.productName}${i.variantName !== "Único" ? ` ${i.variantName}` : ""}`).join(", ")}
-                </p>
-                <p className="text-xs text-muted">{dateTimeBr(o.orderedAt)}</p>
-              </div>
-              <span className="font-semibold">{brl(o.totalCents)}</span>
-            </div>
-          ))}
-        </Card>
-      </section>
+      </FlashProvider>
     </div>
   );
 }

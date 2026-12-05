@@ -6,6 +6,7 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { CASH_CATEGORY } from "@/lib/invoice";
 import { useFormAction } from "@/lib/use-form-action";
 import { addCashEntryAction, removeCashEntryAction } from "./actions";
+import { DateInput } from "@/components/ui/date-input";
 
 const INCOME = ["sale", "other_income"] as const;
 const EXPENSE = [
@@ -84,12 +85,7 @@ export function AddCashEntry({
         </div>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Data">
-            <Input
-              name="occurredOn"
-              type="date"
-              defaultValue={today}
-              required
-            />
+            <DateInput name="occurredOn" defaultValue={today} required />
           </Field>
           <Field label="Descrição">
             <Input name="description" maxLength={120} placeholder="Opcional" />

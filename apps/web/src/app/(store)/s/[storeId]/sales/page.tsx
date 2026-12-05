@@ -49,7 +49,7 @@ async function Sales({ storeId, month }: { storeId: string; month: string }) {
       {[...byDay].map(([day, list]) => (
         <section key={day} className="grid gap-1">
           <div className="flex justify-between text-sm">
-            <span className="font-medium">{DateTime.parse(day).format("DD/MM")}</span>
+            <span className="font-medium">{DateTime.parse(day).format("DD/MM/YYYY")}</span>
             <span className="text-muted">{brl(list.filter((o) => o.status === "confirmed").reduce((a, o) => a + o.totalCents, 0))}</span>
           </div>
           <Card className="divide-y divide-border p-0">

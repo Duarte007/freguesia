@@ -3,6 +3,8 @@ import { Card, PageHeader } from "@/components/ui/card";
 import { MyStoreLink } from "@/components/customer/my-store-link";
 import { requireArea } from "@/server/auth";
 import { vapidPublicKey } from "@/server/container";
+import { ProfileForm } from "@/components/profile/profile-form";
+import { phoneBr } from "@/lib/format";
 import { EmailToggle } from "./email-toggle";
 import { PushToggle } from "./push-toggle";
 
@@ -13,10 +15,15 @@ async function Settings() {
   const [emailEnabled, devices] = await Promise.all([ctx.notifications.emailEnabled(), ctx.notifications.countPushDevices()]);
   return (
     <>
-      <Card className="grid gap-1">
-        <p className="font-semibold">{ctx.user.name}</p>
-        {ctx.user.email ? <p className="text-sm text-muted">{ctx.user.email}</p> : null}
-      </Card>
+      <section className="grid gap-2" aria-labelledby="profile">
+        <h2 id="profile" className="text-sm font-medium text-muted">
+          Seus dados
+        </h2>
+        <Card className="grid gap-3">
+          {ctx.user.email ? <p className="text-sm text-muted">{ctx.user.email}</p> : null}
+          <ProfileForm name={ctx.user.name} phone={phoneBr(ctx.user.phoneE164)} />
+        </Card>
+      </section>
       <section className="grid gap-2" aria-labelledby="notices">
         <h2 id="notices" className="text-sm font-medium text-muted">
           Avisos
@@ -39,7 +46,7 @@ export default function AccountPage() {
     <main className="mx-auto grid max-w-xl gap-5 px-4 py-6">
       <PageHeader
         title="Conta"
-        subtitle="Como você quer ser avisado"
+        subtitle="Seus dados e como você quer ser avisado"
         action={
           <Suspense fallback={null}>
             <MyStoreLink />

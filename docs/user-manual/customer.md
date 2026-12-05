@@ -10,6 +10,12 @@ A barra de baixo tem quatro abas: **Explorar** (vitrine), **Pedidos** (o que voc
 
 Abra o app, toque em **Entrar** e depois em **Registre-se** (ou entre com sua conta). Veja [Entrar no app](README.md#entrar-no-app).
 
+No cadastro o app pede seu **nome**. Logo depois, na tela **Falta pouco!**, confirme o nome e informe seu **telefone com DDD** (a loja usa para falar sobre pedidos e faturas). Quem já tinha conta sem telefone vê essa tela uma vez, no próximo acesso. Para mudar depois, vá em **Conta → Seus dados**.
+
+| Primeiro acesso | Conta → Seus dados |
+|---|---|
+| ![Falta pouco](../images/fixes/01-welcome.png) | ![Seus dados](../images/fixes/04-account-profile.png) |
+
 Antes de receber um convite, **Minhas compras** fica vazia:
 
 ![Minhas compras vazia](../images/phase-1/61-customer-empty.png)
@@ -44,9 +50,13 @@ Quando a loja fecha o mês, a fatura aparece em **Minhas compras**, no nome da l
 1. Toque na fatura. Você vê o valor, o vencimento e as compras que entraram.
 2. Em **Pague com Pix**, leia o QR Code com o app do seu banco ou toque em **Copiar código Pix** e cole no app do banco (Pix copia e cola). O valor já vem preenchido.
 3. Depois de pagar, em **Já pagou? Informe aqui**, confira o valor e a data, toque em **Escolher foto ou PDF** para anexar o comprovante e toque em **Enviar comprovante**. Prefira o PDF que o app do banco gera: a loja confere mais rápido.
-4. A fatura fica como **Pagamento informado** até a loja conferir. Quando a loja confirma, ela fica **Paga**. Algumas lojas confirmam sozinhas quando o comprovante bate certinho.
+4. O aviso **Pagamento informado!** aparece no topo da fatura. A fatura fica como **Pagamento informado** até a loja conferir. Quando a loja confirma, ela fica **Paga**. Algumas lojas confirmam sozinhas quando o comprovante bate certinho.
 
 ![Anexar comprovante](../images/phase-3/01-customer-report-pdf.png)
+
+![Aviso no topo da fatura](../images/fixes/02-customer-flash.png)
+
+As datas aparecem sempre como **dd/mm/aaaa**. Digite só os números (o app põe as barras) ou toque no calendário.
 
 | Fatura | Pagamento informado | Paga |
 |---|---|---|

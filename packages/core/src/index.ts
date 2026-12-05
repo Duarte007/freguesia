@@ -19,6 +19,7 @@ export type { SalesRepository, SalesSummary, RegisterSaleInput, ListOrdersFilter
 export { PlaceOrder, ReviewOrder, MAX_ORDER_QUANTITY, MAX_ORDER_DAYS_AHEAD } from "./application/use-cases/CustomerOrders";
 export { SyncUserFromAuth, type AuthUserEvent } from "./application/use-cases/SyncUserFromAuth";
 export { EnsureUserFromAuth } from "./application/use-cases/EnsureUserFromAuth";
+export { CompleteProfile, splitName } from "./application/use-cases/CompleteProfile";
 export { BecomeStoreOwner, type CreateStoreCommand } from "./application/use-cases/BecomeStoreOwner";
 export { SaveProduct } from "./application/use-cases/SaveProduct";
 export { SaveCustomer, type SaveCustomerCommand } from "./application/use-cases/SaveCustomer";

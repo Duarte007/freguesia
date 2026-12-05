@@ -6,6 +6,7 @@ import {
   StartImpersonation,
   BecomeStoreOwner,
   CancelSale,
+  CompleteProfile,
   EnsureUserFromAuth,
   ExportMonthCsv,
   ManageCash,
@@ -104,6 +105,8 @@ function directory() {
 
 export interface AppContext {
   user: User;
+  /** False until the user has a real name (not the email placeholder) and a phone: the app asks for both. */
+  profileComplete: boolean;
   impersonatorId: string | null;
   stores: SupabaseStoreRepository;
   catalog: SupabaseCatalogRepository;
@@ -140,8 +143,10 @@ export const appContext = cache(async (): Promise<AppContext | null> => {
 
   const db = createUserClient(supabaseEnv(), () => getToken());
   const uid = async () => user.id;
+  const hasName = Boolean(clerkUser.firstName?.trim() || clerkUser.lastName?.trim());
   return {
     user,
+    profileComplete: hasName && user.phoneE164 !== null,
     impersonatorId: (actor as { sub?: string } | undefined)?.sub ?? null,
     stores: new SupabaseStoreRepository(db, uid),
     catalog: new SupabaseCatalogRepository(db),
@@ -167,6 +172,7 @@ export const storefront = cache(async () => {
 
 export const useCases = {
   syncUserFromAuth: () => new SyncUserFromAuth(new SupabaseUserRepository(serviceDb())),
+  completeProfile: () => new CompleteProfile(new SupabaseUserRepository(serviceDb()), directory()),
   becomeStoreOwner: (ctx: AppContext) =>
     new BecomeStoreOwner(new SupabaseUserRepository(serviceDb()), directory(), () => ctx.stores),
   saveProduct: (ctx: AppContext) => new SaveProduct(ctx.catalog),

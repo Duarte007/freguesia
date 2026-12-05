@@ -4,6 +4,7 @@ import { Field, FormMessage, Input, Select } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { useFormAction } from "@/lib/use-form-action";
 import { closeInvoiceAction } from "../../invoices/actions";
+import { DateInput } from "@/components/ui/date-input";
 
 export function CloseInvoice({
   storeId,
@@ -52,7 +53,7 @@ export function CloseInvoice({
           </Field>
         ) : null}
         <Field label="Vencimento" hint={`Em branco: daqui a ${termDays} dias (prazo do cliente).`}>
-          <Input name="dueDate" type="date" />
+          <DateInput name="dueDate" />
         </Field>
         <SubmitButton pending={pending} pendingText="Emitindo…">
           Emitir fatura

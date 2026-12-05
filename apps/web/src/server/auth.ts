@@ -1,5 +1,6 @@
 import "server-only";
 import { canAccessArea, DomainError, type AppArea, type Store } from "@freguesia/core";
+import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
 import { appContext, type AppContext } from "./container";
@@ -11,8 +12,18 @@ import { appContext, type AppContext } from "./container";
 export async function requireArea(area: AppArea): Promise<AppContext> {
   const ctx = await appContext();
   if (!ctx) redirect("/sign-in");
+  // name and phone first (support sessions only look around, so they are not asked)
+  if (!ctx.profileComplete && !ctx.impersonatorId) redirect(await welcomeUrl());
   if (!canAccessArea(ctx.user.platformRole, area)) redirect(area === "store" ? "/onboarding" : "/");
   return ctx;
+}
+
+/** The profile step, coming back to the page that asked for it (path set by the proxy). */
+async function welcomeUrl(): Promise<string> {
+  const path = (await headers()).get("x-pathname");
+  return path && path.startsWith("/") && !path.startsWith("//") && path !== "/welcome"
+    ? `/welcome?next=${encodeURIComponent(path)}`
+    : "/welcome";
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
