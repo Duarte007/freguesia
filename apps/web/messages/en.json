@@ -561,6 +561,8 @@
     "title": "More",
     "switchStore": "Switch store",
     "youHaveStores": "You have {count} stores",
+    "newStore": "Open another store",
+    "newStoreText": "Add one more store to this same account",
     "phoneAlerts": "Phone alerts",
     "phoneAlertsText": "Get an alert when a new order arrives",
     "myPurchases": "My purchases",

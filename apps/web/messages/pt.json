@@ -561,6 +561,8 @@
     "title": "Mais",
     "switchStore": "Trocar de loja",
     "youHaveStores": "Você tem {count} lojas",
+    "newStore": "Abrir outra loja",
+    "newStoreText": "Cadastre mais uma loja nesta mesma conta",
     "phoneAlerts": "Avisos no celular",
     "phoneAlertsText": "Receba um aviso quando chegar pedido novo",
     "myPurchases": "Minhas compras",
