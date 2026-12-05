@@ -5,17 +5,20 @@ import { Field, FormMessage, Select } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { useFormAction } from "@/lib/use-form-action";
 import { closeMonthAction } from "./actions";
+import { NoPixWarning } from "@/components/store/no-pix-warning";
 
 export function CloseMonth({
   storeId,
   months,
   defaultMonth,
   customersWithOpenSales,
+  pixReady,
 }: {
   storeId: string;
   months: { value: string; label: string }[];
   defaultMonth: string;
   customersWithOpenSales: number;
+  pixReady: boolean;
 }) {
   const t = useTranslations("invoices");
   const { state, action, onSubmit, pending } = useFormAction(closeMonthAction.bind(null, storeId));
@@ -27,6 +30,7 @@ export function CloseMonth({
           {t("closeMonthText")} {t("customersWithOpen", { count: customersWithOpenSales })}
         </p>
       </div>
+      {pixReady ? null : <NoPixWarning storeId={storeId} />}
       <form
         action={action}
         onSubmit={(e) => {

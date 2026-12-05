@@ -1,7 +1,7 @@
 import { metaTitle } from "@/lib/meta";
 import { getLabels } from "@/lib/labels-server";
 import { getTranslations } from "next-intl/server";
-import { DateTime, invoiceBalanceCents, type InvoiceStatus } from "@freguesia/core";
+import { DateTime, isPixReady, invoiceBalanceCents, type InvoiceStatus } from "@freguesia/core";
 import Link from "next/link";
 import { Suspense } from "react";
 import { Badge, Card, EmptyState, PageHeader } from "@/components/ui/card";
@@ -21,7 +21,7 @@ const FILTERS: { key: "open" | "reported" | "paid" | "all"; statuses?: InvoiceSt
 ];
 
 async function Invoices({ storeId, filterKey }: { storeId: string; filterKey: string }) {
-  const { ctx } = await requireStore(storeId);
+  const { ctx, store } = await requireStore(storeId);
   const filter = FILTERS.find((f) => f.key === filterKey) ?? FILTERS[0];
   const [invoices, queue, balances, t, tr, { INVOICE_STATUS, monthLabel }] = await Promise.all([
     ctx.invoices.list({ storeId, statuses: filter.statuses }),
@@ -51,7 +51,7 @@ async function Invoices({ storeId, filterKey }: { storeId: string; filterKey: st
         </Link>
       ) : null}
 
-      <CloseMonth storeId={storeId} months={months} defaultMonth={defaultMonth} customersWithOpenSales={withOpenSales} />
+      <CloseMonth storeId={storeId} months={months} defaultMonth={defaultMonth} customersWithOpenSales={withOpenSales} pixReady={isPixReady(store)} />
 
       <nav className="scroll-row flex gap-2 overflow-x-auto" aria-label={t("filter")}>
         {FILTERS.map((f) => (

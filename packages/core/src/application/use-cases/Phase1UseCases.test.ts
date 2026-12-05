@@ -39,6 +39,8 @@ describe("EnsureUserFromAuth", () => {
   });
 });
 
+const noPix = { pixKeyType: null, pixKey: null, pixReceiverName: null, pixReceiverCity: null };
+
 describe("CreateStore", () => {
   const setup = async () => {
     const users = new InMemoryUsers();
@@ -53,6 +55,18 @@ describe("CreateStore", () => {
     await expect(uc.execute(customer, { name: "Marmitas da Tia" })).rejects.toThrow(/contas de loja/);
     expect(await stores.isSlugTaken("marmitas-da-tia")).toBe(false);
     await expect(uc.execute({ ...customer, platformRole: "super_admin" }, { name: "Loja do admin" })).resolves.toBeTruthy();
+  });
+
+  it("saves the Pix key given at creation, or none when skipped", async () => {
+    const { uc, user } = await setup();
+    const skipped = await uc.execute(user, { name: "Sem Pix" });
+    expect(skipped.pixKey).toBeNull();
+    const withPix = await uc.execute(user, {
+      name: "Com Pix",
+      pix: { pixKeyType: "phone", pixKey: "(31) 98888-1234", pixReceiverName: "Ana", pixReceiverCity: "BH" },
+    });
+    expect(withPix.pixKey).toBe("+5531988881234");
+    await expect(uc.execute(user, { name: "Pix ruim", pix: { pixKeyType: "email", pixKey: "ana@", pixReceiverName: "Ana", pixReceiverCity: "BH" } })).rejects.toThrow("Email inválido");
   });
 
   it("creates a store with an automatic slug and resolves collisions", async () => {
@@ -190,7 +204,7 @@ describe("UpdateStoreSettings", () => {
 
   it("keeps only known cuisines and valid hours, and checks the color", async () => {
     const stores = new InMemoryStores();
-    const created = await stores.create({ ownerUserId: "u1", slug: "m", name: "M", description: null, phone: null, city: null, neighborhood: null, visibility: "public" });
+    const created = await stores.create({ ownerUserId: "u1", slug: "m", name: "M", description: null, phone: null, city: null, neighborhood: null, visibility: "public", ...noPix });
     const saved = await new UpdateStoreSettings(stores).execute(created.id, {
       ...base,
       cuisineTags: ["marmitas", "x", "marmitas"],
@@ -203,9 +217,26 @@ describe("UpdateStoreSettings", () => {
 
   it("normalizes the phone and saves", async () => {
     const stores = new InMemoryStores();
-    const created = await stores.create({ ownerUserId: "u1", slug: "m", name: "M", description: null, phone: null, city: null, neighborhood: null, visibility: "customers_only" });
+    const created = await stores.create({ ownerUserId: "u1", slug: "m", name: "M", description: null, phone: null, city: null, neighborhood: null, visibility: "customers_only", ...noPix });
     const saved = await new UpdateStoreSettings(stores).execute(created.id, base);
     expect(saved.phone).toBe("+5531999990000");
+  });
+
+  it("validates the Pix key and saves it normalized", async () => {
+    const stores = new InMemoryStores();
+    const created = await stores.create({ ownerUserId: "u1", slug: "m", name: "M", description: null, phone: null, city: null, neighborhood: null, visibility: "public", ...noPix });
+    const uc = new UpdateStoreSettings(stores);
+    const pix = { pixKeyType: "cpf" as const, pixKey: "529.982.247-25", pixReceiverName: "Ana Souza", pixReceiverCity: "Belo Horizonte" };
+    const saved = await uc.execute(created.id, { ...base, ...pix });
+    expect(saved.pixKey).toBe("52998224725");
+    await expect(uc.execute(created.id, { ...base, ...pix, pixKey: "529.982.247-24" })).rejects.toThrow("CPF inválido");
+    await expect(uc.execute(created.id, { ...base, ...pix, pixReceiverCity: " " })).rejects.toThrow("cidade");
+    // a key saved before the strict checks does not block other settings while unchanged
+    await stores.update(created.id, { ...base, ...pix, pixKey: "12345678900", pixReceiverName: null });
+    const legacy = await uc.execute(created.id, { ...base, ...pix, pixKey: "12345678900", pixReceiverName: null, defaultPaymentTermDays: 15 });
+    expect(legacy.defaultPaymentTermDays).toBe(15);
+    const cleared = await uc.execute(created.id, base);
+    expect(cleared.pixKey).toBeNull();
   });
 
   it("requires pix type and key together, a valid term and fee", async () => {

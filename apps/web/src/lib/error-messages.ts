@@ -77,6 +77,13 @@ const EN: Record<string, string> = {
   "Prazo entre 0 e 365 dias.": "Payment term between 0 and 365 days.",
   "Informe o nome da loja.": "Enter the store name.",
   "Informe o tipo e a chave Pix juntos.": "Enter the Pix key type and the key together.",
+  "Informe a chave Pix.": "Enter the Pix key.",
+  "CPF inválido. Confira os números.": "Invalid CPF. Check the numbers.",
+  "CNPJ inválido. Confira os números.": "Invalid CNPJ. Check the numbers.",
+  "Telefone inválido. Use DDD + número, por exemplo (31) 99999-0000.": "Invalid phone. Use area code + number, for example (31) 99999-0000.",
+  "Chave aleatória inválida. Ela tem 32 letras e números, separados por traços.": "Invalid random key. It has 32 letters and numbers, separated by dashes.",
+  "Chave Pix inválida.": "Invalid Pix key.",
+  'Informe a chave Pix ou toque em "Pular por agora".': 'Enter the Pix key or tap "Skip for now".',
   "Esse endereço já está em uso.": "This address is already taken.",
   "O Clerk não liberou o acesso agora. O plano gratuito permite 5 por mês; tente de novo mais tarde.":
     "Clerk didn’t allow access right now. The free plan allows 5 per month; try again later.",

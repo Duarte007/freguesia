@@ -136,9 +136,10 @@ async function Detail({ invoiceId }: { invoiceId: string }) {
             </details>
           </Card>
         ) : canPay ? (
-          <p className="rounded-xl border border-border px-3 py-2 text-sm text-muted">
-            {t("noPix")}
-          </p>
+          <Card className="grid gap-1" data-testid="no-pix">
+            <h2 className="font-semibold">{t("noPixTitle")}</h2>
+            <p className="text-sm text-muted">{t("noPix", { store: info?.storeName || t("theStore") })}</p>
+          </Card>
         ) : null}
 
         {canPay ? <ReportPayment invoiceId={invoice.id} balance={centsToInput(toPay)} today={DateTime.now().toDateString()} /> : null}

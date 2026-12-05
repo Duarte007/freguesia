@@ -1,7 +1,7 @@
 import { metaTitle } from "@/lib/meta";
 import { getLabels } from "@/lib/labels-server";
 import { getTranslations } from "next-intl/server";
-import { DateTime } from "@freguesia/core";
+import { DateTime, isPixReady } from "@freguesia/core";
 import { Link } from "@/i18n/navigation";
 import { Suspense } from "react";
 import { LinkButton } from "@/components/ui/button";
@@ -55,6 +55,18 @@ async function Dashboard({ storeId }: { storeId: string }) {
           </p>
         </Card>
       </section>
+
+      {!isPixReady(store) ? (
+        <Link
+          href={`/s/${storeId}/settings#pix`}
+          className="grid gap-1 rounded-2xl border border-amber-300 bg-amber-100 px-4 py-3 text-amber-950 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-50"
+          data-testid="pix-missing-banner"
+        >
+          <span className="font-medium">{t("pixMissingTitle")}</span>
+          <span className="text-sm">{t("pixMissingText")}</span>
+          <span className="text-sm font-medium underline">{t("pixMissingAction")}</span>
+        </Link>
+      ) : null}
 
       {needsSetup ? (
         <Card className="grid gap-3 bg-brand-soft">

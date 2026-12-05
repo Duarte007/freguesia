@@ -1,7 +1,7 @@
 import { metaTitle } from "@/lib/meta";
 import { getLabels } from "@/lib/labels-server";
 import { getTranslations } from "next-intl/server";
-import { DateTime, acceptsPayment, invoiceBalanceCents, type Payment } from "@freguesia/core";
+import { DateTime, isPixReady, acceptsPayment, invoiceBalanceCents, type Payment } from "@freguesia/core";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { OrderRow } from "@/components/store/order-row";
@@ -15,6 +15,7 @@ import { CancelInvoice, RegisterPayment, ReviewPayment } from "./payment-forms";
 import { BackLink } from "@/components/ui/back-link";
 import { FlashProvider } from "@/components/ui/flash";
 import { ReceiptCheck } from "@/components/store/receipt-check";
+import { NoPixWarning } from "@/components/store/no-pix-warning";
 
 export const generateMetadata = metaTitle("invoices", "invoice");
 
@@ -115,6 +116,8 @@ async function Detail({ storeId, invoiceId }: { storeId: string; invoiceId: stri
             </LinkButton>
           </div>
         ) : null}
+
+        {acceptsPayment(invoice.status) && balance - pending.reduce((a, p) => a + p.amountCents, 0) > 0 && !isPixReady(store) ? <NoPixWarning storeId={storeId} issued /> : null}
 
         {pending.length > 0 ? (
           <section className="grid gap-2">

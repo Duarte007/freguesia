@@ -1,7 +1,7 @@
 import { metaTitle } from "@/lib/meta";
 import { getLabels } from "@/lib/labels-server";
 import { getTranslations } from "next-intl/server";
-import { DateTime, invoiceBalanceCents } from "@freguesia/core";
+import { DateTime, isPixReady, invoiceBalanceCents } from "@freguesia/core";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -89,6 +89,7 @@ async function Detail({ storeId, customerId, edit }: { storeId: string; customer
           months={months.some((m) => m.value === defaultMonth) ? months : [{ value: defaultMonth, label: monthLabel(defaultMonth) }, ...months]}
           defaultMonth={defaultMonth}
           termDays={customer.paymentTermDays ?? store.defaultPaymentTermDays}
+          pixReady={isPixReady(store)}
         />
       ) : null}
 

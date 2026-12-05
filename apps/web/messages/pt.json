@@ -460,11 +460,13 @@
     "pixQr": "QR Code Pix",
     "pixHint": "{amount} para {receiver}. Abra o app do banco e leia o QR Code, ou copie o código.",
     "showPixCode": "Ver código Pix copia e cola",
-    "noPix": "A loja ainda não tem um Pix válido cadastrado. Combine o pagamento com ela.",
+    "noPix": "{store} ainda não tem uma chave Pix válida no app. Fale com a loja para combinar como pagar. Depois de pagar, envie o comprovante aqui.",
     "payments": "Pagamentos",
     "reason": "Motivo: {reason}",
     "invoicePurchases": "Compras da fatura",
-    "backToPurchases": "Minhas compras"
+    "backToPurchases": "Minhas compras",
+    "noPixTitle": "Combine o pagamento com a loja",
+    "theStore": "A loja"
   },
   "admin": {
     "auditMeta": "Histórico do admin",
@@ -555,7 +557,14 @@
     "onlyMyCustomers": "Só meus clientes",
     "anyone": "Qualquer pessoa (vitrine)",
     "creating": "Criando loja…",
-    "create": "Criar minha loja"
+    "create": "Criar minha loja",
+    "stepOf": "Passo {step} de {total}",
+    "continue": "Continuar",
+    "pixStepTitle": "Como você quer receber",
+    "pixStepText": "Cadastre sua chave Pix. Ela vai nas faturas dos clientes, com QR Code e copia e cola, e o dinheiro cai direto na sua conta.",
+    "pixSkipWarning": "Pode pular, mas sem chave Pix as faturas saem sem QR Code e você combina o pagamento com cada cliente. Dá para cadastrar depois em Ajustes.",
+    "back": "Voltar",
+    "skipPix": "Pular por agora"
   },
   "more": {
     "title": "Mais",
@@ -616,7 +625,10 @@
     "noDebtors": "Ninguém com fiado em aberto.",
     "latestSales": "Últimas vendas",
     "seeAll": "Ver todas",
-    "noSalesYet": "Nenhuma venda este mês ainda"
+    "noSalesYet": "Nenhuma venda este mês ainda",
+    "pixMissingTitle": "Cadastre sua chave Pix para receber pelo app",
+    "pixMissingText": "Sem ela, as faturas saem sem QR Code e o cliente precisa combinar o pagamento com você.",
+    "pixMissingAction": "Cadastrar agora"
   },
   "sell": {
     "metaTitle": "Vender",
@@ -911,15 +923,6 @@
     "noDaysHint": "Sem dias marcados, a vitrine não mostra se a loja está aberta.",
     "pixTitle": "Pix para receber",
     "pixText": "Vai na fatura do cliente, com QR Code e copia e cola.",
-    "pixType": "Tipo",
-    "none": "Nenhum",
-    "phone": "Telefone",
-    "random": "Aleatória",
-    "pixKey": "Chave",
-    "pixKeyPlaceholder": "Sua chave Pix",
-    "receiverName": "Nome de quem recebe",
-    "receiverCity": "Cidade de quem recebe",
-    "upTo": "Até {count} letras",
     "saleDefaults": "Padrões das vendas",
     "termDays": "Prazo para pagar (dias)",
     "termDaysHint": "Cada cliente pode ter o seu.",
@@ -947,5 +950,26 @@
     "privacyTitle": "Política de privacidade",
     "updated": "Atualizado em {date}",
     "contact": "Dúvidas ou pedidos sobre seus dados:"
+  },
+  "pix": {
+    "type": "Tipo",
+    "none": "Nenhum",
+    "choose": "Escolha",
+    "phone": "Telefone",
+    "random": "Aleatória",
+    "key": "Chave Pix",
+    "chooseTypeFirst": "Escolha o tipo primeiro",
+    "receiverName": "Nome de quem recebe",
+    "receiverNameHint": "Como está no banco. Até 25 letras.",
+    "receiverCity": "Cidade de quem recebe",
+    "upTo": "Até {count} letras",
+    "missingReceiver": "Falta o nome e a cidade de quem recebe. O banco do cliente mostra esses dados.",
+    "previewQr": "Prévia do QR Code Pix",
+    "previewTitle": "Prévia do QR Code",
+    "previewBank": "No banco do cliente vai aparecer:",
+    "previewHint": "Leia com o app do seu banco para conferir. Não pague: só veja se o nome está certo.",
+    "issueWithoutPix": "Sua loja ainda não tem chave Pix. A fatura vai sair sem QR Code, e o cliente vai ver \"Combine o pagamento com a loja\".",
+    "issuedWithoutPix": "Esta fatura não mostra QR Code Pix para o cliente porque a loja ainda não tem chave Pix.",
+    "setUpPix": "Cadastrar chave Pix"
   }
 }

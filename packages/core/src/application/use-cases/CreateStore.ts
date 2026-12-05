@@ -1,5 +1,6 @@
 import type { Store, StoreVisibility } from "../../domain/entities/Store";
 import { normalizePhoneBr } from "../../domain/value-objects/Phone";
+import { parsePixSettings, type PixSettings } from "../../domain/value-objects/PixKey";
 import { assertSlug, slugify } from "../../domain/value-objects/Slug";
 import { DomainError } from "../../shared/result";
 import type { User } from "../../domain/entities/User";
@@ -14,6 +15,8 @@ export interface CreateStoreCommand {
   city?: string | null;
   neighborhood?: string | null;
   visibility?: StoreVisibility;
+  /** How the store receives Pix. Optional: the owner may skip it and set it up later in the settings. */
+  pix?: Partial<PixSettings> | null;
 }
 
 /**
@@ -28,6 +31,12 @@ export class CreateStore {
       throw new DomainError("forbidden", "Só contas de loja podem criar lojas.");
     const name = cmd.name.trim();
     if (name.length < 2) throw new DomainError("store.name_required", "Informe o nome da loja.");
+    const pix = parsePixSettings({
+      pixKeyType: cmd.pix?.pixKeyType ?? null,
+      pixKey: cmd.pix?.pixKey ?? null,
+      pixReceiverName: cmd.pix?.pixReceiverName ?? null,
+      pixReceiverCity: cmd.pix?.pixReceiverCity ?? null,
+    });
     const stores = this.storesAsUser();
     const base = assertSlug(cmd.slug?.trim() ? cmd.slug.trim() : slugify(name));
     let slug = base;
@@ -44,6 +53,7 @@ export class CreateStore {
       city: cmd.city?.trim() || null,
       neighborhood: cmd.neighborhood?.trim() || null,
       visibility: cmd.visibility ?? "customers_only",
+      ...pix,
     });
   }
 }
