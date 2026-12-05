@@ -1,6 +1,6 @@
 import type { AuditEntry } from "@freguesia/core";
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { Card, EmptyState } from "@/components/ui/card";
 import { dateTimeBr } from "@/lib/format";
 import { getLabels } from "@/lib/labels-server";

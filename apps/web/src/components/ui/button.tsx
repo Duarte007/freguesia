@@ -1,4 +1,5 @@
-import Link from "next/link";
+import NextLink from "next/link";
+import { Link } from "@/i18n/navigation";
 import type { ComponentProps } from "react";
 
 type Variant = "primary" | "secondary" | "ghost" | "danger";
@@ -30,6 +31,13 @@ export function LinkButton({
   size = "md",
   className = "",
   ...props
-}: ComponentProps<typeof Link> & { variant?: Variant; size?: keyof typeof sizes }) {
-  return <Link className={buttonClass(variant, size, className)} {...props} />;
+}: ComponentProps<typeof NextLink> & { variant?: Variant; size?: keyof typeof sizes }) {
+  const cls = buttonClass(variant, size, className);
+  // app paths keep the current language; external links and "?query" links go as they are
+  if (typeof props.href === "string" && props.href.startsWith("/")) {
+    const { href, locale: _locale, ...rest } = props;
+    void _locale; // next/link's locale prop has no meaning here
+    return <Link className={cls} {...rest} href={href} />;
+  }
+  return <NextLink className={cls} {...props} />;
 }

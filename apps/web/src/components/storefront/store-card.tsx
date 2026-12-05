@@ -1,6 +1,6 @@
 import type { StorefrontStore } from "@freguesia/core";
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { Badge } from "@/components/ui/card";
 import { brl } from "@/lib/format";
 import { getLabels } from "@/lib/labels-server";

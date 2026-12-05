@@ -1,7 +1,7 @@
 import { metaTitle } from "@/lib/meta";
 import { getLabels } from "@/lib/labels-server";
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { Suspense } from "react";
 import { BackLink } from "@/components/ui/back-link";
 import { Badge, Card, EmptyState, PageHeader } from "@/components/ui/card";

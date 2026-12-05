@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { Suspense } from "react";
 import { UserButton } from "@clerk/nextjs";
 import { StoreNav } from "@/components/store/store-nav";

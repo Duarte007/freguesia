@@ -88,6 +88,7 @@ const EN: Record<string, string> = {
   "Informe a data.": "Enter the date.",
   "Informe o preço de cada variação.": "Enter the price of each size.",
   "Dados inválidos.": "Invalid data.",
+  "Pedido inválido.": "Invalid request.",
   "Anexe o comprovante (foto ou PDF).": "Attach the receipt (photo or PDF).",
   // database
   "Esta loja está suspensa. Fale com o suporte do Freguesia.": "This store is suspended. Contact Freguesia support.",
@@ -156,6 +157,7 @@ const EN_PATTERNS: Array<[RegExp, (m: RegExpMatchArray) => string]> = [
   [/^Escolha uma data entre hoje e os próximos (\d+) dias\.$/, (m) => `Choose a date between today and the next ${m[1]} days.`],
   [/^No máximo (\d+) de cada item\.$/, (m) => `At most ${m[1]} of each item.`],
   [/^Preço inválido em "(.*)"\.$/, (m) => `Invalid price for "${m[1]}".`],
+  [/^Valor em centavos inválido: (.*)$/, (m) => `Invalid amount in cents: ${m[1]}`],
   [/^Valor inválido: "(.*)"$/, (m) => `Invalid amount: "${m[1]}"`],
 ];
 

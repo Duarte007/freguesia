@@ -2,7 +2,7 @@ import { UserButton } from "@clerk/nextjs";
 import { invoiceBalanceCents } from "@freguesia/core";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { MyStoreLink } from "@/components/customer/my-store-link";
 import { Suspense } from "react";
 import { Badge, Card, EmptyState } from "@/components/ui/card";

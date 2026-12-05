@@ -1,7 +1,7 @@
 import { CUISINES, DateTime, isOpenAt } from "@freguesia/core";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { Suspense } from "react";
 import { Show, SignInButton, UserButton } from "@clerk/nextjs";
 import { SearchBox } from "@/components/storefront/search-box";

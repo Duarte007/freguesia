@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 
 /** Frame of the sign-in and sign-up pages: brand, language switch and the legal links under the Clerk form. */

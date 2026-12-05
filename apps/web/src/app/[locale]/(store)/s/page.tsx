@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { Card, PageHeader } from "@/components/ui/card";
 import { LinkButton } from "@/components/ui/button";
 import { requireArea } from "@/server/auth";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 
 export const generateMetadata = metaTitle("store", "myStores");
 

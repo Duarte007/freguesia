@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { requireArea } from "@/server/auth";
 
 /** Store owners also buy on credit elsewhere: give them a way back to their store. */

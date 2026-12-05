@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { Suspense } from "react";
 import { Badge, Card, EmptyState } from "@/components/ui/card";
 import { brl, dateBr, dateTimeBr } from "@/lib/format";

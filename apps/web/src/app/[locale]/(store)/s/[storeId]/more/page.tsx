@@ -1,6 +1,6 @@
 import { metaTitle } from "@/lib/meta";
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { Suspense } from "react";
 import { Card, PageHeader } from "@/components/ui/card";
 import { requireStore } from "@/server/auth";
