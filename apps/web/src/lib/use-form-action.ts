@@ -30,6 +30,9 @@ export function useFormAction(
   const onSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
+    // include the clicked button's name/value, like a native submit (set by hand: older Safari ignores FormData's submitter)
+    const submitter = (e.nativeEvent as SubmitEvent).submitter;
+    if (submitter instanceof HTMLButtonElement && submitter.name) form.set(submitter.name, submitter.value);
     startTransition(() => dispatch(form));
   };
   return { state, action: dispatch, onSubmit, pending };

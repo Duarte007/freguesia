@@ -10,6 +10,10 @@ export interface CreateStoreInput {
   city: string | null;
   neighborhood: string | null;
   visibility: StoreVisibility;
+  pixKeyType: PixKeyType | null;
+  pixKey: string | null;
+  pixReceiverName: string | null;
+  pixReceiverCity: string | null;
 }
 
 export interface UpdateStoreInput {

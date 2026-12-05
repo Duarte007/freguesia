@@ -460,11 +460,13 @@
     "pixQr": "Pix QR code",
     "pixHint": "{amount} to {receiver}. Open your bank app and scan the QR code, or copy the code.",
     "showPixCode": "Show Pix copy-and-paste code",
-    "noPix": "The store doesn’t have a valid Pix key yet. Arrange the payment with them.",
+    "noPix": "{store} doesn't have a valid Pix key in the app yet. Talk to the store to arrange how to pay. After paying, send the receipt here.",
     "payments": "Payments",
     "reason": "Reason: {reason}",
     "invoicePurchases": "Purchases on this invoice",
-    "backToPurchases": "My purchases"
+    "backToPurchases": "My purchases",
+    "noPixTitle": "Arrange the payment with the store",
+    "theStore": "The store"
   },
   "admin": {
     "auditMeta": "Admin history",
@@ -555,7 +557,14 @@
     "onlyMyCustomers": "Only my customers",
     "anyone": "Anyone (storefront)",
     "creating": "Creating store…",
-    "create": "Create my store"
+    "create": "Create my store",
+    "stepOf": "Step {step} of {total}",
+    "continue": "Continue",
+    "pixStepTitle": "How you get paid",
+    "pixStepText": "Add your Pix key. It goes on your customers' invoices, with a QR code and copy-and-paste code, and the money goes straight to your account.",
+    "pixSkipWarning": "You can skip this, but without a Pix key invoices go out without a QR code and you arrange the payment with each customer. You can add it later in Settings.",
+    "back": "Back",
+    "skipPix": "Skip for now"
   },
   "more": {
     "title": "More",
@@ -616,7 +625,10 @@
     "noDebtors": "No one has open credit.",
     "latestSales": "Latest sales",
     "seeAll": "See all",
-    "noSalesYet": "No sales this month yet"
+    "noSalesYet": "No sales this month yet",
+    "pixMissingTitle": "Add your Pix key to get paid in the app",
+    "pixMissingText": "Without it, invoices go out without a QR code and customers have to arrange the payment with you.",
+    "pixMissingAction": "Add it now"
   },
   "sell": {
     "metaTitle": "Sell",
@@ -911,15 +923,6 @@
     "noDaysHint": "With no days checked, the storefront doesn’t show whether the store is open.",
     "pixTitle": "Pix for payments",
     "pixText": "Goes on the customer’s invoice, with a QR code and copy-and-paste code.",
-    "pixType": "Type",
-    "none": "None",
-    "phone": "Phone",
-    "random": "Random",
-    "pixKey": "Key",
-    "pixKeyPlaceholder": "Your Pix key",
-    "receiverName": "Receiver’s name",
-    "receiverCity": "Receiver’s city",
-    "upTo": "Up to {count} letters",
     "saleDefaults": "Sale defaults",
     "termDays": "Payment term (days)",
     "termDaysHint": "Each customer can have their own.",
@@ -947,5 +950,26 @@
     "privacyTitle": "Privacy policy",
     "updated": "Updated on {date}",
     "contact": "Questions or requests about your data:"
+  },
+  "pix": {
+    "type": "Type",
+    "none": "None",
+    "choose": "Choose",
+    "phone": "Phone",
+    "random": "Random",
+    "key": "Pix key",
+    "chooseTypeFirst": "Choose the type first",
+    "receiverName": "Receiver name",
+    "receiverNameHint": "As shown by your bank. Up to 25 letters.",
+    "receiverCity": "Receiver city",
+    "upTo": "Up to {count} letters",
+    "missingReceiver": "Enter the receiver name and city. The customer's bank shows them.",
+    "previewQr": "Pix QR code preview",
+    "previewTitle": "QR code preview",
+    "previewBank": "The customer's bank will show:",
+    "previewHint": "Scan it with your bank app to check. Don't pay: just check the name.",
+    "issueWithoutPix": "Your store has no Pix key yet. The invoice will go out without a QR code, and the customer will see \"Arrange the payment with the store\".",
+    "issuedWithoutPix": "This invoice shows no Pix QR code to the customer because the store has no Pix key yet.",
+    "setUpPix": "Set up a Pix key"
   }
 }

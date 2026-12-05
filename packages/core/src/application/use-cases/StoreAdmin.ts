@@ -1,6 +1,7 @@
 import { isCuisine, parseOpeningHours } from "../../domain/storefront/Storefront";
 import type { Store } from "../../domain/entities/Store";
 import { normalizePhoneBr } from "../../domain/value-objects/Phone";
+import { parsePixSettings } from "../../domain/value-objects/PixKey";
 import { DomainError } from "../../shared/result";
 import type { CatalogRepository } from "../ports/CatalogRepository";
 import type { CustomerRepository } from "../ports/CustomerRepository";
@@ -45,9 +46,17 @@ export class UpdateStoreSettings {
   async execute(storeId: string, cmd: UpdateStoreSettingsCommand): Promise<Store> {
     const name = cmd.name.trim();
     if (name.length < 2) throw new DomainError("store.name_required", "Informe o nome da loja.");
-    if (Boolean(cmd.pixKeyType) !== Boolean(cmd.pixKey?.trim())) {
-      throw new DomainError("store.pix_incomplete", "Informe o tipo e a chave Pix juntos.");
-    }
+    // Pix data saved before the strict checks stays as it is until the owner edits it, so it never blocks other settings
+    const current = await this.stores.findById(storeId);
+    const unchanged =
+      current !== null &&
+      (current.pixKeyType ?? null) === (cmd.pixKeyType ?? null) &&
+      (current.pixKey ?? "") === (cmd.pixKey?.trim() ?? "") &&
+      (current.pixReceiverName ?? "") === (cmd.pixReceiverName?.trim() ?? "") &&
+      (current.pixReceiverCity ?? "") === (cmd.pixReceiverCity?.trim() ?? "");
+    const pix = unchanged
+      ? { pixKeyType: current.pixKeyType, pixKey: current.pixKey, pixReceiverName: current.pixReceiverName, pixReceiverCity: current.pixReceiverCity }
+      : parsePixSettings(cmd);
     const term = cmd.defaultPaymentTermDays;
     if (!Number.isInteger(term) || term < 0 || term > 365) {
       throw new DomainError("store.invalid_term", "Prazo entre 0 e 365 dias.");
@@ -63,7 +72,7 @@ export class UpdateStoreSettings {
       cuisineTags: [...new Set(cmd.cuisineTags.filter(isCuisine))],
       openingHours: cmd.openingHours ? parseOpeningHours(cmd.openingHours) : null,
       name,
-      pixKey: cmd.pixKey?.trim() || null,
+      ...pix,
       phone: normalizePhoneBr(cmd.phone),
     });
   }

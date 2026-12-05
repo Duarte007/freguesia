@@ -6,6 +6,7 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { useFormAction } from "@/lib/use-form-action";
 import { closeInvoiceAction } from "../../invoices/actions";
 import { DateInput } from "@/components/ui/date-input";
+import { NoPixWarning } from "@/components/store/no-pix-warning";
 
 export function CloseInvoice({
   storeId,
@@ -13,12 +14,14 @@ export function CloseInvoice({
   months,
   defaultMonth,
   termDays,
+  pixReady,
 }: {
   storeId: string;
   customerId: string;
   months: { value: string; label: string }[];
   defaultMonth: string;
   termDays: number;
+  pixReady: boolean;
 }) {
   const { state, action, onSubmit, pending } = useFormAction(closeInvoiceAction.bind(null, storeId));
   const t = useTranslations("invoices");
@@ -57,6 +60,7 @@ export function CloseInvoice({
         <Field label={t("dueDate")} hint={t("dueDateHint", { days: termDays })}>
           <DateInput name="dueDate" />
         </Field>
+        {pixReady ? null : <NoPixWarning storeId={storeId} />}
         <SubmitButton pending={pending} pendingText={t("issuing")}>
           {t("issue")}
         </SubmitButton>

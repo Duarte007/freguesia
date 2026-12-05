@@ -112,6 +112,10 @@ export class SupabaseStoreRepository implements StoreRepository {
           city: input.city,
           neighborhood: input.neighborhood,
           visibility: input.visibility,
+          pix_key_type: input.pixKeyType,
+          pix_key: input.pixKey,
+          pix_receiver_name: input.pixReceiverName,
+          pix_receiver_city: input.pixReceiverCity,
         })
         .select(COLS)
         .single<StoreRow>(),

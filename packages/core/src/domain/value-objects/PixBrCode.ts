@@ -1,5 +1,8 @@
 import { DomainError } from "../../shared/result";
 import type { PixKeyType } from "../entities/Store";
+import { cleanPixText as clean, validatePixKey } from "./PixKey";
+
+export { normalizePixKey } from "./PixKey";
 
 /**
  * Static Pix "copia e cola" payload (BR Code, EMV QRCPS-MPM) as specified by the Banco Central.
@@ -22,35 +25,6 @@ const field = (id: string, value: string): string => {
   return `${id}${String(value.length).padStart(2, "0")}${value}`;
 };
 
-/** Removes accents and characters outside the allowed set; trims to max length. */
-const clean = (text: string, max: number): string =>
-  text
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/[^A-Za-z0-9 .,\-/]/g, "")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, max);
-
-/** Normalizes the key the way banks expect it. */
-export function normalizePixKey(type: PixKeyType, key: string): string {
-  const k = key.trim();
-  switch (type) {
-    case "cpf":
-    case "cnpj":
-      return k.replace(/\D/g, "");
-    case "phone": {
-      const digits = k.replace(/\D/g, "");
-      // 10-11 digits = national number (DDD + phone; DDD 55 exists). 12-13 already carry the country code.
-      return `+${digits.length >= 12 && digits.startsWith("55") ? digits : `55${digits}`}`;
-    }
-    case "email":
-      return k.toLowerCase();
-    default:
-      return k;
-  }
-}
-
 /** CRC16-CCITT (poly 0x1021, init 0xFFFF), as required by the BR Code. */
 export function crc16(payload: string): string {
   let crc = 0xffff;
@@ -62,10 +36,10 @@ export function crc16(payload: string): string {
 }
 
 export function buildPixPayload(input: PixPayloadInput): string {
-  const key = normalizePixKey(input.keyType, input.key);
+  if (!input.key?.trim()) throw new DomainError("pix.no_key", "A loja ainda não cadastrou a chave Pix.");
+  const key = validatePixKey(input.keyType, input.key);
   const name = clean(input.receiverName, 25);
   const city = clean(input.receiverCity, 15);
-  if (!key) throw new DomainError("pix.no_key", "A loja ainda não cadastrou a chave Pix.");
   if (!name || !city) throw new DomainError("pix.no_receiver", "A loja precisa informar nome e cidade de quem recebe o Pix.");
   if (input.amountCents !== undefined && input.amountCents !== null && (!Number.isInteger(input.amountCents) || input.amountCents <= 0)) {
     throw new DomainError("pix.invalid_amount", "Valor do Pix inválido.");

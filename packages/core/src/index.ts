@@ -26,7 +26,19 @@ export { SaveProduct } from "./application/use-cases/SaveProduct";
 export { SaveCustomer, type SaveCustomerCommand } from "./application/use-cases/SaveCustomer";
 export { RegisterSale } from "./application/use-cases/RegisterSale";
 export { ManageCatalog, ManageCustomers, CancelSale, UpdateStoreSettings, type UpdateStoreSettingsCommand } from "./application/use-cases/StoreAdmin";
-export { buildPixPayload, normalizePixKey, type PixPayloadInput } from "./domain/value-objects/PixBrCode";
+export { buildPixPayload, type PixPayloadInput } from "./domain/value-objects/PixBrCode";
+export {
+  normalizePixKey,
+  validatePixKey,
+  pixKeyProblem,
+  parsePixSettings,
+  isPixReady,
+  isPixKeyType,
+  isValidCpf,
+  isValidCnpj,
+  PIX_KEY_TYPES,
+  type PixSettings,
+} from "./domain/value-objects/PixKey";
 export {
   invoiceBalanceCents,
   acceptsPayment,

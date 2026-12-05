@@ -8,6 +8,7 @@ import { SubmitButton } from "@/components/ui/submit-button";
 import { useFormAction } from "@/lib/use-form-action";
 import { centsToInput, phoneBr } from "@/lib/format";
 import { updateStoreAction } from "../actions";
+import { PixFields } from "@/components/store/pix-fields";
 
 export function SettingsForm({ store }: { store: Store }) {
   const t = useTranslations("settings");
@@ -113,34 +114,12 @@ export function SettingsForm({ store }: { store: Store }) {
         </fieldset>
       </Card>
 
-      <Card className="grid gap-4">
+      <Card className="grid gap-4" id="pix">
         <div>
           <h2 className="font-semibold">{t("pixTitle")}</h2>
           <p className="text-sm text-muted">{t("pixText")}</p>
         </div>
-        <div className="grid grid-cols-[auto_1fr] gap-3">
-          <Field label={t("pixType")}>
-            <Select name="pixKeyType" defaultValue={store.pixKeyType ?? ""}>
-              <option value="">{t("none")}</option>
-              <option value="cpf">CPF</option>
-              <option value="cnpj">CNPJ</option>
-              <option value="phone">{t("phone")}</option>
-              <option value="email">Email</option>
-              <option value="random">{t("random")}</option>
-            </Select>
-          </Field>
-          <Field label={t("pixKey")}>
-            <Input name="pixKey" defaultValue={store.pixKey ?? ""} placeholder={t("pixKeyPlaceholder")} />
-          </Field>
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <Field label={t("receiverName")} hint={t("upTo", { count: 25 })}>
-            <Input name="pixReceiverName" maxLength={25} defaultValue={store.pixReceiverName ?? ""} />
-          </Field>
-          <Field label={t("receiverCity")} hint={t("upTo", { count: 15 })}>
-            <Input name="pixReceiverCity" maxLength={15} defaultValue={store.pixReceiverCity ?? ""} />
-          </Field>
-        </div>
+        <PixFields initial={store} defaultCity={store.city} />
       </Card>
 
       <Card className="grid gap-4">
