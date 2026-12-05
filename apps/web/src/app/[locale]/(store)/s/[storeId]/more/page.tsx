@@ -33,6 +33,8 @@ async function Links({ params }: { params: Promise<{ storeId: string }> }) {
   const [stores, t] = await Promise.all([readOnly ? [] : ctx.stores.listMine(), getTranslations("more")]);
   const account = [
     ...(stores.length > 1 ? [{ href: "/s", title: t("switchStore"), text: t("youHaveStores", { count: stores.length }) }] : []),
+    // only store accounts get here (the store area is closed to customers), so anyone here may open another store
+    { href: "/onboarding", title: t("newStore"), text: t("newStoreText") },
     { href: "/c/account", title: t("phoneAlerts"), text: t("phoneAlertsText") },
     { href: "/c", title: t("myPurchases"), text: t("myPurchasesText") },
   ];
