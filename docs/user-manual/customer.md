@@ -132,4 +132,6 @@ Em **Conta → Idioma**, escolha **Português** ou **English**. A troca vale na 
 
 **Como pago?** Pela fatura, com Pix (veja o passo 4). Se a loja não cadastrou chave Pix, combine o pagamento com ela.
 
-**Quero vender também.** Na tela inicial, toque em **Minha loja** e siga o [manual do dono](store-owner.md).
+**Quero vender também.** Contas de cliente não criam lojas. Peça ao suporte do Freguesia para liberar a conta de loja; depois, na tela inicial, toque em **Minha loja** e siga o [manual do dono](store-owner.md).
+
+**Como volto para a tela inicial?** Em **Explorar**, toque no ícone do Freguesia, ao lado do título.

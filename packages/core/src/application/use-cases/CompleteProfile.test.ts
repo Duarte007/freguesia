@@ -35,6 +35,36 @@ describe("CompleteProfile", () => {
     expect(seen).toEqual(["maria+app", "Sem nome"]);
   });
 
+  it("makes a store owner on the first visit when the person runs a store", async () => {
+    const { users, directory, user } = seed();
+    const saved = await new CompleteProfile(users, directory).execute(user, { name: "Maria", phone: "31999990000", accountType: "store_owner" });
+    expect(saved.platformRole).toBe("store_owner");
+    expect(users.rows.get("clerk_1")?.platformRole).toBe("store_owner");
+    expect(directory.calls).toEqual([["clerk_1", "store_owner"]]);
+  });
+
+  it("keeps buyers as customers", async () => {
+    const { users, directory, user } = seed();
+    const saved = await new CompleteProfile(users, directory).execute(user, { name: "Maria", phone: "31999990000", accountType: "customer" });
+    expect(saved.platformRole).toBe("customer");
+    expect(directory.calls).toEqual([]);
+  });
+
+  it("never changes the role once the profile is complete, nor demotes owners or admins", async () => {
+    const { users, directory, user } = seed();
+    const uc = new CompleteProfile(users, directory);
+    const done = await uc.execute(user, { name: "Maria", phone: "31999990000" });
+    const again = await uc.execute(done, { name: "Maria", phone: "31999990000", accountType: "store_owner" });
+    expect(again.platformRole).toBe("customer");
+    let roleWrites = 0;
+    users.setPlatformRole = async () => void roleWrites++;
+    const admin = { ...user, phoneE164: null, platformRole: "super_admin" as const };
+    await uc.execute(admin, { name: "Ana", phone: "31999990000", accountType: "store_owner" });
+    await uc.execute(admin, { name: "Ana", phone: "31999990000", accountType: "customer" });
+    expect(roleWrites).toBe(0);
+    expect(directory.calls).toEqual([]);
+  });
+
   it("knows when the profile is complete", () => {
     expect(placeholderNames(null)).toEqual(["Sem nome"]);
     expect(isProfileComplete({ name: "maria+app", email: "maria+app@x.com", phoneE164: "+5531999990000" })).toBe(false);

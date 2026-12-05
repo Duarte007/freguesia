@@ -251,7 +251,12 @@
     "namePlaceholder": "E.g. Mary Smith",
     "phone": "Phone (WhatsApp)",
     "phoneHint": "With area code. The store uses it to talk about orders and invoices.",
-    "save": "Save"
+    "save": "Save",
+    "accountType": "How will you use Freguesia?",
+    "asCustomer": "I want to buy",
+    "asCustomerHint": "Order from stores, follow your purchases and pay invoices.",
+    "asOwner": "I run a store",
+    "asOwnerHint": "Create your store, record sales and bill customers."
   },
   "actions": {
     "signInAgain": "Please sign in again.",
@@ -294,7 +299,8 @@
     "storeCount": "{count, plural, one {# store} other {# stores}}",
     "stores": "Stores",
     "title": "Explore",
-    "signIn": "Sign in"
+    "signIn": "Sign in",
+    "home": "Home"
   },
   "locale": {
     "switchTo": "Mudar para português",
@@ -371,7 +377,9 @@
     "explore": "Explore stores",
     "signIn": "Sign in",
     "myPurchases": "My purchases",
-    "myStore": "My store"
+    "myStore": "My store",
+    "haveStore": "Run a store?",
+    "createStoreAccount": "Create a store account"
   },
   "welcome": {
     "metaTitle": "Your details",
@@ -410,7 +418,9 @@
     "language": "Language",
     "languageHint": "Applies to the app, emails and phone notices.",
     "title": "Account",
-    "subtitle": "Your details and how you want to be notified"
+    "subtitle": "Your details and how you want to be notified",
+    "sellTitle": "Run a store?",
+    "sellHint": "This is a customer account. To sell on Freguesia, contact support to turn on a store account."
   },
   "purchases": {
     "title": "My purchases",

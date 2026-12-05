@@ -3,9 +3,8 @@ import { normalizePhoneBr } from "../../domain/value-objects/Phone";
 import { assertSlug, slugify } from "../../domain/value-objects/Slug";
 import { DomainError } from "../../shared/result";
 import type { User } from "../../domain/entities/User";
-import type { AuthDirectory } from "../ports/AuthDirectory";
+import { canAccessArea } from "../../domain/value-objects/PlatformRole";
 import type { StoreRepository } from "../ports/StoreRepository";
-import type { UserRepository } from "../ports/UserRepository";
 
 export interface CreateStoreCommand {
   name: string;
@@ -18,24 +17,15 @@ export interface CreateStoreCommand {
 }
 
 /**
- * "Quero vender" (I want to sell): promotes the user to store owner (if needed) and creates the store.
- * Promotion uses the service-role repository; the store is created with the user's token (RLS).
+ * Creates a store for a store owner (or super admin). Customers cannot create stores: the owner role is
+ * chosen when the account is created, or granted later by a super admin. RLS enforces the same rule.
  */
-export class BecomeStoreOwner {
-  constructor(
-    private readonly adminUsers: UserRepository,
-    private readonly directory: AuthDirectory,
-    private readonly storesAsUser: () => StoreRepository,
-  ) {}
+export class CreateStore {
+  constructor(private readonly storesAsUser: () => StoreRepository) {}
 
-  async promote(user: User): Promise<void> {
-    if (user.platformRole === "customer") {
-      await this.adminUsers.setPlatformRole(user.id, "store_owner");
-      await this.directory.setPlatformRole(user.authUserId, "store_owner");
-    }
-  }
-
-  async createStore(user: User, cmd: CreateStoreCommand): Promise<Store> {
+  async execute(user: User, cmd: CreateStoreCommand): Promise<Store> {
+    if (!canAccessArea(user.platformRole, "store"))
+      throw new DomainError("forbidden", "Só contas de loja podem criar lojas.");
     const name = cmd.name.trim();
     if (name.length < 2) throw new DomainError("store.name_required", "Informe o nome da loja.");
     const stores = this.storesAsUser();

@@ -33,6 +33,12 @@ async function Settings() {
           <ProfileForm name={ctx.user.name} phone={phoneBr(ctx.user.phoneE164)} />
         </Card>
       </section>
+      {ctx.user.platformRole === "customer" ? (
+        // creating stores is for store accounts; a customer who starts selling asks support to switch
+        <p className="rounded-xl bg-brand-soft px-3 py-2 text-sm">
+          <strong className="font-medium">{t("sellTitle")}</strong> {t("sellHint")}
+        </p>
+      ) : null}
       <section className="grid gap-2" aria-labelledby="notices">
         <h2 id="notices" className="text-sm font-medium text-muted">
           {t("notices")}

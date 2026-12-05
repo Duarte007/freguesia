@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function Step({ searchParams }: PageProps<"/[locale]/welcome">) {
-  const { next } = await searchParams;
+  const { next, as } = await searchParams;
   const target = safeNext(next);
   const ctx = await appContext();
   if (!ctx) redirect("/sign-in");
@@ -24,7 +24,14 @@ async function Step({ searchParams }: PageProps<"/[locale]/welcome">) {
   const name = placeholderNames(ctx.user.email).includes(ctx.user.name) ? "" : ctx.user.name;
   return (
     <Card className="grid gap-4">
-      <ProfileForm name={name} phone={phoneBr(ctx.user.phoneE164)} next={target} submitLabel={t("continue")} />
+      <ProfileForm
+        name={name}
+        phone={phoneBr(ctx.user.phoneE164)}
+        next={target}
+        submitLabel={t("continue")}
+        // the account type is asked once, here; owners and admins already have their role
+        accountType={ctx.user.platformRole === "customer" ? (as === "owner" ? "store_owner" : "customer") : undefined}
+      />
     </Card>
   );
 }

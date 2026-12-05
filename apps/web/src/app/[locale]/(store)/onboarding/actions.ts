@@ -17,13 +17,12 @@ const schema = z.object({
 export async function createStoreAction(_: ActionState, form: FormData): Promise<ActionState> {
   let storeId: string;
   try {
-    const ctx = await requireArea("customer");
+    // only store accounts (chosen at sign-up or granted by a super admin); RLS checks it again
+    const ctx = await requireArea("store");
     assertNotImpersonating(ctx);
     const parsed = schema.safeParse(Object.fromEntries(form));
     if (!parsed.success) return validationError(parsed.error);
-    const uc = useCases.becomeStoreOwner(ctx);
-    await uc.promote(ctx.user);
-    const store = await uc.createStore({ ...ctx.user, platformRole: "store_owner" }, parsed.data);
+    const store = await useCases.createStore(ctx).execute(ctx.user, parsed.data);
     storeId = store.id;
   } catch (e) {
     return toActionError(e);
