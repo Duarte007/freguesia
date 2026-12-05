@@ -22,6 +22,8 @@ interface Props {
   maxDate: string;
 }
 
+const asapOrDate = (value: string, today: string): string | null => (!value || value <= today ? null : value);
+
 export function CheckoutForm({ storeId, slug, storeName, menu, deliveryFeeCents, minDate, maxDate }: Props) {
   const cart = useCart(storeId);
   const router = useRouter();
@@ -58,7 +60,9 @@ export function CheckoutForm({ storeId, slug, storeName, menu, deliveryFeeCents,
     start(async () => {
       const res = await placeOrderAction(storeId, {
         items: lines.map((l) => ({ variantId: l.variantId, quantity: l.quantity })),
-        requestedFor: String(form.get("requestedFor") || "") || null,
+        // today (the default) or blank means "as soon as possible": sent as null, so an order opened
+        // before midnight and sent after it is not rejected as a past date
+        requestedFor: asapOrDate(String(form.get("requestedFor") || ""), minDate),
         notes: String(form.get("notes") || "").trim() || null,
       });
       if (res.orderId) {
@@ -107,8 +111,8 @@ export function CheckoutForm({ storeId, slug, storeName, menu, deliveryFeeCents,
         <p className="text-xs text-muted">Se você tiver desconto na loja, ele entra no pedido. O valor vai para a sua fatura do mês: nada é cobrado agora.</p>
       </Card>
 
-      <Field label="Para quando?" hint="Hoje, ou escolha outro dia.">
-        <Input type="date" name="requestedFor" min={minDate} max={maxDate} defaultValue={minDate} required />
+      <Field label="Para quando?" hint="Hoje é o quanto antes. Troque a data para agendar outro dia.">
+        <Input type="date" name="requestedFor" min={minDate} max={maxDate} defaultValue={minDate} />
       </Field>
       <Field label="Observação">
         <Textarea name="notes" rows={2} maxLength={500} placeholder="Ex.: sem cebola, entregar na portaria" />
