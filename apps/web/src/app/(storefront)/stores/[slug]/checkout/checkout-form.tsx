@@ -43,7 +43,7 @@ export function CheckoutForm({ storeId, slug, storeName, menu, deliveryFeeCents,
   if (lines.length === 0)
     return (
       <EmptyState
-        title="Seu pedido está vazio"
+        title="Seu carrinho está vazio"
         action={
           <Link href={`/stores/${slug}`} className="text-sm font-medium text-brand">
             Ver o cardápio
@@ -107,8 +107,8 @@ export function CheckoutForm({ storeId, slug, storeName, menu, deliveryFeeCents,
         <p className="text-xs text-muted">Se você tiver desconto na loja, ele entra no pedido. O valor vai para a sua fatura do mês: nada é cobrado agora.</p>
       </Card>
 
-      <Field label="Para quando?" hint="Deixe em branco para o quanto antes.">
-        <Input type="date" name="requestedFor" min={minDate} max={maxDate} />
+      <Field label="Para quando?" hint="Hoje, ou escolha outro dia.">
+        <Input type="date" name="requestedFor" min={minDate} max={maxDate} defaultValue={minDate} required />
       </Field>
       <Field label="Observação">
         <Textarea name="notes" rows={2} maxLength={500} placeholder="Ex.: sem cebola, entregar na portaria" />

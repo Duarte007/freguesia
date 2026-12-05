@@ -13,7 +13,7 @@ const tabs = [
 export function AdminNav() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Admin" className="-mx-4 overflow-x-auto px-4">
+    <nav aria-label="Admin" className="scroll-row -mx-4 overflow-x-auto px-4">
       <ul className="flex gap-1 border-b border-border">
         {tabs.map((t) => {
           const active = t.href === "/admin" ? pathname === "/admin" : pathname.startsWith(t.href);

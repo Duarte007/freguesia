@@ -16,7 +16,7 @@ interface Props {
 
 const variantLabel = (p: StorefrontProduct, name: string) => (p.variants.length > 1 || name !== "Único" ? name : "");
 
-/** The store's menu; when it takes orders, every size gets a stepper and a cart bar shows up. */
+/** The store's menu; when it takes orders, every size gets a stepper and a cart card shows up at the bottom. */
 export function StoreMenu({ storeId, slug, sections, canOrder }: Props) {
   const cart = useCart(storeId);
   return (
@@ -60,14 +60,40 @@ export function StoreMenu({ storeId, slug, sections, canOrder }: Props) {
         ))}
       </div>
       {canOrder && cart.count > 0 ? (
-        <div className="fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-30 px-4">
-          <Link href={`/stores/${slug}/checkout`} className={buttonClass("primary", "lg", "mx-auto flex w-full max-w-xl justify-between shadow-lg")}>
-            <span>
-              Ver pedido · {cart.count} {cart.count === 1 ? "item" : "itens"}
-            </span>
-            <span>{brl(cart.subtotalCents)}</span>
-          </Link>
-        </div>
+        <>
+          {/* room so the last items are not hidden behind the cart card */}
+          <div className="h-24" aria-hidden />
+          <div className="fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-30 mx-auto max-w-xl px-4 pb-2">
+            <div
+              role="region"
+              aria-label="Carrinho"
+              className="flex items-center gap-3 rounded-2xl border border-border bg-surface p-3 shadow-[0_8px_30px_rgb(0_0_0/0.12)]"
+            >
+              <span className="relative grid size-11 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand" aria-hidden>
+                <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M6 7h12l-1 13H7L6 7z" />
+                  <path d="M9 7a3 3 0 0 1 6 0" />
+                </svg>
+                <span className="absolute -right-1.5 -top-1.5 grid min-w-5 place-items-center rounded-full bg-brand px-1 text-[11px] font-semibold leading-5 text-brand-foreground">
+                  {cart.count}
+                </span>
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="text-xs text-muted">Total sem a entrega</p>
+                <p className="whitespace-nowrap font-semibold tabular-nums">
+                  {brl(cart.subtotalCents)}
+                  <span className="font-normal text-muted">
+                    {" "}
+                    / {cart.count} {cart.count === 1 ? "item" : "itens"}
+                  </span>
+                </p>
+              </div>
+              <Link href={`/stores/${slug}/checkout`} className={buttonClass("primary", "md", "shrink-0 px-5")}>
+                Ver carrinho
+              </Link>
+            </div>
+          </div>
+        </>
       ) : null}
     </>
   );

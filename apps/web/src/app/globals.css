@@ -90,3 +90,14 @@ main { animation: page-in 180ms ease-out; }
     scroll-behavior: auto !important;
   }
 }
+
+/* horizontal chip rows: scroll by touch or trackpad without a visible scrollbar */
+.scroll-row {
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  /* soft right edge instead of a hard cut, hinting there is more to swipe */
+  mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+}
+.scroll-row::-webkit-scrollbar {
+  display: none;
+}
