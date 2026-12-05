@@ -30,9 +30,13 @@ export function AuditList({ entries, showTarget = true }: { entries: AuditEntry[
             {showTarget ? (
               <>
                 {" · "}
-                <Link href={`/admin/${e.targetType === "user" ? "users" : "stores"}/${e.targetId}`} className="font-medium text-brand hover:underline">
-                  {e.targetName ?? "removido"}
-                </Link>
+                {e.targetName ? (
+                  <Link href={`/admin/${e.targetType === "user" ? "users" : "stores"}/${e.targetId}`} className="font-medium text-brand hover:underline">
+                    {e.targetName}
+                  </Link>
+                ) : (
+                  <span className="text-muted">removido</span>
+                )}
               </>
             ) : null}
           </p>

@@ -1,6 +1,6 @@
 -- Phase 5 tests: super admin console (roles, store suspension, impersonation log, overview).
 begin;
-select plan(20);
+select plan(22);
 
 insert into public.users (id, clerk_user_id, name, email, platform_role) values
   ('00000000-0000-0000-0000-000000000001', 'user_admin', 'Admin', 'admin@x.com', 'super_admin'),
@@ -45,7 +45,15 @@ select pg_temp.login('user_ze');
 select is((select count(*)::int from public.search_stores(null, null, null, 20)), 0, 'a suspended store leaves the storefront');
 select pg_temp.login('user_tia');
 select throws_ok($$ insert into public.products (store_id, name) values ('10000000-0000-0000-0000-000000000001', 'Pastel') $$, 'P0001', null, 'a suspended store cannot change its menu');
-select is((select suspended_reason from public.stores where id = '10000000-0000-0000-0000-000000000001'), 'Denúncia de golpe', 'the owner sees why');
+select is((select reason from public.store_suspensions where store_id = '10000000-0000-0000-0000-000000000001'), 'Denúncia de golpe', 'the owner sees why');
+reset role;
+select set_config('request.jwt.claims', '', true);
+insert into public.store_customers (store_id, user_id, display_name) values
+  ('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-000000000003', 'Zé');
+set local role authenticated;
+select pg_temp.login('user_ze');
+select is((select count(*)::int from public.stores where id = '10000000-0000-0000-0000-000000000001'), 1, 'a customer still sees the store row');
+select is((select count(*)::int from public.store_suspensions), 0, 'but not why it was suspended');
 
 select pg_temp.login('user_admin');
 select public.admin_set_store_status('10000000-0000-0000-0000-000000000001', 'active');

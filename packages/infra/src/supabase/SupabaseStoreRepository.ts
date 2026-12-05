@@ -25,11 +25,12 @@ interface StoreRow {
   accepts_customer_orders: boolean;
   auto_confirm_receipts: boolean;
   status: StoreStatus;
-  suspended_reason: string | null;
+  /** readable only by members and admins (RLS); null for everyone else */
+  suspension: { reason: string } | null;
 }
 
 const COLS =
-  "id, owner_user_id, slug, name, description, phone, city, neighborhood, visibility, cuisine_tags, brand_color, opening_hours, pix_key_type, pix_key, pix_receiver_name, pix_receiver_city, default_payment_term_days, default_delivery_fee_cents, accepts_customer_orders, auto_confirm_receipts, status, suspended_reason";
+  "id, owner_user_id, slug, name, description, phone, city, neighborhood, visibility, cuisine_tags, brand_color, opening_hours, pix_key_type, pix_key, pix_receiver_name, pix_receiver_city, default_payment_term_days, default_delivery_fee_cents, accepts_customer_orders, auto_confirm_receipts, status, suspension:store_suspensions(reason)";
 
 const toStore = (r: StoreRow): Store => ({
   id: r.id,
@@ -53,7 +54,7 @@ const toStore = (r: StoreRow): Store => ({
   acceptsCustomerOrders: r.accepts_customer_orders,
   autoConfirmReceipts: r.auto_confirm_receipts,
   status: r.status,
-  suspendedReason: r.suspended_reason,
+  suspendedReason: r.status === "suspended" ? (r.suspension?.reason ?? null) : null,
 });
 
 export class SupabaseStoreRepository implements StoreRepository {

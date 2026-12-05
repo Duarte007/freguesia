@@ -41,7 +41,7 @@ export class SetStoreStatus {
   }
 }
 
-/** Logs the impersonation first, then returns the one-time sign-in ticket to view the app as the user. */
+/** Gets the one-time sign-in ticket to view the app as the user, then logs it (only real entries are logged). */
 export class StartImpersonation {
   constructor(
     private readonly admin: AdminRepository,
@@ -55,7 +55,8 @@ export class StartImpersonation {
     if (user.platformRole === "super_admin") {
       throw new DomainError("admin.impersonate_admin", "Não é possível entrar como outro super admin.");
     }
+    const ticket = await this.directory.createImpersonationTicket(user.authUserId, adminAuthUserId);
     await this.admin.logImpersonation(userId);
-    return this.directory.createImpersonationTicket(user.authUserId, adminAuthUserId);
+    return ticket;
   }
 }

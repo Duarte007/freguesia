@@ -1,5 +1,5 @@
 import { createClerkClient, type ClerkClient } from "@clerk/backend";
-import type { AuthDirectory, PlatformRole } from "@freguesia/core";
+import { DomainError, type AuthDirectory, type PlatformRole } from "@freguesia/core";
 
 /** Mirrors the platform role into Clerk publicMetadata (read by the session token). */
 export class ClerkAuthDirectory implements AuthDirectory {
@@ -14,12 +14,21 @@ export class ClerkAuthDirectory implements AuthDirectory {
   }
 
   async createImpersonationTicket(authUserId: string, actorAuthUserId: string): Promise<string> {
-    const token = await this.clerk.actorTokens.create({
-      userId: authUserId,
-      actor: { sub: actorAuthUserId },
-      expiresInSeconds: 120, // the link is used right away
-      sessionMaxDurationInSeconds: 30 * 60,
-    });
+    let token;
+    try {
+      token = await this.clerk.actorTokens.create({
+        userId: authUserId,
+        actor: { sub: actorAuthUserId },
+        expiresInSeconds: 120, // the ticket is used right away
+        sessionMaxDurationInSeconds: 30 * 60,
+      });
+    } catch (e) {
+      console.error("clerk actor token", e);
+      throw new DomainError(
+        "admin.impersonation_unavailable",
+        "O Clerk não liberou o acesso agora. O plano gratuito permite 5 por mês; tente de novo mais tarde.",
+      );
+    }
     if (!token.token) throw new Error("Clerk did not return an impersonation ticket");
     return token.token;
   }

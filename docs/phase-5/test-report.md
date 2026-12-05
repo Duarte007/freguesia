@@ -30,7 +30,7 @@
 | 09 | Reativar | **Reativar loja** | ✅ "Loja reativada." | log do teste |
 | 10 | Busca | Usuários → "cliente" | ✅ Joao Cliente | `06-admin-users-search` |
 | 11 | Mudar papel | Cliente → Dono de loja ("Teste E2E") e de volta | ✅ "Papel atualizado…"; o banco termina com `customer` | `07-admin-user-detail` |
-| 12 | Dono com loja | Maria Dona → Cliente | ✅ "Este usuário é dono de loja. Suspenda ou transfira as lojas antes…" | `08-admin-role-blocked` |
+| 12 | Dono com loja | Maria Dona → Cliente | ✅ "Este usuário ainda tem loja (mesmo suspensa) e continua como dono enquanto ela existir." | `08-admin-role-blocked` |
 | 13 | Histórico | Aba Histórico | ✅ Suspendeu, reativou, mudou papel ×2, com motivos | `09-admin-audit` |
 | 14 | Ver como cliente | Ficha do cliente → **Ver o app como Joao** | ✅ Abre "Minhas compras" do cliente com a faixa amarela "somente leitura" | `11-impersonation-banner` |
 | 15 | Nada muda no modo suporte | Vendo como cliente, mudar "E-mails das lojas" | ✅ Bloqueado com mensagem | log do teste |
@@ -41,3 +41,14 @@ Testes automáticos: `pnpm check` (lint, tipos, 97 testes do core e 4 do infra) 
 **Banco de dados:** migration `admin_console` aplicada no Supabase de desenvolvimento (o mesmo da produção) pelo MCP.
 
 **Observação:** os testes de impersonation usaram 3 das 5 entradas gratuitas do mês no Clerk de desenvolvimento.
+
+### Revisão de código (parte 1)
+
+A revisão achou 8 pontos, todos corrigidos e aplicados no banco (`admin_review_fixes`):
+
+- O motivo da suspensão saiu da tabela de lojas (que os clientes da loja leem) e foi para uma tabela que só a dona e os admins leem.
+- "Ver o app como" só entra no histórico quando o Clerk libera o acesso; se o limite do mês acabar, aparece uma mensagem clara.
+- Na loja suspensa, pausar ou remover produto mostra a mensagem em vez de abrir a tela de erro.
+- A ficha do usuário lista todas as lojas dele (não só entre as 200 mais novas).
+- Mensagem certa para dono com loja suspensa, texto certo sobre clientes da loja suspensa, histórico sem link para itens removidos e números da visão geral sem lojas apagadas.
+- Também corrigido um teste de faturas que falhava entre 21h e meia-noite de São Paulo (comparava a data em UTC).

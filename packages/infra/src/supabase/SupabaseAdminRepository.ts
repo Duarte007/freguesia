@@ -65,6 +65,12 @@ export class SupabaseAdminRepository implements AdminRepository {
     return { ...toUser({ ...row, stores_count: stores.count ?? 0 }), authUserId: row.clerk_user_id };
   }
 
+  async storesOwnedBy(userId: string): Promise<{ id: string; name: string; status: StoreStatus }[]> {
+    return check(
+      await this.db.from("stores").select("id, name, status").eq("owner_user_id", userId).is("deleted_at", null).order("created_at"),
+    ) as { id: string; name: string; status: StoreStatus }[];
+  }
+
   async setUserRole(userId: string, role: PlatformRole, reason: string | null): Promise<void> {
     check(await this.db.rpc("admin_set_user_role", { p_user_id: userId, p_role: role, p_reason: reason }));
   }
@@ -88,8 +94,8 @@ export class SupabaseAdminRepository implements AdminRepository {
     // target names: one query per kind
     const ids = (t: "user" | "store") => [...new Set(rows.filter((r) => r.target_type === t).map((r) => r.target_id))];
     const [users, stores] = await Promise.all([
-      ids("user").length ? this.db.from("users").select("id, name").in("id", ids("user")) : Promise.resolve({ data: [], error: null }),
-      ids("store").length ? this.db.from("stores").select("id, name").in("id", ids("store")) : Promise.resolve({ data: [], error: null }),
+      ids("user").length ? this.db.from("users").select("id, name").in("id", ids("user")).is("deleted_at", null) : Promise.resolve({ data: [], error: null }),
+      ids("store").length ? this.db.from("stores").select("id, name").in("id", ids("store")).is("deleted_at", null) : Promise.resolve({ data: [], error: null }),
     ]);
     const names = new Map<string, string>();
     for (const r of [...(check(users) ?? []), ...(check(stores) ?? [])] as { id: string; name: string }[]) names.set(r.id, r.name);

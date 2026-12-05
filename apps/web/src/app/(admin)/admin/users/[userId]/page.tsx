@@ -16,8 +16,7 @@ async function UserDetail({ params }: { params: Promise<{ userId: string }> }) {
   const ctx = await requireArea("admin");
   const user = /^[0-9a-f-]{36}$/i.test(userId) ? await ctx.admin.findUser(userId) : null;
   if (!user) notFound();
-  const [log, stores] = await Promise.all([ctx.admin.auditLog({ targetId: user.id, limit: 20 }), ctx.stores.listReadable(200)]);
-  const owned = stores.filter((s) => s.ownerUserId === user.id);
+  const [log, owned] = await Promise.all([ctx.admin.auditLog({ targetId: user.id, limit: 20 }), ctx.admin.storesOwnedBy(user.id)]);
   const self = user.id === ctx.user.id;
   return (
     <>

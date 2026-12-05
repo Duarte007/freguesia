@@ -128,7 +128,10 @@ export function ProductForm({ storeId, product, categories }: { storeId: string;
           disabled={pending}
           onClick={() => {
             if (window.confirm(`Remover "${product.name}" do cardápio? As vendas antigas continuam no histórico.`))
-              start(() => deleteProductAction(storeId, product.id));
+              start(async () => {
+                const res = await deleteProductAction(storeId, product.id);
+                if (res?.error) setState(res);
+              });
           }}
         >
           Remover do cardápio

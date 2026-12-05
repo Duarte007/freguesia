@@ -83,15 +83,23 @@ export async function saveProductAction(storeId: string, payload: ProductPayload
   redirect(`/s/${storeId}/menu`);
 }
 
-export async function toggleProductAction(storeId: string, productId: string, active: boolean): Promise<void> {
-  const { ctx } = await storeCtx(storeId);
-  await useCases.manageCatalog(ctx).setActive(id.parse(productId), z.boolean().parse(active));
+export async function toggleProductAction(storeId: string, productId: string, active: boolean): Promise<ActionState> {
+  try {
+    const { ctx } = await storeCtx(storeId);
+    await useCases.manageCatalog(ctx).setActive(id.parse(productId), z.boolean().parse(active));
+  } catch (e) {
+    return toActionError(e);
+  }
   revalidatePath(`/s/${storeId}/menu`);
 }
 
-export async function deleteProductAction(storeId: string, productId: string): Promise<void> {
-  const { ctx } = await storeCtx(storeId);
-  await useCases.manageCatalog(ctx).remove(id.parse(productId));
+export async function deleteProductAction(storeId: string, productId: string): Promise<ActionState> {
+  try {
+    const { ctx } = await storeCtx(storeId);
+    await useCases.manageCatalog(ctx).remove(id.parse(productId));
+  } catch (e) {
+    return toActionError(e);
+  }
   revalidatePath(`/s/${storeId}/menu`);
   redirect(`/s/${storeId}/menu`);
 }

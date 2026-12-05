@@ -40,6 +40,7 @@ export interface AdminRepository {
   overview(): Promise<AdminOverview>;
   searchUsers(query: string | null, limit: number): Promise<AdminUserRow[]>;
   findUser(userId: string): Promise<(AdminUserRow & { authUserId: string }) | null>;
+  storesOwnedBy(userId: string): Promise<{ id: string; name: string; status: StoreStatus }[]>;
   setUserRole(userId: string, role: PlatformRole, reason: string | null): Promise<void>;
   setStoreStatus(storeId: string, status: StoreStatus, reason: string | null): Promise<void>;
   logImpersonation(userId: string): Promise<void>;

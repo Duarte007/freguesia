@@ -25,7 +25,7 @@ A primeira aba mostra os números da plataforma: usuários (e quantos chegaram e
 Na aba **Lojas**, toque numa loja para ver a dona, como ela aparece na vitrine e o histórico dela.
 
 - **Abrir a loja (só leitura)** mostra tudo o que a dona vê, com os botões desligados. **Sair da loja**, no topo, volta para a ficha da loja.
-- **Suspender loja** pede um motivo, que a dona vai ler. A loja sai da vitrine e não registra vendas nem pedidos novos, e o cardápio e os clientes ficam travados. Faturas, pagamentos e caixa continuam funcionando, para as dívidas antigas poderem ser pagas.
+- **Suspender loja** pede um motivo, que a dona vai ler. A loja sai da vitrine e não registra vendas nem pedidos novos, o cardápio fica travado e não entram clientes novos. Faturas, pagamentos e caixa continuam funcionando, para as dívidas antigas poderem ser pagas.
 - **Reativar loja** desfaz tudo na hora.
 
 | Lojas | Loja suspensa | O que a dona vê |
@@ -37,7 +37,7 @@ Na aba **Lojas**, toque numa loja para ver a dona, como ela aparece na vitrine e
 Na aba **Usuários**, busque por nome ou email (a busca ignora acento). Na ficha da pessoa:
 
 - **Papel na plataforma**: escolha Cliente, Dono de loja ou Super admin, escreva um motivo (opcional) e toque em **Salvar papel**. A pessoa vê a mudança no próximo acesso.
-- Não dá para tirar o papel de dono de quem ainda tem loja (suspenda a loja e fale com a pessoa antes), nem mudar o seu próprio papel.
+- Quem ainda tem loja (mesmo suspensa) continua como dono enquanto ela existir. Também não dá para mudar o seu próprio papel.
 
 | Busca | Ficha | Mudança bloqueada |
 |---|---|---|

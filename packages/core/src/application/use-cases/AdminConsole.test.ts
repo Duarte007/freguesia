@@ -21,6 +21,7 @@ function fakeAdmin() {
     },
     searchUsers: async () => [ze],
     findUser: async (id) => (id === ze.id ? ze : id === "u-admin2" ? { ...ze, id, authUserId: "user_a2", platformRole: "super_admin" } : null),
+    storesOwnedBy: async () => [],
     setUserRole: async (id, role, reason) => void log.push(`role ${id} ${role} ${reason}`),
     setStoreStatus: async (id, status, reason) => void log.push(`store ${id} ${status} ${reason}`),
     logImpersonation: async (id) => void log.push(`impersonate ${id}`),
@@ -64,7 +65,17 @@ describe("admin console", () => {
     expect(log).toEqual(["store s1 suspended Golpe", "store s1 active null"]);
   });
 
-  it("logs the impersonation before returning the sign-in ticket", async () => {
+  it("logs nothing when the directory refuses the ticket", async () => {
+    const { repo, log } = fakeAdmin();
+    const dir = new FakeDirectory();
+    dir.createImpersonationTicket = async () => {
+      throw new Error("quota");
+    };
+    await expect(new StartImpersonation(repo, dir).execute("user_admin", "u-ze")).rejects.toThrow("quota");
+    expect(log).toEqual([]);
+  });
+
+  it("logs the impersonation and returns the sign-in ticket", async () => {
     const { repo, log } = fakeAdmin();
     const uc = new StartImpersonation(repo, new FakeDirectory());
     expect(await uc.execute("user_admin", "u-ze")).toBe("ticket:user_ze:user_admin");

@@ -58,7 +58,7 @@ async function StoreDetail({ params }: { params: Promise<{ storeId: string }> })
             </p>
           ) : (
             <p className="text-sm text-muted">
-              A loja sai da vitrine e não registra vendas nem pedidos novos, e o cardápio e os clientes ficam travados. Faturas, pagamentos
+              A loja sai da vitrine e não registra vendas nem pedidos novos, o cardápio fica travado e não entram clientes novos. Faturas, pagamentos
               e caixa continuam funcionando, para as dívidas antigas poderem ser pagas.
             </p>
           )}
