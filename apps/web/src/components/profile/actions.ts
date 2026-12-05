@@ -1,9 +1,11 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { z } from "zod";
 import { toActionError, type ActionState } from "@/lib/action-result";
+import { OWNER_INTENT_COOKIE } from "@/lib/owner-intent";
 import { safeNext } from "@/lib/safe-next";
 import { assertNotImpersonating } from "@/server/auth";
 import { appContext, useCases } from "@/server/container";
@@ -32,6 +34,7 @@ export async function saveProfileAction(next: string | null, _: ActionState, for
   } catch (e) {
     return toActionError(e);
   }
+  (await cookies()).delete(OWNER_INTENT_COOKIE);
   revalidatePath("/", "layout");
   // a new store account with nowhere specific to go starts by creating the store
   if (next !== null) redirect(becameOwner && safeNext(next) === "/" ? "/onboarding" : safeNext(next));
