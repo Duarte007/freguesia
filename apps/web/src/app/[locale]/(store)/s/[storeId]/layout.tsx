@@ -4,6 +4,8 @@ import { Suspense } from "react";
 import { UserButton } from "@clerk/nextjs";
 import { StoreNav } from "@/components/store/store-nav";
 import { requireStore } from "@/server/auth";
+import { LocaleSwitcher } from "@/components/locale-switcher";
+import { STORE_THEME_CLASS, StoreThemeStyle } from "@/components/store-theme";
 
 async function StoreName({ params }: { params: Promise<{ storeId: string }> }) {
   const { storeId } = await params;
@@ -41,6 +43,13 @@ async function HeaderActions({ params }: { params: Promise<{ storeId: string }> 
   );
 }
 
+/** Applies the store's chosen color to the whole store area. */
+async function StoreTheme({ params }: { params: Promise<{ storeId: string }> }) {
+  const { storeId } = await params;
+  const { store } = await requireStore(storeId);
+  return <StoreThemeStyle color={store.brandColor} />;
+}
+
 /** Tells the owner the store is suspended, why, and what still works. */
 async function SuspendedNotice({ params }: { params: Promise<{ storeId: string }> }) {
   const { storeId } = await params;
@@ -75,13 +84,19 @@ async function ReadOnlyGuard({ params, children }: { params: Promise<{ storeId: 
 
 export default function StoreLayout({ children, params }: LayoutProps<"/[locale]/s/[storeId]">) {
   return (
-    <div className="min-h-dvh pb-24">
+    <div className={`${STORE_THEME_CLASS} min-h-dvh pb-24`}>
+      <Suspense fallback={null}>
+        <StoreTheme params={params} />
+      </Suspense>
       <header className="sticky top-0 z-10 border-b border-border bg-background/90 backdrop-blur">
         <div className="mx-auto flex max-w-2xl items-center justify-between gap-3 px-4 py-3">
           <Suspense fallback={<div className="h-9 w-40 animate-pulse rounded bg-foreground/5" />}>
             <StoreName params={params} />
           </Suspense>
           <div className="flex shrink-0 items-center gap-1">
+            <Suspense fallback={null}>
+              <LocaleSwitcher />
+            </Suspense>
             <Suspense fallback={null}>
               <HeaderActions params={params} />
             </Suspense>
