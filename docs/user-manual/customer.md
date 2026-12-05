@@ -52,6 +52,8 @@ Quando a loja fecha o mês, a fatura aparece em **Minhas compras**, no nome da l
 |---|---|---|
 | ![Fatura com Pix](../images/phase-2/06-customer-invoice-pix.png) | ![Informado](../images/phase-2/07-customer-reported.png) | ![Paga](../images/phase-2/16-customer-invoice-paid.png) |
 
+**Lembretes:** se a loja usa lembretes, você recebe um aviso (email e celular) 3 dias antes do vencimento e, se a fatura vencer, um por semana até pagar. Depois de pagar tudo, os lembretes param.
+
 Se a loja **recusar** o pagamento, você vê o motivo na fatura e pode mandar outro comprovante.
 
 ![Pagamento recusado](../images/phase-2/22-customer-rejected.png)
@@ -89,7 +91,7 @@ Em **Pedidos** você acompanha: **Esperando** (pode cancelar), **Aceito** ou **R
 
 Na aba **Conta**:
 
-- **Avisos neste aparelho**: ligue para receber notificação de pedido aceito ou recusado, fatura nova e pagamento confirmado. O navegador pede permissão; toque em **Permitir**. Ligue em cada aparelho que você usa.
+- **Avisos neste aparelho**: ligue para receber notificação de pedido aceito ou recusado, fatura nova, lembrete de vencimento e pagamento confirmado. O navegador pede permissão; toque em **Permitir**. Ligue em cada aparelho que você usa.
 - **E-mails das lojas**: desligue se não quiser receber emails das lojas.
 
 **Instalar:** no Android (Chrome), abra o menu ⋮ e toque em **Instalar app** ou **Adicionar à tela inicial**. No **iPhone**, abra no Safari, toque em **Compartilhar** e depois em **Adicionar à Tela de Início**. No iPhone os avisos só funcionam pelo app instalado.

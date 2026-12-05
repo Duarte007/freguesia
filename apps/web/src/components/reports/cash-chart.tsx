@@ -15,7 +15,7 @@ export interface CashChartPoint {
 
 const W = 360;
 const H = 188;
-const PAD = { top: 12, right: 4, bottom: 24, left: 44 };
+const PAD = { top: 12, right: 4, bottom: 24, left: 58 };
 const BAR_GAP = 2;
 
 /** Axis label: "R$ 0", "R$ 800", "R$ 1,5 mil". */
