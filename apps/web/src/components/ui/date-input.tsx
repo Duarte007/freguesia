@@ -22,8 +22,10 @@ export function brToIso(text: string): string | null {
   return day <= days ? `${y}-${mo}-${d}` : null;
 }
 
-/** Keeps digits and inserts the slashes: "0512" -> "05/12". */
+/** Keeps digits and inserts the slashes: "0512" -> "05/12". A pasted ISO date is converted. */
 export function maskBr(text: string): string {
+  const iso = /^\s*(\d{4})-(\d{2})-(\d{2})\s*$/.exec(text);
+  if (iso) return `${iso[3]}/${iso[2]}/${iso[1]}`;
   const digits = text.replace(/\D/g, "").slice(0, 8);
   return [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4, 8)].filter(Boolean).join("/");
 }
@@ -82,8 +84,17 @@ export function DateInput({
         maxLength={10}
         required={required}
         onChange={(e) => {
-          const masked = maskBr(e.currentTarget.value);
-          if (masked !== e.currentTarget.value) e.currentTarget.value = masked;
+          const el = e.currentTarget;
+          const masked = maskBr(el.value);
+          if (masked !== el.value) {
+            // keep the caret after the same number of digits when editing in the middle
+            const caret = el.selectionStart ?? el.value.length;
+            const digitsBefore = el.value.slice(0, caret).replace(/\D/g, "").length;
+            el.value = masked;
+            let pos = 0;
+            for (let seen = 0; pos < masked.length && seen < digitsBefore; pos++) if (/\d/.test(masked[pos]!)) seen++;
+            el.setSelectionRange(pos, pos);
+          }
           validate(masked);
         }}
       />

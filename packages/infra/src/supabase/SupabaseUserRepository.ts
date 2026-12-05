@@ -36,8 +36,7 @@ export class SupabaseUserRepository implements UserRepository {
           clerk_user_id: input.authUserId,
           name: input.name,
           email: input.email,
-          // the phone is typed in the app (Clerk has none): a null from the provider must not erase it
-          ...(input.phoneE164 ? { phone_e164: input.phoneE164 } : {}),
+          // no phone: it is typed in the app (/welcome, Account) and the provider must not overwrite it
           deleted_at: null,
         },
         { onConflict: "clerk_user_id" },
@@ -48,28 +47,16 @@ export class SupabaseUserRepository implements UserRepository {
     return toUser(data);
   }
 
-  async completeProfile(userId: string, input: { name: string; phoneE164: string; previousName: string }): Promise<User> {
+  async completeProfile(userId: string, input: { name: string; phoneE164: string; placeholderNames: string[] }): Promise<User> {
     const { data, error } = await this.db
-      .from("users")
-      .update({ name: input.name, phone_e164: input.phoneE164 })
-      .eq("id", userId)
-      .select("*")
+      .rpc("complete_profile", {
+        p_user_id: userId,
+        p_name: input.name,
+        p_phone: input.phoneE164,
+        p_placeholder_names: input.placeholderNames,
+      })
       .single<UserRow>();
     if (error) throw error;
-    // Store accounts created from this user still carry the placeholder name (email prefix):
-    // only those get the real name, so a name the store typed itself is kept.
-    const renamed = await this.db
-      .from("store_customers")
-      .update({ display_name: input.name })
-      .eq("user_id", userId)
-      .eq("display_name", input.previousName);
-    if (renamed.error) throw renamed.error;
-    const phoned = await this.db
-      .from("store_customers")
-      .update({ phone_e164: input.phoneE164 })
-      .eq("user_id", userId)
-      .is("phone_e164", null);
-    if (phoned.error) throw phoned.error;
     return toUser(data);
   }
 

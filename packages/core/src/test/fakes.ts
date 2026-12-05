@@ -22,7 +22,7 @@ export class InMemoryUsers implements UserRepository {
       id: existing?.id ?? `u-${this.rows.size + 1}`,
       platformRole: existing?.platformRole ?? "customer",
       ...input,
-      phoneE164: input.phoneE164 ?? existing?.phoneE164 ?? null,
+      phoneE164: existing ? existing.phoneE164 : null,
     };
     this.rows.set(input.authUserId, user);
     return user;
@@ -30,7 +30,7 @@ export class InMemoryUsers implements UserRepository {
   async markDeleted(id: string) {
     this.deleted.push(id);
   }
-  async completeProfile(userId: string, input: { name: string; phoneE164: string }) {
+  async completeProfile(userId: string, input: { name: string; phoneE164: string; placeholderNames: string[] }) {
     for (const [k, u] of this.rows)
       if (u.id === userId) {
         const user = { ...u, name: input.name, phoneE164: input.phoneE164 };

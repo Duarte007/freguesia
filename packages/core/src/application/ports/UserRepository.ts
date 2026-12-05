@@ -10,13 +10,13 @@ export interface UpsertUserInput {
 
 export interface UserRepository {
   findByAuthId(authUserId: string): Promise<User | null>;
-  /** Creates or updates profile data. Never changes the role; a null phone keeps the stored one. */
+  /** Creates or updates name and email from the provider. Never changes the role or the phone (typed in the app). */
   upsertProfile(input: UpsertUserInput): Promise<User>;
   /**
-   * Saves the name and phone the user typed in the app. Store accounts linked to the user that still
-   * carry the email-based placeholder name get the real name, and a missing phone is filled in.
+   * Saves the name and phone the user typed in the app, in one transaction. Store accounts linked to
+   * the user whose name is one of `placeholderNames` get the real name; a missing phone is filled in.
    */
-  completeProfile(userId: string, input: { name: string; phoneE164: string; previousName: string }): Promise<User>;
+  completeProfile(userId: string, input: { name: string; phoneE164: string; placeholderNames: string[] }): Promise<User>;
   markDeleted(authUserId: string): Promise<void>;
   /** Backend only (service role): changes the platform role. */
   setPlatformRole(userId: string, role: PlatformRole): Promise<void>;

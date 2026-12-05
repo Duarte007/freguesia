@@ -1,4 +1,4 @@
-import type { User } from "../../domain/entities/User";
+import { placeholderNames, type User } from "../../domain/entities/User";
 import { normalizePhoneBr } from "../../domain/value-objects/Phone";
 import { DomainError } from "../../shared/result";
 import type { AuthDirectory } from "../ports/AuthDirectory";
@@ -27,8 +27,10 @@ export class CompleteProfile {
     if (name.length > 80) throw new DomainError("profile.name_too_long", "Nome muito longo: use até 80 letras.");
     const phoneE164 = normalizePhoneBr(input.phone);
     if (!phoneE164) throw new DomainError("profile.phone_required", "Informe seu telefone com DDD.");
+    const saved = await this.users.completeProfile(user.id, { name, phoneE164, placeholderNames: placeholderNames(user.email) });
+    // after the database: if this fails the user sees an error and saves again (the step is idempotent)
     const { firstName, lastName } = splitName(name);
     await this.directory.setName(user.authUserId, firstName, lastName);
-    return this.users.completeProfile(user.id, { name, phoneE164, previousName: user.name });
+    return saved;
   }
 }

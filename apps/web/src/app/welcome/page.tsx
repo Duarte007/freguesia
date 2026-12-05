@@ -1,3 +1,4 @@
+import { placeholderNames } from "@freguesia/core";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ProfileForm } from "@/components/profile/profile-form";
@@ -15,8 +16,7 @@ async function Step({ searchParams }: PageProps<"/welcome">) {
   if (!ctx) redirect("/sign-in");
   if (ctx.profileComplete || ctx.impersonatorId) redirect(target);
   // the email-based placeholder is not a name: leave the field empty
-  const placeholder = ctx.user.email ? ctx.user.email.split("@")[0] : null;
-  const name = ctx.user.name === placeholder || ctx.user.name === "Sem nome" ? "" : ctx.user.name;
+  const name = placeholderNames(ctx.user.email).includes(ctx.user.name) ? "" : ctx.user.name;
   return (
     <Card className="grid gap-4">
       <ProfileForm name={name} phone={phoneBr(ctx.user.phoneE164)} next={target} submitLabel="Continuar" />

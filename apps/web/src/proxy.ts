@@ -21,6 +21,7 @@ const isProtected = createRouteMatcher([
 export default clerkMiddleware(async (auth, req) => {
   if (isProtected(req)) await auth.protect();
   // lets server code send the user back here after the profile step (/welcome?next=)
+  if (req.nextUrl.pathname.startsWith("/api/")) return;
   const headers = new Headers(req.headers);
   headers.set("x-pathname", req.nextUrl.pathname + req.nextUrl.search);
   return NextResponse.next({ request: { headers } });

@@ -27,4 +27,10 @@ describe("phone", () => {
     expect(formatPhoneBr("+553133334444")).toBe("(31) 3333-4444");
     expect(formatPhoneBr(null)).toBe("");
   });
+  it("keeps international numbers typed with their country code", () => {
+    expect(normalizePhoneBr("+1 202 555 0100")).toBe("+12025550100");
+    expect(formatPhoneBr("+12025550100")).toBe("+12025550100");
+    expect(normalizePhoneBr(formatPhoneBr("+12025550100"))).toBe("+12025550100");
+    expect(() => normalizePhoneBr("+1 23")).toThrow(/Telefone/);
+  });
 });

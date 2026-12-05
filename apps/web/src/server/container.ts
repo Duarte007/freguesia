@@ -7,6 +7,7 @@ import {
   BecomeStoreOwner,
   CancelSale,
   CompleteProfile,
+  isProfileComplete,
   EnsureUserFromAuth,
   ExportMonthCsv,
   ManageCash,
@@ -143,10 +144,9 @@ export const appContext = cache(async (): Promise<AppContext | null> => {
 
   const db = createUserClient(supabaseEnv(), () => getToken());
   const uid = async () => user.id;
-  const hasName = Boolean(clerkUser.firstName?.trim() || clerkUser.lastName?.trim());
   return {
     user,
-    profileComplete: hasName && user.phoneE164 !== null,
+    profileComplete: isProfileComplete(user),
     impersonatorId: (actor as { sub?: string } | undefined)?.sub ?? null,
     stores: new SupabaseStoreRepository(db, uid),
     catalog: new SupabaseCatalogRepository(db),

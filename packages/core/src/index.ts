@@ -5,7 +5,7 @@ export * from "./domain/value-objects/PlatformRole";
 export { slugify, assertSlug } from "./domain/value-objects/Slug";
 export { normalizePhoneBr, formatPhoneBr } from "./domain/value-objects/Phone";
 export { priceOrder, type Discount, type OrderTotals, type PricedLine } from "./domain/services/OrderPricing";
-export type { User } from "./domain/entities/User";
+export { isProfileComplete, placeholderNames, type User } from "./domain/entities/User";
 export type { Store, StoreStatus, StoreVisibility, PixKeyType } from "./domain/entities/Store";
 export type { Product, ProductVariant, ProductCategory } from "./domain/entities/Catalog";
 export type { StoreCustomer, CustomerBalance } from "./domain/entities/StoreCustomer";

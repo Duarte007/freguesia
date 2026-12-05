@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FakeDirectory, InMemoryUsers } from "../../test/fakes";
+import { isProfileComplete, placeholderNames } from "../../domain/entities/User";
 import { CompleteProfile, splitName } from "./CompleteProfile";
 
 const seed = () => {
@@ -23,6 +24,22 @@ describe("CompleteProfile", () => {
     await expect(uc.execute(user, { name: "Maria", phone: "" })).rejects.toThrow("Informe seu telefone com DDD.");
     await expect(uc.execute(user, { name: "Maria", phone: "1234" })).rejects.toThrow("Telefone inválido");
     expect(directory.names).toEqual([]);
+  });
+
+  it("only rewrites store names that are placeholders", async () => {
+    const { users, directory, user } = seed();
+    let seen: string[] = [];
+    const orig = users.completeProfile.bind(users);
+    users.completeProfile = async (id, input) => ((seen = input.placeholderNames), orig(id, input));
+    await new CompleteProfile(users, directory).execute(user, { name: "Maria", phone: "31999990000" });
+    expect(seen).toEqual(["maria+app", "Sem nome"]);
+  });
+
+  it("knows when the profile is complete", () => {
+    expect(placeholderNames(null)).toEqual(["Sem nome"]);
+    expect(isProfileComplete({ name: "maria+app", email: "maria+app@x.com", phoneE164: "+5531999990000" })).toBe(false);
+    expect(isProfileComplete({ name: "Maria", email: "maria+app@x.com", phoneE164: null })).toBe(false);
+    expect(isProfileComplete({ name: "Maria", email: "maria+app@x.com", phoneE164: "+5531999990000" })).toBe(true);
   });
 
   it("splits single and compound names", () => {
