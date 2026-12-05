@@ -1,6 +1,9 @@
 import "server-only";
 import { auth, currentUser } from "@clerk/nextjs/server";
 import {
+  ChangeUserRole,
+  SetStoreStatus,
+  StartImpersonation,
   BecomeStoreOwner,
   CancelSale,
   EnsureUserFromAuth,
@@ -27,6 +30,7 @@ import { ConsoleEmailSender, ResendEmailSender } from "@freguesia/infra/email";
 import { WebPushSender } from "@freguesia/infra/push";
 import { ClaudeReceiptExtractor, CompositeReceiptExtractor, PdfTextReceiptExtractor } from "@freguesia/infra/receipts";
 import {
+  SupabaseAdminRepository,
   SupabaseNotificationPreferences,
   SupabaseCashRepository,
   SupabaseCatalogRepository,
@@ -106,6 +110,7 @@ export interface AppContext {
   invoices: SupabaseInvoiceRepository;
   cash: SupabaseCashRepository;
   notifications: SupabaseNotificationPreferences;
+  admin: SupabaseAdminRepository;
 }
 
 /**
@@ -142,6 +147,7 @@ export const appContext = cache(async (): Promise<AppContext | null> => {
     invoices: new SupabaseInvoiceRepository(db),
     cash: new SupabaseCashRepository(db),
     notifications: new SupabaseNotificationPreferences(db),
+    admin: new SupabaseAdminRepository(db),
   };
 });
 
@@ -171,6 +177,9 @@ export const useCases = {
   manageInvoices: (ctx: AppContext) => new ManageInvoices(ctx.invoices, receipts(), newId),
   reportPayment: (ctx: AppContext) => new ReportPayment(ctx.invoices, receipts(), newId),
   manageCash: (ctx: AppContext) => new ManageCash(ctx.cash),
+  changeUserRole: (ctx: AppContext) => new ChangeUserRole(ctx.admin, directory()),
+  setStoreStatus: (ctx: AppContext) => new SetStoreStatus(ctx.admin),
+  startImpersonation: (ctx: AppContext) => new StartImpersonation(ctx.admin, directory()),
   validateReceipt: () =>
     new ValidateReceipt(new SupabaseReceiptValidationRepository(serviceDb()), receipts(), receiptExtractor(), sha256),
   processOutbox: () => {

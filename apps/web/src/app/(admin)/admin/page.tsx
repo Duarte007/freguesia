@@ -1,56 +1,67 @@
-import { UserButton } from "@clerk/nextjs";
 import Link from "next/link";
 import { Suspense } from "react";
-import { Card, EmptyState, PageHeader } from "@/components/ui/card";
+import { AuditList } from "@/components/admin/audit-list";
+import { Card, PageHeader } from "@/components/ui/card";
+import { brl } from "@/lib/format";
 import { requireArea } from "@/server/auth";
 
 export const metadata = { title: "Super admin" };
 
-const STORE_LIMIT = 200;
+function Stat({ label, value, hint, href }: { label: string; value: string; hint?: string; href?: string }) {
+  const body = (
+    <Card className="grid gap-0.5 p-3">
+      <p className="text-xs text-muted">{label}</p>
+      <p className="text-xl font-semibold">{value}</p>
+      {hint ? <p className="text-xs text-muted">{hint}</p> : null}
+    </Card>
+  );
+  return href ? (
+    <Link href={href} className="rounded-2xl hover:ring-2 hover:ring-brand/30">
+      {body}
+    </Link>
+  ) : (
+    body
+  );
+}
 
-async function Stores() {
+async function Overview() {
   const ctx = await requireArea("admin");
-  const stores = await ctx.stores.listReadable(STORE_LIMIT);
-  if (stores.length === 0) return <EmptyState title="Nenhuma loja cadastrada ainda" />;
+  const [o, recent] = await Promise.all([ctx.admin.overview(), ctx.admin.auditLog({ limit: 5 })]);
   return (
-    <section className="grid gap-2">
-      <h2 className="font-semibold">
-        Lojas ({stores.length === STORE_LIMIT ? `${STORE_LIMIT} mais recentes` : stores.length})
-      </h2>
-      <p className="text-sm text-muted">Abrir uma loja mostra tudo o que a dona vê, só para leitura.</p>
-      <Card className="divide-y divide-border p-0">
-        {stores.map((s) => (
-          <Link key={s.id} href={`/s/${s.id}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-brand-soft/50">
-            <div className="min-w-0">
-              <p className="truncate font-medium">{s.name}</p>
-              <p className="truncate text-sm text-muted">
-                /{s.slug}
-                {s.city ? ` · ${s.city}` : ""}
-              </p>
-            </div>
-            <svg viewBox="0 0 24 24" className="size-5 shrink-0 text-muted" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d="M9 18l6-6-6-6" />
-            </svg>
+    <>
+      <section className="grid grid-cols-2 gap-2 sm:grid-cols-3" aria-label="Números da plataforma">
+        <Stat label="Usuários" value={String(o.users)} hint={`+${o.newUsers30d} em 30 dias`} href="/admin/users" />
+        <Stat label="Donos de loja" value={String(o.storeOwners)} href="/admin/users" />
+        <Stat
+          label="Lojas ativas"
+          value={String(o.storesActive)}
+          hint={o.storesSuspended ? `${o.storesSuspended} suspensa${o.storesSuspended > 1 ? "s" : ""}` : "nenhuma suspensa"}
+          href="/admin/stores"
+        />
+        <Stat label="Vendas em 30 dias" value={brl(o.sales30dCents)} hint={`${o.sales30d} vendas`} />
+        <Stat label="Pedidos pelo app" value={String(o.appOrders30d)} hint="em 30 dias" />
+        <Stat label="Fiado em aberto" value={brl(o.openInvoicesCents)} hint="faturas não pagas" />
+      </section>
+      <section className="grid gap-2">
+        <div className="flex items-end justify-between">
+          <h2 className="font-semibold">Últimas ações</h2>
+          <Link href="/admin/audit" className="text-sm font-medium text-brand">
+            Ver tudo
           </Link>
-        ))}
-      </Card>
-    </section>
+        </div>
+        <AuditList entries={recent} />
+      </section>
+    </>
   );
 }
 
 export default function Page() {
   return (
-    <main className="mx-auto grid max-w-xl gap-5 px-4 py-6">
-      <header className="flex items-center justify-between">
-        <span className="text-sm font-semibold text-muted">Freguesia</span>
-        <Suspense fallback={<span className="size-7" />}>
-          <UserButton />
-        </Suspense>
-      </header>
-      <PageHeader title="Super admin" subtitle="Métricas, usuários e impersonation chegam na fase 5." />
+    <>
+      <PageHeader title="Visão geral" subtitle="Números de toda a plataforma" />
       <Suspense fallback={<div className="h-64 animate-pulse rounded-2xl bg-foreground/5" />}>
-        <Stores />
+        <Overview />
       </Suspense>
-    </main>
+    </>
   );
 }

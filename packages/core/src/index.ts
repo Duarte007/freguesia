@@ -6,7 +6,7 @@ export { slugify, assertSlug } from "./domain/value-objects/Slug";
 export { normalizePhoneBr, formatPhoneBr } from "./domain/value-objects/Phone";
 export { priceOrder, type Discount, type OrderTotals, type PricedLine } from "./domain/services/OrderPricing";
 export type { User } from "./domain/entities/User";
-export type { Store, StoreVisibility, PixKeyType } from "./domain/entities/Store";
+export type { Store, StoreStatus, StoreVisibility, PixKeyType } from "./domain/entities/Store";
 export type { Product, ProductVariant, ProductCategory } from "./domain/entities/Catalog";
 export type { StoreCustomer, CustomerBalance } from "./domain/entities/StoreCustomer";
 export type { Order, OrderItem, OrderStatus, OrderSource } from "./domain/entities/Order";
@@ -111,3 +111,5 @@ export {
 } from "./domain/storefront/Storefront";
 export type { StorefrontRepository, StorefrontSearch } from "./application/ports/StorefrontRepository";
 export type { NotificationPreferencesRepository, PushSubscriptionInput } from "./application/ports/NotificationPreferences";
+export type { AdminOverview, AdminRepository, AdminUserRow, AuditAction, AuditEntry } from "./application/ports/AdminRepository";
+export { ChangeUserRole, SetStoreStatus, StartImpersonation } from "./application/use-cases/AdminConsole";

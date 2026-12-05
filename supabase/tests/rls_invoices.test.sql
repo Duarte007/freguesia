@@ -46,7 +46,7 @@ select throws_ok($$ select public.close_invoice('10000000-0000-0000-0000-0000000
   'P0001', 'nenhuma venda em aberto até o fim deste mês', 'no open sales in the month');
 select lives_ok($$ select public.close_invoice('10000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001', '2026-11', -500, 'Cliente fiel') $$,
   'owner closes November for Ana with a discount adjustment');
-select results_eq($$ select number, orders_total_cents, adjustment_cents, total_cents, status::text, due_date - issued_at::date
+select results_eq($$ select number, orders_total_cents, adjustment_cents, total_cents, status::text, due_date - (issued_at at time zone 'America/Sao_Paulo')::date
   from public.invoices where store_customer_id = '20000000-0000-0000-0000-000000000001' $$,
   $$ values (1, 6000, -500, 5500, 'open', 10) $$,
   'invoice #1 sums only November sales (São Paulo month), applies the adjustment and the customer term');
@@ -58,7 +58,7 @@ select throws_ok($$ select count(*) from public.outbox_events $$, '42501', null,
 -- Close December for everyone
 select is(public.close_month('10000000-0000-0000-0000-000000000001', '2026-12'), 2, 'close_month issues one invoice per customer with open sales');
 select results_eq($$ select number from public.invoices order by number $$, array[1, 2, 3], 'invoice numbers are sequential per store');
-select is((select due_date - issued_at::date from public.invoices where store_customer_id = '20000000-0000-0000-0000-000000000002'), 30,
+select is((select due_date - (issued_at at time zone 'America/Sao_Paulo')::date from public.invoices where store_customer_id = '20000000-0000-0000-0000-000000000002'), 30,
   'customer without a term uses the store term');
 
 -- Balances
