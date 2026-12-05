@@ -5,7 +5,7 @@ export * from "./domain/value-objects/PlatformRole";
 export { slugify, assertSlug } from "./domain/value-objects/Slug";
 export { normalizePhoneBr, formatPhoneBr } from "./domain/value-objects/Phone";
 export { priceOrder, type Discount, type OrderTotals, type PricedLine } from "./domain/services/OrderPricing";
-export { isProfileComplete, placeholderNames, type User } from "./domain/entities/User";
+export { isProfileComplete, parseUserLocale, placeholderNames, USER_LOCALES, type User, type UserLocale } from "./domain/entities/User";
 export type { Store, StoreStatus, StoreVisibility, PixKeyType } from "./domain/entities/Store";
 export type { Product, ProductVariant, ProductCategory } from "./domain/entities/Catalog";
 export type { StoreCustomer, CustomerBalance } from "./domain/entities/StoreCustomer";
@@ -20,6 +20,7 @@ export { PlaceOrder, ReviewOrder, MAX_ORDER_QUANTITY, MAX_ORDER_DAYS_AHEAD } fro
 export { SyncUserFromAuth, type AuthUserEvent } from "./application/use-cases/SyncUserFromAuth";
 export { EnsureUserFromAuth } from "./application/use-cases/EnsureUserFromAuth";
 export { CompleteProfile, splitName } from "./application/use-cases/CompleteProfile";
+export { SetLocale } from "./application/use-cases/SetLocale";
 export { BecomeStoreOwner, type CreateStoreCommand } from "./application/use-cases/BecomeStoreOwner";
 export { SaveProduct } from "./application/use-cases/SaveProduct";
 export { SaveCustomer, type SaveCustomerCommand } from "./application/use-cases/SaveCustomer";
@@ -102,6 +103,8 @@ export {
   parseOpeningHours,
   isOpenAt,
   describeOpeningHours,
+  PT_OPENING_HOURS_WORDS,
+  type OpeningHoursWords,
   menuSections,
   type CuisineId,
   type OpeningHours,

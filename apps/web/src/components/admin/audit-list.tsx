@@ -1,32 +1,35 @@
 import type { AuditEntry } from "@freguesia/core";
-import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
 import { Card, EmptyState } from "@/components/ui/card";
 import { dateTimeBr } from "@/lib/format";
+import { getLabels } from "@/lib/labels-server";
 
-export const ROLE_LABEL: Record<string, string> = { customer: "Cliente", store_owner: "Dono de loja", super_admin: "Super admin" };
+type T = (key: string, values?: Record<string, string | number>) => string;
 
-function describe(e: AuditEntry): string {
+function describe(e: AuditEntry, t: T, role: Record<string, string>): string {
   switch (e.action) {
     case "user.role_changed":
-      return `mudou o papel de ${ROLE_LABEL[e.details.from ?? ""] ?? e.details.from} para ${ROLE_LABEL[e.details.to ?? ""] ?? e.details.to}`;
+      return t("roleChanged", { from: role[e.details.from ?? ""] ?? e.details.from ?? "", to: role[e.details.to ?? ""] ?? e.details.to ?? "" });
     case "store.suspended":
-      return "suspendeu a loja";
+      return t("storeSuspended");
     case "store.reactivated":
-      return "reativou a loja";
+      return t("storeReactivated");
     case "impersonation.started":
-      return "entrou no app como este usuário";
+      return t("impersonationStarted");
   }
 }
 
 /** Admin actions, newest first. */
-export function AuditList({ entries, showTarget = true }: { entries: AuditEntry[]; showTarget?: boolean }) {
-  if (entries.length === 0) return <EmptyState title="Nenhuma ação registrada ainda" />;
+export async function AuditList({ entries, showTarget = true }: { entries: AuditEntry[]; showTarget?: boolean }) {
+  const [t, { ROLE }] = await Promise.all([getTranslations("audit"), getLabels()]);
+  if (entries.length === 0) return <EmptyState title={t("empty")} />;
   return (
     <Card className="divide-y divide-border p-0">
       {entries.map((e) => (
         <div key={e.id} className="grid gap-0.5 px-4 py-3 text-sm">
           <p>
-            <span className="font-medium">{e.actorName}</span> {describe(e)}
+            <span className="font-medium">{e.actorName}</span> {describe(e, t, ROLE)}
             {showTarget ? (
               <>
                 {" · "}
@@ -35,12 +38,12 @@ export function AuditList({ entries, showTarget = true }: { entries: AuditEntry[
                     {e.targetName}
                   </Link>
                 ) : (
-                  <span className="text-muted">removido</span>
+                  <span className="text-muted">{t("removed")}</span>
                 )}
               </>
             ) : null}
           </p>
-          {e.details.reason ? <p className="text-muted">Motivo: {e.details.reason}</p> : null}
+          {e.details.reason ? <p className="text-muted">{t("reason", { reason: e.details.reason })}</p> : null}
           <p className="text-xs text-muted">{dateTimeBr(e.createdAt)}</p>
         </div>
       ))}

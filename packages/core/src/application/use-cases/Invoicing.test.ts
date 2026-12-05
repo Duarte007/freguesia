@@ -4,7 +4,7 @@ import { DateTime, FixedClock } from "../../shared/date";
 import type { InvoiceRepository } from "../ports/InvoiceRepository";
 import type { EmailMessage, InvoiceNotificationContext, OutboxEvent } from "../ports/Notifications";
 import { ManageCash, ManageInvoices, ReportPayment } from "./Invoicing";
-import { ProcessOutbox, buildEmails, buildInvoicePushes } from "./ProcessOutbox";
+import { ProcessOutbox, buildEmails, buildInvoicePushes, localizedUrl } from "./ProcessOutbox";
 
 const invoice: Invoice = {
   id: "inv1", storeId: "st1", storeCustomerId: "c1", customerName: "Ana", number: 3, periodMonth: "2026-11",
@@ -113,9 +113,41 @@ const ctx: InvoiceNotificationContext = {
   invoiceNumber: 3, periodMonth: "2026-11", totalCents: 6000, balanceCents: 6000, dueDate: "2026-12-31",
   payment: { amountCents: 2000, paidOn: "2026-12-04", rejectionReason: "valor diferente" },
   customerInvoiceUrl: "https://app/c/invoices/inv1", ownerInvoiceUrl: "https://app/s/st1/invoices/inv1",
+  ownerLocale: "pt", customerLocale: "pt",
 };
 
 describe("notifications", () => {
+  it("writes each email in its recipient's language", () => {
+    const mixed = { ...ctx, customerLocale: "en" as const };
+    const [toCustomer, toOwner] = buildEmails("invoice.paid", mixed);
+    expect(toCustomer?.subject).toBe("Marmitas da Tia: invoice no. 3 paid in full");
+    expect(toCustomer?.text).toContain("https://app/en/c/invoices/inv1");
+    expect(toOwner?.subject).toBe("Fatura nº 3 de Ana quitada");
+    expect(toOwner?.text).toContain("https://app/s/st1/invoices/inv1");
+    expect(buildEmails("invoice.issued", mixed)[0]?.text).toContain("Due date: 31/12/2026");
+  });
+
+  it("has copy for every invoice event in both languages", () => {
+    const types = ["invoice.issued", "invoice.due_soon", "invoice.overdue", "payment.reported", "payment.rejected", "invoice.paid"];
+    const withUser = { ...ctx, customerUserId: "u-ana" };
+    for (const locale of ["pt", "en"] as const) {
+      const c = { ...withUser, customerLocale: locale, ownerLocale: locale };
+      for (const type of types) {
+        const mails = buildEmails(type, c);
+        const pushes = buildInvoicePushes(type, c, "inv1");
+        expect(mails.length, `${locale} ${type}`).toBeGreaterThan(0);
+        expect(pushes.length, `${locale} ${type}`).toBeGreaterThan(0);
+        if (locale === "en") expect([...mails.map((m) => m.text), ...pushes.map((p) => p.message.body)].join(" ")).not.toMatch(/Olá|Fatura|Pagamento/);
+      }
+    }
+  });
+
+  it("localizes only absolute app links", () => {
+    expect(localizedUrl("https://app.example/c/x", "en")).toBe("https://app.example/en/c/x");
+    expect(localizedUrl("https://app.example", "en")).toBe("https://app.example/en");
+    expect(localizedUrl("https://app.example/c/x", "pt")).toBe("https://app.example/c/x");
+  });
+
   it("builds one email per recipient", () => {
     const issued = buildEmails("invoice.issued", ctx);
     expect(issued.map((m) => m.to)).toEqual(["ana@example.com"]);

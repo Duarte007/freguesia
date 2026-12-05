@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 
 /** The "← Parent" link at the top of a sub-page; every nested screen uses it so back navigation looks the same. */
 export function BackLink({ href, children }: { href: string; children: React.ReactNode }) {

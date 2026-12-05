@@ -1,5 +1,5 @@
 /* Freguesia service worker: offline fallback, static asset cache and Web Push. */
-const VERSION = "v1";
+const VERSION = "v2";
 const STATIC_CACHE = `freguesia-static-${VERSION}`;
 const PAGES_CACHE = `freguesia-pages-${VERSION}`;
 const OFFLINE_URL = "/offline";
@@ -13,8 +13,22 @@ async function trim(cacheName, max) {
   await Promise.all(keys.slice(0, Math.max(0, keys.length - max)).map((k) => cache.delete(k)));
 }
 
+// "/offline" may redirect to the user's language ("/en/offline"); a redirected response can't answer a
+// navigation, so store the final page as a plain response under the original URL.
+async function precache() {
+  const cache = await caches.open(PAGES_CACHE);
+  await Promise.all(
+    PRECACHE.map(async (url) => {
+      const res = await fetch(url, { credentials: "same-origin" });
+      if (!res.ok) throw new Error(`precache ${url}: ${res.status}`);
+      const body = res.redirected ? new Response(await res.blob(), { status: 200, headers: res.headers }) : res;
+      await cache.put(url, body);
+    }),
+  );
+}
+
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(PAGES_CACHE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
+  event.waitUntil(precache().then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (event) => {

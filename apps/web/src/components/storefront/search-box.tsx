@@ -1,10 +1,13 @@
 "use client";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { inputClass } from "@/components/ui/field";
 
 /** Search that updates the results while typing (debounced); also works as a plain GET form. */
-export function SearchBox({ defaultValue, placeholder = "Buscar loja ou prato" }: { defaultValue: string; placeholder?: string }) {
+export function SearchBox({ defaultValue, placeholder: placeholderProp }: { defaultValue: string; placeholder?: string }) {
+  const tr = useTranslations("storefront");
+  const placeholder = placeholderProp ?? tr("searchPlaceholder");
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();

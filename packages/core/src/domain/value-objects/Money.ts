@@ -16,7 +16,13 @@ export class Money {
   /** Parses "12,50", "12.50" or "R$ 1.234,56" into cents. */
   static parse(text: string): Money {
     const clean = text.replace(/R\$|\s/g, "");
-    const normalized = clean.includes(",") ? clean.replace(/\./g, "").replace(",", ".") : clean;
+    // the last separator is the decimal one: "1.234,50" (pt) and "1,234.50" (en) are both accepted
+    const normalized =
+      clean.includes(",") && clean.lastIndexOf(".") > clean.lastIndexOf(",")
+        ? clean.replace(/,/g, "")
+        : clean.includes(",")
+          ? clean.replace(/\./g, "").replace(",", ".")
+          : clean;
     if (!/^-?\d+(\.\d{1,2})?$/.test(normalized)) {
       throw new DomainError("money.invalid", `Valor inválido: "${text}"`);
     }

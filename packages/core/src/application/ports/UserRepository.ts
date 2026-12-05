@@ -1,4 +1,4 @@
-import type { User } from "../../domain/entities/User";
+import type { User, UserLocale } from "../../domain/entities/User";
 import type { PlatformRole } from "../../domain/value-objects/PlatformRole";
 
 export interface UpsertUserInput {
@@ -18,6 +18,7 @@ export interface UserRepository {
    */
   completeProfile(userId: string, input: { name: string; phoneE164: string; placeholderNames: string[] }): Promise<User>;
   markDeleted(authUserId: string): Promise<void>;
+  setLocale(userId: string, locale: UserLocale): Promise<void>;
   /** Backend only (service role): changes the platform role. */
   setPlatformRole(userId: string, role: PlatformRole): Promise<void>;
 }

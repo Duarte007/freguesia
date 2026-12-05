@@ -7,7 +7,13 @@ export interface User {
   email: string | null;
   phoneE164: string | null;
   platformRole: PlatformRole;
+  /** Language of the app, emails and push notices. */
+  locale: UserLocale;
 }
+
+export const USER_LOCALES = ["pt", "en"] as const;
+export type UserLocale = (typeof USER_LOCALES)[number];
+export const parseUserLocale = (v: unknown): UserLocale => (v === "en" ? "en" : "pt");
 
 /** Names the app fills in when the provider has none (see SyncUserFromAuth): not a real name. */
 export function placeholderNames(email: string | null): string[] {

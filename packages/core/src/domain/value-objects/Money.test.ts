@@ -11,6 +11,12 @@ describe("Money", () => {
     expect(Money.fromCents(1000).subtract(Money.fromCents(1500)).isNegative()).toBe(true);
   });
 
+  it("parses English formats too", () => {
+    expect(Money.parse("1,234.50").cents).toBe(123450);
+    expect(Money.parse("12.5").cents).toBe(1250);
+    expect(() => Money.parse("1,2,3.4.5")).toThrow();
+  });
+
   it("parses Brazilian formats", () => {
     expect(Money.parse("R$ 1.234,56").cents).toBe(123456);
     expect(Money.parse("12").cents).toBe(1200);

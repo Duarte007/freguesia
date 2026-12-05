@@ -15,7 +15,7 @@ describe("SyncUserFromAuth", () => {
 
   it("updates the profile without touching the role", async () => {
     const repo = new InMemoryUsers();
-    repo.rows.set("clerk_1", { id: "u-1", authUserId: "clerk_1", name: "A", email: null, phoneE164: null, platformRole: "store_owner" });
+    repo.rows.set("clerk_1", { id: "u-1", authUserId: "clerk_1", name: "A", email: null, phoneE164: null, platformRole: "store_owner", locale: "pt" });
     const user = await new SyncUserFromAuth(repo).execute({
       type: "user.updated",
       user: { authUserId: "clerk_1", name: "Tia Ana", email: null, phoneE164: "+5511999999999" },

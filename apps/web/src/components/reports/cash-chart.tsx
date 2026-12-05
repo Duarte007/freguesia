@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { brl } from "@/lib/format";
 
@@ -19,9 +20,9 @@ const PAD = { top: 12, right: 4, bottom: 24, left: 58 };
 const BAR_GAP = 2;
 
 /** Axis label: "R$ 0", "R$ 800", "R$ 1,5 mil". */
-function axisBrl(cents: number): string {
+function axisBrl(cents: number, thousands: (value: string) => string, tag: string): string {
   const reais = cents / 100;
-  if (reais >= 1000) return `R$ ${(reais / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mil`;
+  if (reais >= 1000) return thousands((reais / 1000).toLocaleString(tag, { maximumFractionDigits: 1 }));
   return `R$ ${Math.round(reais)}`;
 }
 
@@ -43,6 +44,9 @@ function barPath(x: number, y: number, w: number, h: number): string {
 
 /** Money in vs money out per month (grouped bars, one axis). The table under it has the same numbers. */
 export function CashChart({ data }: { data: CashChartPoint[] }) {
+  const tr = useTranslations("reports");
+  const tag = useLocale() === "en" ? "en" : "pt-BR";
+  const thousands = (value: string) => tr("axisThousands", { value });
   const [active, setActive] = useState<number | null>(null);
   const max = niceMax(Math.max(0, ...data.flatMap((d) => [d.inCents, d.outCents])));
   const plotW = W - PAD.left - PAD.right;
@@ -55,12 +59,12 @@ export function CashChart({ data }: { data: CashChartPoint[] }) {
 
   return (
     <div className="relative" onPointerLeave={() => setActive(null)}>
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="group" aria-label="Gráfico de entradas e saídas por mês. Os mesmos números estão na tabela abaixo.">
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="group" aria-label={tr("chartLabel")}>
         {ticks.map((t) => (
           <g key={t}>
             <line x1={PAD.left} x2={W - PAD.right} y1={y(t)} y2={y(t)} className={t === 0 ? "stroke-muted/60" : "stroke-border"} strokeWidth={1} />
             <text x={PAD.left - 6} y={y(t)} dy="0.32em" textAnchor="end" className="fill-muted text-[10px]">
-              {axisBrl(t)}
+              {axisBrl(t, thousands, tag)}
             </text>
           </g>
         ))}
@@ -85,7 +89,7 @@ export function CashChart({ data }: { data: CashChartPoint[] }) {
                 height={H}
                 fill="transparent"
                 tabIndex={0}
-                aria-label={`${d.label}: entrou ${brl(d.inCents)}, saiu ${brl(d.outCents)}`}
+                aria-label={tr("barLabel", { month: d.label, in: brl(d.inCents), out: brl(d.outCents) })}
                 onPointerEnter={() => setActive(i)}
                 onPointerDown={() => setActive(i)}
                 onFocus={() => setActive(i)}
@@ -105,18 +109,18 @@ export function CashChart({ data }: { data: CashChartPoint[] }) {
           <p className="mb-1 font-medium first-letter:uppercase">{point.label}</p>
           <p className="flex items-center justify-between gap-2">
             <span className="flex items-center gap-1.5 text-muted">
-              <span className="size-2.5 rounded-sm bg-series-1" aria-hidden /> Entrou
+              <span className="size-2.5 rounded-sm bg-series-1" aria-hidden /> {tr("in")}
             </span>
             <span className="tabular-nums">{brl(point.inCents)}</span>
           </p>
           <p className="flex items-center justify-between gap-2">
             <span className="flex items-center gap-1.5 text-muted">
-              <span className="size-2.5 rounded-sm bg-series-2" aria-hidden /> Saiu
+              <span className="size-2.5 rounded-sm bg-series-2" aria-hidden /> {tr("out")}
             </span>
             <span className="tabular-nums">{brl(point.outCents)}</span>
           </p>
           <p className="mt-1 flex justify-between gap-2 border-t border-border pt-1 font-medium">
-            <span>Resultado</span>
+            <span>{tr("result")}</span>
             <span className="tabular-nums">{brl(point.inCents - point.outCents)}</span>
           </p>
         </div>
@@ -126,13 +130,14 @@ export function CashChart({ data }: { data: CashChartPoint[] }) {
 }
 
 export function CashLegend() {
+  const tr = useTranslations("reports");
   return (
     <div className="flex gap-4 text-xs text-muted">
       <span className="flex items-center gap-1.5">
-        <span className="size-2.5 rounded-sm bg-series-1" aria-hidden /> Entrou
+        <span className="size-2.5 rounded-sm bg-series-1" aria-hidden /> {tr("in")}
       </span>
       <span className="flex items-center gap-1.5">
-        <span className="size-2.5 rounded-sm bg-series-2" aria-hidden /> Saiu
+        <span className="size-2.5 rounded-sm bg-series-2" aria-hidden /> {tr("out")}
       </span>
     </div>
   );

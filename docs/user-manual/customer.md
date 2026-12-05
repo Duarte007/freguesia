@@ -8,7 +8,7 @@ A barra de baixo tem quatro abas: **Explorar** (vitrine), **Pedidos** (o que voc
 
 ## 1. Criar sua conta e entrar
 
-Abra o app, toque em **Entrar** e depois em **Registre-se** (ou entre com sua conta). Veja [Entrar no app](README.md#entrar-no-app).
+Abra o app, toque em **Entrar** e use **Google**, **Apple** ou seu email (em **Registre-se**, se ainda não tem conta). Veja [Entrar no app](README.md#entrar-no-app).
 
 No cadastro o app pede seu **nome**. Logo depois, na tela **Falta pouco!**, confirme o nome e informe seu **telefone com DDD** (a loja usa para falar sobre pedidos e faturas). Quem já tinha conta sem telefone vê essa tela uma vez, no próximo acesso. Para mudar depois, vá em **Conta → Seus dados**.
 
@@ -111,6 +111,12 @@ Na aba **Conta**:
 | ![Conta](../images/phase-4/20-account-off.png) | ![iPhone](../images/phase-4/24-account-iphone.png) |
 
 Sem internet, o app mostra "Você está sem internet". Volte quando a conexão voltar e toque em **Tentar de novo**.
+
+## 8. Idioma do app
+
+Em **Conta → Idioma**, escolha **Português** ou **English**. A troca vale na hora, e os emails e avisos da loja passam a chegar no idioma escolhido.
+
+![Conta em inglês com a escolha de idioma](../images/i18n/08-account-en.png)
 
 ## Perguntas frequentes
 
