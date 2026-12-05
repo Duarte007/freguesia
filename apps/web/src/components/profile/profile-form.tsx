@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { Field, FormMessage, Input } from "@/components/ui/field";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { useFormAction } from "@/lib/use-form-action";
@@ -9,24 +10,25 @@ export function ProfileForm({
   name,
   phone,
   next = null,
-  submitLabel = "Salvar",
+  submitLabel,
 }: {
   name: string;
   phone: string;
   next?: string | null;
   submitLabel?: string;
 }) {
+  const t = useTranslations("profile");
   const { state, action, onSubmit, pending } = useFormAction(saveProfileAction.bind(null, next));
   return (
     <form action={action} onSubmit={onSubmit} className="grid gap-3">
-      <Field label="Seu nome" hint="É assim que as lojas vão te ver.">
-        <Input name="name" defaultValue={name} autoComplete="name" required maxLength={80} placeholder="Ex.: Maria da Silva" />
+      <Field label={t("name")} hint={t("nameHint")}>
+        <Input name="name" defaultValue={name} autoComplete="name" required maxLength={80} placeholder={t("namePlaceholder")} />
       </Field>
-      <Field label="Telefone (WhatsApp)" hint="Com DDD. A loja usa para falar sobre pedidos e faturas.">
+      <Field label={t("phone")} hint={t("phoneHint")}>
         <Input name="phone" defaultValue={phone} inputMode="tel" autoComplete="tel" required placeholder="(31) 99999-0000" />
       </Field>
-      <SubmitButton pending={pending} pendingText="Salvando…">
-        {submitLabel}
+      <SubmitButton pending={pending}>
+        {submitLabel ?? t("save")}
       </SubmitButton>
       <FormMessage state={state} />
     </form>

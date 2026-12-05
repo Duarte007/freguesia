@@ -1,4 +1,4 @@
-import { DateTime, parsePlatformRole, type PlatformRole, type UpsertUserInput, type User, type UserRepository } from "@freguesia/core";
+import { DateTime, parsePlatformRole, parseUserLocale, type UserLocale, type PlatformRole, type UpsertUserInput, type User, type UserRepository } from "@freguesia/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 interface UserRow {
@@ -8,6 +8,7 @@ interface UserRow {
   email: string | null;
   phone_e164: string | null;
   platform_role: string;
+  locale: string | null;
 }
 
 const toUser = (r: UserRow): User => ({
@@ -17,6 +18,7 @@ const toUser = (r: UserRow): User => ({
   email: r.email,
   phoneE164: r.phone_e164,
   platformRole: parsePlatformRole(r.platform_role),
+  locale: parseUserLocale(r.locale),
 });
 
 export class SupabaseUserRepository implements UserRepository {
@@ -58,6 +60,11 @@ export class SupabaseUserRepository implements UserRepository {
       .single<UserRow>();
     if (error) throw error;
     return toUser(data);
+  }
+
+  async setLocale(userId: string, locale: UserLocale): Promise<void> {
+    const { error } = await this.db.from("users").update({ locale }).eq("id", userId);
+    if (error) throw error;
   }
 
   async markDeleted(authUserId: string): Promise<void> {

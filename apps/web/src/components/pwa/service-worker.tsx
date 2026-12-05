@@ -1,7 +1,7 @@
 "use client";
 import { useAuth } from "@clerk/nextjs";
 import { useEffect } from "react";
-import { savePushSubscriptionAction } from "@/app/(customer)/c/account/actions";
+import { savePushSubscriptionAction } from "@/app/[locale]/(customer)/c/account/actions";
 import { PUSH_USER_KEY } from "@/lib/push-device";
 
 /**

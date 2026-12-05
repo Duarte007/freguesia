@@ -1,11 +1,4 @@
-import type { Order, OrderStatus } from "@freguesia/core";
-
-export const ORDER_STATUS: Record<OrderStatus, { label: string; tone: "neutral" | "success" | "danger" | "brand" | "warning" }> = {
-  pending: { label: "Aguardando a loja", tone: "warning" },
-  confirmed: { label: "Aceito", tone: "success" },
-  rejected: { label: "Recusado", tone: "danger" },
-  cancelled: { label: "Cancelado", tone: "neutral" },
-};
+import type { Order } from "@freguesia/core";
 
 /** "2× Marmita P, 1× Suco" */
 export const itemsSummary = (o: Pick<Order, "items">) =>

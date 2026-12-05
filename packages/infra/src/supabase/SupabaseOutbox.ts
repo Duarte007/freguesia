@@ -6,7 +6,7 @@ import type {
   OutboxEvent,
   OutboxRepository,
 } from "@freguesia/core";
-import { invoiceBalanceCents } from "@freguesia/core";
+import { invoiceBalanceCents, parseUserLocale } from "@freguesia/core";
 import { DateTime } from "@freguesia/core/date";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { check } from "./errors";
@@ -79,8 +79,8 @@ interface ContextRow {
   total_cents: number;
   paid_cents: number;
   due_date: string;
-  stores: { name: string; owner_user_id: string; users: { email: string | null } | null } | null;
-  store_customers: { display_name: string; email: string | null; notify_email: boolean; user_id: string | null; users: { email: string | null } | null } | null;
+  stores: { name: string; owner_user_id: string; users: { email: string | null; locale: string | null } | null } | null;
+  store_customers: { display_name: string; email: string | null; notify_email: boolean; user_id: string | null; users: { email: string | null; locale: string | null } | null } | null;
 }
 
 /** Loads invoice data for notifications with the service role. */
@@ -95,7 +95,7 @@ export class SupabaseNotificationContextLoader implements NotificationContextLoa
       await this.service
         .from("invoices")
         .select(
-          "id, store_id, number, period_month, status, total_cents, paid_cents, due_date, stores(name, owner_user_id, users!stores_owner_user_id_fkey(email)), store_customers(display_name, email, notify_email, user_id, users(email))",
+          "id, store_id, number, period_month, status, total_cents, paid_cents, due_date, stores(name, owner_user_id, users!stores_owner_user_id_fkey(email, locale)), store_customers(display_name, email, notify_email, user_id, users(email, locale))",
         )
         .eq("id", invoiceId)
         .maybeSingle(),
@@ -132,6 +132,8 @@ export class SupabaseNotificationContextLoader implements NotificationContextLoa
       payment,
       customerInvoiceUrl: `${base}/c/invoices/${inv.id}`,
       ownerInvoiceUrl: `${base}/s/${inv.store_id}/invoices/${inv.id}`,
+      ownerLocale: parseUserLocale(inv.stores?.users?.locale),
+      customerLocale: parseUserLocale(customer?.users?.locale),
     };
   }
 }
@@ -143,8 +145,8 @@ interface OrderContextRow {
   requested_for: string | null;
   notes: string | null;
   rejection_reason: string | null;
-  stores: { name: string; owner_user_id: string; users: { email: string | null } | null } | null;
-  store_customers: { display_name: string; email: string | null; notify_email: boolean; user_id: string | null; users: { email: string | null } | null } | null;
+  stores: { name: string; owner_user_id: string; users: { email: string | null; locale: string | null } | null } | null;
+  store_customers: { display_name: string; email: string | null; notify_email: boolean; user_id: string | null; users: { email: string | null; locale: string | null } | null } | null;
   order_items: { product_name_snapshot: string; variant_name_snapshot: string; quantity: number }[];
 }
 
@@ -160,7 +162,7 @@ export class SupabaseOrderNotificationContextLoader implements OrderNotification
       await this.service
         .from("orders")
         .select(
-          "id, store_id, total_cents, requested_for, notes, rejection_reason, stores(name, owner_user_id, users!stores_owner_user_id_fkey(email)), store_customers(display_name, email, notify_email, user_id, users(email)), order_items(product_name_snapshot, variant_name_snapshot, quantity)",
+          "id, store_id, total_cents, requested_for, notes, rejection_reason, stores(name, owner_user_id, users!stores_owner_user_id_fkey(email, locale)), store_customers(display_name, email, notify_email, user_id, users(email, locale)), order_items(product_name_snapshot, variant_name_snapshot, quantity)",
         )
         .eq("id", orderId)
         .maybeSingle(),
@@ -184,6 +186,8 @@ export class SupabaseOrderNotificationContextLoader implements OrderNotification
       rejectionReason: o.rejection_reason,
       customerOrdersUrl: `${base}/c/orders`,
       ownerOrdersUrl: `${base}/s/${o.store_id}/orders`,
+      ownerLocale: parseUserLocale(o.stores?.users?.locale),
+      customerLocale: parseUserLocale(customer?.users?.locale),
     };
   }
 }

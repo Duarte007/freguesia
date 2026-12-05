@@ -1,8 +1,10 @@
 import type { Order } from "@freguesia/core";
+import { getTranslations } from "next-intl/server";
 import { Badge } from "@/components/ui/card";
 import { brl, dateTimeBr } from "@/lib/format";
 
-export function OrderRow({ order, showCustomer = true }: { order: Order; showCustomer?: boolean }) {
+export async function OrderRow({ order, showCustomer = true }: { order: Order; showCustomer?: boolean }) {
+  const t = await getTranslations("orders");
   const cancelled = order.status === "cancelled";
   const summary = order.items.map((i) => `${i.quantity}× ${i.productName}${i.variantName !== "Único" ? ` ${i.variantName}` : ""}`).join(", ");
   return (
@@ -15,11 +17,11 @@ export function OrderRow({ order, showCustomer = true }: { order: Order; showCus
       <div className="grid justify-items-end gap-1">
         <span className={`font-semibold ${cancelled ? "line-through" : ""}`}>{brl(order.totalCents)}</span>
         {cancelled ? (
-          <Badge tone="danger">Cancelada</Badge>
+          <Badge tone="danger">{t("saleCancelled")}</Badge>
         ) : order.invoiceId ? (
-          <Badge tone="success">Faturada</Badge>
+          <Badge tone="success">{t("saleInvoiced")}</Badge>
         ) : order.discountCents > 0 ? (
-          <Badge tone="brand">Desconto</Badge>
+          <Badge tone="brand">{t("saleDiscount")}</Badge>
         ) : null}
       </div>
     </div>

@@ -1,0 +1,25 @@
+import { SignUp } from "@clerk/nextjs";
+import { getLocale } from "next-intl/server";
+import { Suspense } from "react";
+import { AuthShell } from "@/components/auth/auth-shell";
+import { routing } from "@/i18n/routing";
+import { metaTitle } from "@/lib/meta";
+
+export const generateMetadata = metaTitle("auth", "signUpTitle");
+
+async function Form() {
+  const locale = await getLocale();
+  const prefix = locale === routing.defaultLocale ? "" : `/${locale}`;
+  // New accounts (email, Google or Apple) go through the welcome step to confirm name and phone.
+  return <SignUp fallbackRedirectUrl={`${prefix}/welcome`} />;
+}
+
+export default function Page() {
+  return (
+    <Suspense fallback={<div className="h-96 w-full max-w-sm animate-pulse rounded-2xl bg-foreground/10" />}>
+      <AuthShell>
+        <Form />
+      </AuthShell>
+    </Suspense>
+  );
+}

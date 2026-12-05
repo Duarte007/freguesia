@@ -1,13 +1,14 @@
-import { CUISINES, type StorefrontStore } from "@freguesia/core";
+import type { StorefrontStore } from "@freguesia/core";
+import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { Badge } from "@/components/ui/card";
 import { brl } from "@/lib/format";
+import { getLabels } from "@/lib/labels-server";
 import { OpenBadge } from "./open-badge";
 import { StoreAvatar } from "./store-avatar";
 
-const cuisineLabel = (id: string) => CUISINES.find((c) => c.id === id)?.label ?? id;
-
-export function StoreCard({ store }: { store: StorefrontStore }) {
+export async function StoreCard({ store }: { store: StorefrontStore }) {
+  const [t, { cuisine }] = await Promise.all([getTranslations("storefront"), getLabels()]);
   const place = [store.neighborhood, store.city].filter(Boolean).join(", ");
   return (
     <Link
@@ -19,18 +20,18 @@ export function StoreCard({ store }: { store: StorefrontStore }) {
         <div className="flex items-start justify-between gap-2">
           <p className="truncate font-semibold">{store.name}</p>
           {store.isFavorite ? (
-            <span className="text-brand" aria-label="Favorita" title="Favorita">
+            <span className="text-brand" aria-label={t("favoriteStore")} title={t("favoriteStore")}>
               ♥
             </span>
           ) : null}
         </div>
         <p className="truncate text-sm text-muted">
-          {[store.cuisineTags.map(cuisineLabel).join(" · "), place].filter(Boolean).join(" — ") || store.description || " "}
+          {[store.cuisineTags.map(cuisine).join(" · "), place].filter(Boolean).join(" — ") || store.description || " "}
         </p>
         <div className="flex flex-wrap items-center gap-1.5">
           <OpenBadge hours={store.openingHours} />
-          {store.minPriceCents !== null ? <span className="text-xs text-muted">a partir de {brl(store.minPriceCents)}</span> : null}
-          {store.acceptsCustomerOrders ? <Badge tone="brand">Pedido pelo app</Badge> : null}
+          {store.minPriceCents !== null ? <span className="text-xs text-muted">{t("fromPrice", { price: brl(store.minPriceCents) })}</span> : null}
+          {store.acceptsCustomerOrders ? <Badge tone="brand">{t("ordersInApp")}</Badge> : null}
         </div>
       </div>
     </Link>

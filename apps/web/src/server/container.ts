@@ -7,6 +7,7 @@ import {
   BecomeStoreOwner,
   CancelSale,
   CompleteProfile,
+  SetLocale,
   isProfileComplete,
   EnsureUserFromAuth,
   ExportMonthCsv,
@@ -172,6 +173,7 @@ export const storefront = cache(async () => {
 
 export const useCases = {
   syncUserFromAuth: () => new SyncUserFromAuth(new SupabaseUserRepository(serviceDb())),
+  setLocale: () => new SetLocale(new SupabaseUserRepository(serviceDb())),
   completeProfile: () => new CompleteProfile(new SupabaseUserRepository(serviceDb()), directory()),
   becomeStoreOwner: (ctx: AppContext) =>
     new BecomeStoreOwner(new SupabaseUserRepository(serviceDb()), directory(), () => ctx.stores),

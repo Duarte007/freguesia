@@ -73,6 +73,8 @@ describe("order emails", () => {
     rejectionReason: "Acabou o feijão",
     customerOrdersUrl: "https://app/c/orders",
     ownerOrdersUrl: "https://app/s/1/orders",
+    ownerLocale: "pt" as const,
+    customerLocale: "pt" as const,
   };
 
   it("tells the owner about a new order and the customer about the answer", async () => {

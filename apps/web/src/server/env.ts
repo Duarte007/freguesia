@@ -20,6 +20,8 @@ const schema = z.object({
   VAPID_PUBLIC_KEY: z.string().min(1).optional(),
   VAPID_PRIVATE_KEY: z.string().min(1).optional(),
   VAPID_SUBJECT: z.string().min(1).default("mailto:avisos@freguesia.app"),
+  // Contact shown on the terms and privacy pages (optional)
+  SUPPORT_EMAIL: z.email().optional(),
 });
 
 /** Reads and validates env vars lazily, with a clear error when one is missing. */
@@ -38,4 +40,9 @@ export function appUrl(): string {
   if (env.NEXT_PUBLIC_APP_URL) return env.NEXT_PUBLIC_APP_URL;
   if (env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${env.VERCEL_PROJECT_PRODUCTION_URL}`;
   return "http://localhost:3000";
+}
+
+/** Contact email for the legal pages, when set. */
+export function supportEmail(): string | null {
+  return serverEnv().SUPPORT_EMAIL ?? null;
 }

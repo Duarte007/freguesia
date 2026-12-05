@@ -1,17 +1,19 @@
 "use client";
-import Link from "next/link";
-import { useParams, usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useParams } from "next/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
 
 const items = [
-  { href: "", label: "Início", icon: "M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" },
-  { href: "/customers", label: "Clientes", icon: "M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6M22 19v-1a4 4 0 0 0-3-3.87M16 4.13a3 3 0 0 1 0 5.75" },
-  { href: "/sell", label: "Vender", icon: "M12 5v14M5 12h14", primary: true },
-  { href: "/invoices", label: "Faturas", icon: "M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h5" },
-  { href: "/more", label: "Mais", icon: "M5 12h.01M12 12h.01M19 12h.01", also: ["/sales", "/menu", "/cash", "/settings", "/orders"] },
+  { href: "", label: "home", icon: "M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" },
+  { href: "/customers", label: "customers", icon: "M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6M22 19v-1a4 4 0 0 0-3-3.87M16 4.13a3 3 0 0 1 0 5.75" },
+  { href: "/sell", label: "sell", icon: "M12 5v14M5 12h14", primary: true },
+  { href: "/invoices", label: "invoices", icon: "M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h5" },
+  { href: "/more", label: "more", icon: "M5 12h.01M12 12h.01M19 12h.01", also: ["/sales", "/menu", "/cash", "/settings", "/orders"] },
 ];
 
 export function StoreNav() {
   const { storeId } = useParams<{ storeId: string }>();
+  const t = useTranslations("nav");
   const pathname = usePathname();
   const base = `/s/${storeId}`;
   return (
@@ -35,7 +37,7 @@ export function StoreNav() {
                     <path d={it.icon} />
                   </svg>
                 </span>
-                {it.label}
+                {t(it.label)}
               </Link>
             </li>
           );

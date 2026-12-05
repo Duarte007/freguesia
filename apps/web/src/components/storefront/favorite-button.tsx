@@ -1,16 +1,18 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useOptimistic, useTransition } from "react";
-import { toggleFavoriteAction } from "@/app/(storefront)/actions";
+import { toggleFavoriteAction } from "@/app/[locale]/(storefront)/actions";
 
 export function FavoriteButton({ storeId, slug, favorite }: { storeId: string; slug: string; favorite: boolean }) {
+  const t = useTranslations("storefront");
   const [optimistic, setOptimistic] = useOptimistic(favorite);
   const [, start] = useTransition();
   return (
     <button
       type="button"
       aria-pressed={optimistic}
-      aria-label={optimistic ? "Tirar dos favoritos" : "Favoritar loja"}
-      title={optimistic ? "Tirar dos favoritos" : "Favoritar loja"}
+      aria-label={optimistic ? t("unfavorite") : t("favorite")}
+      title={optimistic ? t("unfavorite") : t("favorite")}
       onClick={() =>
         start(async () => {
           setOptimistic(!optimistic);

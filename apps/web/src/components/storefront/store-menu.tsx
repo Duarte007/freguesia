@@ -1,6 +1,7 @@
 "use client";
 import type { StorefrontProduct } from "@freguesia/core";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import { buttonClass } from "@/components/ui/button";
 import { useCart } from "@/lib/cart";
 import { brl } from "@/lib/format";
@@ -18,6 +19,7 @@ const variantLabel = (p: StorefrontProduct, name: string) => (p.variants.length 
 
 /** The store's menu; when it takes orders, every size gets a stepper and a cart card shows up at the bottom. */
 export function StoreMenu({ storeId, slug, sections, canOrder }: Props) {
+  const t = useTranslations("storefront");
   const cart = useCart(storeId);
   return (
     <>
@@ -66,7 +68,7 @@ export function StoreMenu({ storeId, slug, sections, canOrder }: Props) {
           <div className="fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom))] z-30 mx-auto max-w-xl px-4 pb-2">
             <div
               role="region"
-              aria-label="Carrinho"
+              aria-label={t("cart")}
               className="flex items-center gap-3 rounded-2xl border border-border bg-surface p-3 shadow-[0_8px_30px_rgb(0_0_0/0.12)]"
             >
               <span className="relative grid size-11 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand" aria-hidden>
@@ -79,17 +81,17 @@ export function StoreMenu({ storeId, slug, sections, canOrder }: Props) {
                 </span>
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-xs text-muted">Total sem a entrega</p>
+                <p className="text-xs text-muted">{t("totalWithoutDelivery")}</p>
                 <p className="whitespace-nowrap font-semibold tabular-nums">
                   {brl(cart.subtotalCents)}
                   <span className="font-normal text-muted">
                     {" "}
-                    / {cart.count} {cart.count === 1 ? "item" : "itens"}
+                    / {t("itemCount", { count: cart.count })}
                   </span>
                 </p>
               </div>
               <Link href={`/stores/${slug}/checkout`} className={buttonClass("primary", "md", "shrink-0 px-5")}>
-                Ver carrinho
+                {t("viewCart")}
               </Link>
             </div>
           </div>

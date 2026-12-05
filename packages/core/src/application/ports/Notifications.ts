@@ -1,3 +1,4 @@
+import type { UserLocale } from "../../domain/entities/User";
 export interface OutboxEvent {
   id: string;
   type: string;
@@ -31,6 +32,9 @@ export interface InvoiceNotificationContext {
   payment: { amountCents: number; paidOn: string; rejectionReason: string | null } | null;
   customerInvoiceUrl: string;
   ownerInvoiceUrl: string;
+  /** Language of each recipient ("pt" for a customer without an account). */
+  ownerLocale: UserLocale;
+  customerLocale: UserLocale;
 }
 
 export interface NotificationContextLoader {
@@ -65,6 +69,8 @@ export interface OrderNotificationContext {
   rejectionReason: string | null;
   customerOrdersUrl: string;
   ownerOrdersUrl: string;
+  ownerLocale: UserLocale;
+  customerLocale: UserLocale;
 }
 
 export interface OrderNotificationContextLoader {

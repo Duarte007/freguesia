@@ -21,11 +21,15 @@ export class InMemoryUsers implements UserRepository {
     const user: User = {
       id: existing?.id ?? `u-${this.rows.size + 1}`,
       platformRole: existing?.platformRole ?? "customer",
+      locale: existing?.locale ?? "pt",
       ...input,
       phoneE164: existing ? existing.phoneE164 : null,
     };
     this.rows.set(input.authUserId, user);
     return user;
+  }
+  async setLocale(userId: string, locale: "pt" | "en") {
+    for (const [k, u] of this.rows) if (u.id === userId) this.rows.set(k, { ...u, locale });
   }
   async markDeleted(id: string) {
     this.deleted.push(id);

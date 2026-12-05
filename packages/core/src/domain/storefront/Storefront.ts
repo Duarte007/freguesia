@@ -59,17 +59,35 @@ export function isOpenAt(hours: OpeningHours, now: DateTime): boolean {
 const DAY_SHORT = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
 /** "Seg a Sex, 11:00 às 14:00" / "Seg, Qua e Sex, 18:00 às 23:00" (user-facing). */
-export function describeOpeningHours(hours: OpeningHours): string {
+/** Words to describe opening hours in one language (the app passes its translations). */
+export interface OpeningHoursWords {
+  dayShort: readonly string[];
+  everyDay: string;
+  range: (from: string, to: string) => string;
+  list: (items: string[], last: string) => string;
+  hours: (days: string, open: string, close: string) => string;
+}
+
+export const PT_OPENING_HOURS_WORDS: OpeningHoursWords = {
+  dayShort: DAY_SHORT,
+  everyDay: "Todos os dias",
+  range: (from, to) => `${from} a ${to}`,
+  list: (items, last) => `${items.join(", ")} e ${last}`,
+  hours: (days, open, close) => `${days}, ${open} às ${close}`,
+};
+
+export function describeOpeningHours(hours: OpeningHours, words: OpeningHoursWords = PT_OPENING_HOURS_WORDS): string {
   const d = hours.days;
+  const day = (x: number) => words.dayShort[x] ?? String(x);
   let days: string;
-  if (d.length === 7) days = "Todos os dias";
+  if (d.length === 7) days = words.everyDay;
   else {
     const consecutive = d.length >= 3 && d.every((x, i) => i === 0 || x === d[i - 1]! + 1);
-    if (consecutive) days = `${DAY_SHORT[d[0]!]} a ${DAY_SHORT[d[d.length - 1]!]}`;
-    else if (d.length === 1) days = DAY_SHORT[d[0]!]!;
-    else days = `${d.slice(0, -1).map((x) => DAY_SHORT[x]).join(", ")} e ${DAY_SHORT[d[d.length - 1]!]}`;
+    if (consecutive) days = words.range(day(d[0]!), day(d[d.length - 1]!));
+    else if (d.length === 1) days = day(d[0]!);
+    else days = words.list(d.slice(0, -1).map(day), day(d[d.length - 1]!));
   }
-  return `${days}, ${hours.open} às ${hours.close}`;
+  return words.hours(days, hours.open, hours.close);
 }
 
 export const WEEKDAYS = DAY_SHORT.map((label, value) => ({ value, label }));
@@ -116,12 +134,15 @@ export interface StorefrontPage extends Omit<StorefrontStore, "minPriceCents"> {
 }
 
 /** Groups the menu by category, in the store's order; products without a category go last. */
-export function menuSections(page: Pick<StorefrontPage, "categories" | "products">): { title: string; products: StorefrontProduct[] }[] {
+export function menuSections(
+  page: Pick<StorefrontPage, "categories" | "products">,
+  titles: { other: string; menu: string } = { other: "Outros", menu: "Cardápio" },
+): { title: string; products: StorefrontProduct[] }[] {
   const sections = page.categories
     .map((c) => ({ title: c.name, products: page.products.filter((p) => p.categoryId === c.id) }))
     .filter((s) => s.products.length > 0);
   const known = new Set(page.categories.map((c) => c.id));
   const rest = page.products.filter((p) => !p.categoryId || !known.has(p.categoryId));
-  if (rest.length > 0) sections.push({ title: sections.length > 0 ? "Outros" : "Cardápio", products: rest });
+  if (rest.length > 0) sections.push({ title: sections.length > 0 ? titles.other : titles.menu, products: rest });
   return sections;
 }

@@ -1,16 +1,17 @@
 "use client";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { Link, usePathname } from "@/i18n/navigation";
 
 const tabs = [
-  { href: "/admin", label: "Visão geral" },
-  { href: "/admin/stores", label: "Lojas" },
-  { href: "/admin/users", label: "Usuários" },
-  { href: "/admin/audit", label: "Histórico" },
+  { href: "/admin", label: "adminOverview" },
+  { href: "/admin/stores", label: "adminStores" },
+  { href: "/admin/users", label: "adminUsers" },
+  { href: "/admin/audit", label: "adminAudit" },
 ];
 
 /** Top tabs of the super admin console (scrolls sideways on small screens). */
 export function AdminNav() {
+  const tr = useTranslations("nav");
   const pathname = usePathname();
   return (
     <nav aria-label="Admin" className="-mx-4 overflow-x-auto px-4">
@@ -24,7 +25,7 @@ export function AdminNav() {
                 aria-current={active ? "page" : undefined}
                 className={`block whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium ${active ? "border-brand text-brand" : "border-transparent text-muted hover:text-foreground"}`}
               >
-                {t.label}
+                {tr(t.label)}
               </Link>
             </li>
           );

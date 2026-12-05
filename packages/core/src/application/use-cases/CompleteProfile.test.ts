@@ -5,7 +5,7 @@ import { CompleteProfile, splitName } from "./CompleteProfile";
 
 const seed = () => {
   const users = new InMemoryUsers();
-  users.rows.set("clerk_1", { id: "u-1", authUserId: "clerk_1", name: "maria+app", email: "maria+app@x.com", phoneE164: null, platformRole: "customer" });
+  users.rows.set("clerk_1", { id: "u-1", authUserId: "clerk_1", name: "maria+app", email: "maria+app@x.com", phoneE164: null, platformRole: "customer", locale: "pt" });
   return { users, directory: new FakeDirectory(), user: users.rows.get("clerk_1")! };
 };
 

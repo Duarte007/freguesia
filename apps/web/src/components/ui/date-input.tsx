@@ -1,4 +1,5 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 import { inputClass } from "./field";
 
@@ -48,6 +49,7 @@ export function DateInput({
   max?: string;
   required?: boolean;
 }) {
+  const t = useTranslations("ui");
   const text = useRef<HTMLInputElement>(null);
   const value = useRef<HTMLInputElement>(null);
   const picker = useRef<HTMLInputElement>(null);
@@ -56,9 +58,9 @@ export function DateInput({
     const iso = brToIso(shown);
     if (value.current) value.current.value = iso ?? "";
     let error = "";
-    if (shown && !iso) error = "Data inválida: use dd/mm/aaaa.";
-    else if (iso && min && iso < min) error = `A data deve ser a partir de ${isoToBr(min)}.`;
-    else if (iso && max && iso > max) error = `A data deve ser até ${isoToBr(max)}.`;
+    if (shown && !iso) error = t("dateInvalid");
+    else if (iso && min && iso < min) error = t("dateMin", { date: isoToBr(min) });
+    else if (iso && max && iso > max) error = t("dateMax", { date: isoToBr(max) });
     text.current?.setCustomValidity(error);
   };
 
@@ -80,7 +82,7 @@ export function DateInput({
         defaultValue={isoToBr(defaultValue)}
         inputMode="numeric"
         autoComplete="off"
-        placeholder="dd/mm/aaaa"
+        placeholder={t("datePlaceholder")}
         maxLength={10}
         required={required}
         onChange={(e) => {
@@ -101,7 +103,7 @@ export function DateInput({
       <input ref={value} type="hidden" name={name} defaultValue={defaultValue ?? ""} />
       <button
         type="button"
-        aria-label="Abrir calendário"
+        aria-label={t("openCalendar")}
         className="absolute inset-y-0 right-0 grid w-11 place-items-center text-muted hover:text-foreground"
         onClick={(e) => {
           e.preventDefault();
