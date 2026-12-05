@@ -51,6 +51,12 @@ Cada entrada fica no histórico. O plano gratuito do Clerk permite **5 por mês*
 
 ![Vendo como cliente](../images/phase-5/11-impersonation-banner.png)
 
+## Idioma
+
+O painel também funciona em inglês. Troque em **Conta → Idioma** ou pelo botão **EN** da tela inicial.
+
+![Painel do admin em inglês](../images/i18n/16-admin-en.png)
+
 ## Histórico
 
 A aba **Histórico** lista as últimas 100 ações de todos os super admins: quem fez, o quê, em quem, o motivo e quando. Ninguém consegue apagar ou editar esse histórico pelo app.

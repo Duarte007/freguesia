@@ -47,8 +47,8 @@ A barra de baixo leva a **Início**, **Clientes**, **Vender** (botão do meio), 
 2. Preencha o **Nome do produto** e, se quiser, a **Descrição**.
 3. Em **Categoria**, escolha uma existente ou **+ Nova categoria…** e digite o nome (ex.: Marmitas, Bebidas).
 4. Em **Tamanhos e preços**:
-   - Produto com um preço só: deixe a linha "Único" e digite o preço.
-   - Produto com tamanhos: troque "Único" pelo primeiro tamanho (P) e toque em **+ Adicionar tamanho** para os outros.
+   - Produto com um preço só: deixe o tamanho em branco ("Tamanho único") e digite o preço.
+   - Produto com tamanhos: digite o primeiro tamanho (P) e toque em **+ Adicionar tamanho** para os outros.
    - Marque **Padrão** no tamanho que mais sai. Ele já vem escolhido na venda.
    - Desmarque **Disponível** num tamanho que acabou.
 5. Toque em **Salvar produto**.
@@ -294,6 +294,14 @@ Quando chega pedido, o **Início** mostra "pedido pelo app esperando você" e vo
 Em **Mais → Avisos no celular**, ligue **Avisos neste aparelho** para ser avisada de pedido novo e de pagamento informado, mesmo com o app fechado. Instale o app na tela inicial (no iPhone é obrigatório para os avisos funcionarem). Veja os passos no [manual do cliente](customer.md#7-avisos-no-celular-e-instalar-o-app).
 
 ![Avisos no celular](../images/phase-4/21-owner-account.png)
+
+## 13. Usar o app em inglês
+
+A loja inteira funciona em inglês: abra **Mais → Avisos no celular** (é a tela Conta) e escolha em **Idioma**, ou use o botão **EN** da tela inicial. Cada pessoa recebe emails e avisos no idioma dela: se você usa inglês e o cliente usa português, o aviso de pagamento chega para você em inglês e a fatura chega para o cliente em português. As mensagens de WhatsApp que o app monta (cobrança, convite) saem no idioma em que você está usando o app.
+
+| Início em inglês | Venda em inglês |
+|---|---|
+| ![Início da loja em inglês](../images/i18n/11-owner-home-en.png) | ![Venda rápida em inglês](../images/i18n/13-quick-sale-en.png) |
 
 ## Perguntas frequentes
 
