@@ -75,7 +75,9 @@ async function Sales({ storeId, month }: { storeId: string; month: string }) {
 
 async function PageBody({ params, searchParams }: PageProps<"/[locale]/s/[storeId]/sales">) {
   const { storeId } = await params;
-  const [raw, t, tm] = await Promise.all([searchParams.then((s) => s.month), getTranslations("sales"), getTranslations("more")]);
+  // read the request data first: DateTime.now() below must run at request time
+  const raw = (await searchParams).month;
+  const [t, tm] = await Promise.all([getTranslations("sales"), getTranslations("more")]);
   const month = typeof raw === "string" && MONTH_RE.test(raw) ? raw : DateTime.now().competenceMonth();
   return (
     <div className="grid gap-4">

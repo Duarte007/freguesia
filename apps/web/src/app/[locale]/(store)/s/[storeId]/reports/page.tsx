@@ -183,7 +183,9 @@ async function Exports({ storeId, month }: { storeId: string; month: string }) {
 
 async function PageBody({ params, searchParams }: PageProps<"/[locale]/s/[storeId]/reports">) {
   const { storeId } = await params;
-  const [raw, t, tm] = await Promise.all([searchParams.then((s) => s.month), getTranslations("reports"), getTranslations("more")]);
+  // read the request data first: DateTime.now() below must run at request time
+  const raw = (await searchParams).month;
+  const [t, tm] = await Promise.all([getTranslations("reports"), getTranslations("more")]);
   const now = DateTime.now().competenceMonth();
   const month = typeof raw === "string" && MONTH_RE.test(raw) && raw <= now ? raw : now;
   return (
