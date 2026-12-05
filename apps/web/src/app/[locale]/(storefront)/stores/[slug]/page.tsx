@@ -15,6 +15,7 @@ import { StoreMenu } from "@/components/storefront/store-menu";
 import { brl, phoneBr } from "@/lib/format";
 import { getLabels } from "@/lib/labels-server";
 import { storefront } from "@/server/container";
+import { STORE_THEME_CLASS, StoreThemeStyle } from "@/components/store-theme";
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -35,7 +36,8 @@ async function StorePage({ params }: { params: Promise<{ slug: string }> }) {
   const canOrder = page.acceptsCustomerOrders && !page.isMember;
   const whatsapp = page.phone ? `https://wa.me/${page.phone.replace(/\D/g, "")}` : null;
   return (
-    <>
+    <div className={STORE_THEME_CLASS}>
+      <StoreThemeStyle color={page.brandColor} />
       <div className="h-28" style={{ backgroundColor: page.brandColor ?? "var(--brand)" }} />
       <div className="mx-auto -mt-20 grid max-w-xl gap-5 px-4 pb-6">
         <div className="flex items-start justify-between">
@@ -103,7 +105,7 @@ async function StorePage({ params }: { params: Promise<{ slug: string }> }) {
           <StoreMenu storeId={page.id} slug={page.slug} sections={sections} canOrder={canOrder} />
         )}
       </div>
-    </>
+    </div>
   );
 }
 

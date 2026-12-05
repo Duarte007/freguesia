@@ -5,7 +5,7 @@ export const inputClass =
 
 export function Field({ label, hint, children }: { label: string; hint?: ReactNode; children: ReactNode }) {
   return (
-    <label className="grid gap-1.5">
+    <label className="grid min-w-0 gap-1.5">
       <span className="text-sm font-medium">{label}</span>
       {children}
       {hint ? <span className="text-xs text-muted">{hint}</span> : null}

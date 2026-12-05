@@ -6,6 +6,7 @@ import { Suspense } from "react";
 import { BackLink } from "@/components/ui/back-link";
 import { requireArea } from "@/server/auth";
 import { storefront } from "@/server/container";
+import { STORE_THEME_CLASS, StoreThemeStyle } from "@/components/store-theme";
 import { CheckoutForm } from "./checkout-form";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -25,7 +26,8 @@ async function Checkout({ params }: { params: Promise<{ slug: string }> }) {
   const t = await getTranslations("checkout");
   const menu = page.products.flatMap((p) => p.variants.map((v) => ({ variantId: v.id, productName: p.name, variantName: v.name, priceCents: v.priceCents })));
   return (
-    <div className="grid gap-4">
+    <div className={`${STORE_THEME_CLASS} grid gap-4`}>
+      <StoreThemeStyle color={page.brandColor} />
       <BackLink href={`/stores/${slug}`}>{page.name}</BackLink>
       <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
       <CheckoutForm
