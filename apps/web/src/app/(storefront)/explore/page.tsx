@@ -52,7 +52,7 @@ async function OrderAgain() {
   return (
     <section className="grid gap-2">
       <h2 className="font-semibold">Peça de novo</h2>
-      <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1">
+      <div className="scroll-row -mx-4 flex gap-3 overflow-x-auto px-4 pb-1">
         {accounts.map((a) => (
           <Link key={a.storeCustomerId} href={`/stores/${a.storeSlug}`} className="grid w-20 shrink-0 justify-items-center gap-1 text-center">
             <StoreAvatar name={a.storeName} color={null} />
@@ -70,7 +70,7 @@ async function Filters({ searchParams }: { searchParams: Promise<Search> }) {
   return (
     <div className="grid gap-2">
       <SearchBox defaultValue={sp.q ?? ""} />
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" aria-label="Filtros">
+      <div className="scroll-row -mx-4 flex gap-2 overflow-x-auto px-4 pb-1" aria-label="Filtros">
         <Chip href={chipHref(sp, { open: sp.open ? undefined : "1" })} active={Boolean(sp.open)}>
           Aberta agora
         </Chip>
@@ -81,7 +81,7 @@ async function Filters({ searchParams }: { searchParams: Promise<Search> }) {
         ))}
       </div>
       {neighborhoods.length > 1 ? (
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1" aria-label="Bairros">
+        <div className="scroll-row -mx-4 flex gap-2 overflow-x-auto px-4 pb-1" aria-label="Bairros">
           {neighborhoods.map((n) => (
             <Chip key={n.name} href={chipHref(sp, { neighborhood: sp.neighborhood === n.name ? undefined : n.name })} active={sp.neighborhood === n.name}>
               {n.name}

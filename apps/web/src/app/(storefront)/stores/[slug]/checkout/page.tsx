@@ -6,7 +6,7 @@ import { requireArea } from "@/server/auth";
 import { storefront } from "@/server/container";
 import { CheckoutForm } from "./checkout-form";
 
-export const metadata = { title: "Seu pedido" };
+export const metadata = { title: "Seu carrinho" };
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -22,7 +22,7 @@ async function Checkout({ params }: { params: Promise<{ slug: string }> }) {
   return (
     <div className="grid gap-4">
       <BackLink href={`/stores/${slug}`}>{page.name}</BackLink>
-      <h1 className="text-2xl font-semibold tracking-tight">Seu pedido</h1>
+      <h1 className="text-2xl font-semibold tracking-tight">Seu carrinho</h1>
       <CheckoutForm
         storeId={page.id}
         slug={page.slug}

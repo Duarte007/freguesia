@@ -27,7 +27,7 @@
 | 04 | Busca com erro | Buscar "feijoda" | ✅ Acha a Marmitas da Tia Ana (prato "Feijoada") | `04-explore-search-typo` |
 | 05 | Filtros | Aberta agora + Marmitas | ✅ 1 loja | `05-explore-filters` |
 | 06 | Página da loja | Abrir a loja como visitante | ✅ Cardápio por seção, horário, entrega R$ 3,00 | `06-store-page-visitor` |
-| 07 | Carrinho | Cliente: favorita, 2× Marmita de frango P + 1× Suco | ✅ Barra "Ver pedido" com o total | `07-store-cart` |
+| 07 | Carrinho | Cliente: favorita, 2× Marmita de frango P + 1× Suco | ✅ Card do carrinho no rodapé com itens, total e **Ver carrinho** (atualizado em 05/12) | `07-store-cart` |
 | 08 | Checkout | Para amanhã, "Sem cebola, por favor" | ✅ Total R$ 47,00 (itens + entrega) | `08-checkout` |
 | 09 | Pedido enviado | **Enviar pedido** | ✅ "Pedido enviado!" e o pedido **Esperando** | `09-customer-orders-pending` |
 | 10 | Favorito | Explorar logado | ✅ "Peça de novo" com as lojas favoritas; coração preenchido no cartão | `10-explore-customer` |

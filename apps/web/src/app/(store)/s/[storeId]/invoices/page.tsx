@@ -47,7 +47,7 @@ async function Invoices({ storeId, filterKey }: { storeId: string; filterKey: st
 
       <CloseMonth storeId={storeId} months={months} defaultMonth={defaultMonth} customersWithOpenSales={withOpenSales} />
 
-      <nav className="flex gap-2 overflow-x-auto" aria-label="Filtrar faturas">
+      <nav className="scroll-row flex gap-2 overflow-x-auto" aria-label="Filtrar faturas">
         {FILTERS.map((f) => (
           <Link
             key={f.key}

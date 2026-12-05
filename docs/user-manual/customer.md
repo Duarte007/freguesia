@@ -74,12 +74,12 @@ Toque em **Explorar** (dá até sem entrar na conta). Busque pelo nome da loja o
 
 Lojas com o selo **Pedido pelo app** recebem pedidos:
 
-1. Na página da loja, use **+** e **−** em cada produto (cada tamanho tem o seu).
-2. Toque em **Ver pedido**. Se ainda não entrou, o app pede para entrar e volta ao seu pedido.
-3. Escolha **Para quando?** (em branco = o quanto antes) e escreva uma **Observação** se quiser.
+1. Na página da loja, use **+** e **−** em cada produto (cada tamanho tem o seu). O carrinho aparece no rodapé com a quantidade de itens e o total sem a entrega.
+2. Toque em **Ver carrinho**. Se ainda não entrou, o app pede para entrar e volta ao carrinho.
+3. **Para quando?** já vem com a data de hoje, que quer dizer "o quanto antes"; troque para agendar outro dia. Escreva uma **Observação** se quiser.
 4. Toque em **Enviar pedido**. Nada é cobrado agora: quando a loja aceitar, o pedido entra na sua fatura do mês.
 
-| Carrinho | Seu pedido | Pedido enviado |
+| Carrinho | Seu carrinho | Pedido enviado |
 |---|---|---|
 | ![Carrinho](../images/phase-4/07-store-cart.png) | ![Checkout](../images/phase-4/08-checkout.png) | ![Esperando](../images/phase-4/09-customer-orders-pending.png) |
 
