@@ -1,6 +1,7 @@
 import type { OpeningHours } from "../storefront/Storefront";
 
 export type StoreVisibility = "public" | "customers_only";
+export type StoreStatus = "active" | "suspended";
 export type PixKeyType = "cpf" | "cnpj" | "email" | "phone" | "random";
 
 export interface Store {
@@ -25,4 +26,7 @@ export interface Store {
   acceptsCustomerOrders: boolean;
   /** Confirm customer payments by itself when the receipt passes every check. */
   autoConfirmReceipts: boolean;
+  /** A suspended store is hidden from the storefront and takes no new sales (billing still works). */
+  status: StoreStatus;
+  suspendedReason: string | null;
 }

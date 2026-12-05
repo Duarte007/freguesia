@@ -265,6 +265,8 @@ Em **Mais → Avisos no celular**, ligue **Avisos neste aparelho** para ser avis
 
 ## Perguntas frequentes
 
+**Apareceu "Esta loja está suspensa".** O suporte do Freguesia suspendeu a loja; o motivo aparece no aviso. Enquanto isso, a loja sai da vitrine e não registra vendas nem pedidos novos, mas você continua fechando faturas, confirmando pagamentos e usando o caixa. Fale com o suporte para resolver.
+
 **Não quero pedidos pelo app.** Desligue **Receber pedidos pelo app** em Ajustes. A loja continua na vitrine, só com o cardápio.
 
 **O cliente precisa ter o app?** Não. Você anota tudo pela loja. O convite é para ele acompanhar sozinho.

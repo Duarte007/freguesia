@@ -12,3 +12,4 @@ export { SupabaseOutboxRepository, SupabaseNotificationContextLoader, SupabaseOr
 export { SupabaseReceiptValidationRepository } from "./SupabaseReceiptValidationRepository";
 export { SupabaseStorefrontRepository } from "./SupabaseStorefrontRepository";
 export { SupabaseNotificationPreferences } from "./SupabaseNotificationPreferences";
+export { SupabaseAdminRepository } from "./SupabaseAdminRepository";

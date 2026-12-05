@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { inputClass } from "@/components/ui/field";
 
 /** Search that updates the results while typing (debounced); also works as a plain GET form. */
-export function SearchBox({ defaultValue }: { defaultValue: string }) {
+export function SearchBox({ defaultValue, placeholder = "Buscar loja ou prato" }: { defaultValue: string; placeholder?: string }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -37,8 +37,8 @@ export function SearchBox({ defaultValue }: { defaultValue: string }) {
         name="q"
         value={value}
         onChange={(e) => setValue(e.target.value)}
-        placeholder="Buscar loja ou prato"
-        aria-label="Buscar loja ou prato"
+        placeholder={placeholder}
+        aria-label={placeholder}
         autoComplete="off"
         className={`${inputClass} pl-10`}
       />

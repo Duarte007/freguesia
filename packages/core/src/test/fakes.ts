@@ -35,6 +35,9 @@ export class FakeDirectory implements AuthDirectory {
   async setPlatformRole(authUserId: string, role: PlatformRole) {
     this.calls.push([authUserId, role]);
   }
+  async createImpersonationTicket(authUserId: string, actorAuthUserId: string) {
+    return `ticket:${authUserId}:${actorAuthUserId}`;
+  }
 }
 
 export class InMemoryStores implements StoreRepository {
@@ -56,6 +59,8 @@ export class InMemoryStores implements StoreRepository {
       ...input,
       id: `s-${this.rows.length + 1}`,
       cuisineTags: [],
+      status: "active",
+      suspendedReason: null,
       brandColor: null,
       openingHours: null,
       pixKeyType: null,

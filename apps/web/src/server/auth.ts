@@ -46,5 +46,5 @@ export async function requireStoreForWrite(storeId: string): Promise<{ ctx: AppC
 
 /** Blocks writes while impersonating (read-only by default). */
 export function assertNotImpersonating(ctx: AppContext): void {
-  if (ctx.impersonatorId) throw new Error("Action blocked while impersonating (read-only).");
+  if (ctx.impersonatorId) throw new DomainError("forbidden", "Modo de suporte (vendo como outro usuário): nada pode ser alterado.");
 }

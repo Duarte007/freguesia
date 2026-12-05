@@ -12,4 +12,15 @@ export class ClerkAuthDirectory implements AuthDirectory {
   async setPlatformRole(authUserId: string, role: PlatformRole): Promise<void> {
     await this.clerk.users.updateUserMetadata(authUserId, { publicMetadata: { platformRole: role } });
   }
+
+  async createImpersonationTicket(authUserId: string, actorAuthUserId: string): Promise<string> {
+    const token = await this.clerk.actorTokens.create({
+      userId: authUserId,
+      actor: { sub: actorAuthUserId },
+      expiresInSeconds: 120, // the link is used right away
+      sessionMaxDurationInSeconds: 30 * 60,
+    });
+    if (!token.token) throw new Error("Clerk did not return an impersonation ticket");
+    return token.token;
+  }
 }

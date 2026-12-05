@@ -1,5 +1,5 @@
 import { parseOpeningHours } from "@freguesia/core";
-import type { CreateStoreInput, PixKeyType, Store, StoreRepository, StoreVisibility, UpdateStoreInput } from "@freguesia/core";
+import type { CreateStoreInput, PixKeyType, Store, StoreRepository, StoreStatus, StoreVisibility, UpdateStoreInput } from "@freguesia/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { check, checkOne } from "./errors";
 
@@ -24,10 +24,12 @@ interface StoreRow {
   default_delivery_fee_cents: number;
   accepts_customer_orders: boolean;
   auto_confirm_receipts: boolean;
+  status: StoreStatus;
+  suspended_reason: string | null;
 }
 
 const COLS =
-  "id, owner_user_id, slug, name, description, phone, city, neighborhood, visibility, cuisine_tags, brand_color, opening_hours, pix_key_type, pix_key, pix_receiver_name, pix_receiver_city, default_payment_term_days, default_delivery_fee_cents, accepts_customer_orders, auto_confirm_receipts";
+  "id, owner_user_id, slug, name, description, phone, city, neighborhood, visibility, cuisine_tags, brand_color, opening_hours, pix_key_type, pix_key, pix_receiver_name, pix_receiver_city, default_payment_term_days, default_delivery_fee_cents, accepts_customer_orders, auto_confirm_receipts, status, suspended_reason";
 
 const toStore = (r: StoreRow): Store => ({
   id: r.id,
@@ -50,6 +52,8 @@ const toStore = (r: StoreRow): Store => ({
   defaultDeliveryFeeCents: r.default_delivery_fee_cents,
   acceptsCustomerOrders: r.accepts_customer_orders,
   autoConfirmReceipts: r.auto_confirm_receipts,
+  status: r.status,
+  suspendedReason: r.suspended_reason,
 });
 
 export class SupabaseStoreRepository implements StoreRepository {
