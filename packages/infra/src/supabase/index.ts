@@ -13,3 +13,4 @@ export { SupabaseReceiptValidationRepository } from "./SupabaseReceiptValidation
 export { SupabaseStorefrontRepository } from "./SupabaseStorefrontRepository";
 export { SupabaseNotificationPreferences } from "./SupabaseNotificationPreferences";
 export { SupabaseAdminRepository } from "./SupabaseAdminRepository";
+export { SupabaseReportsRepository } from "./SupabaseReportsRepository";

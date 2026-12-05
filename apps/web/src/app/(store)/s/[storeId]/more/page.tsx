@@ -10,6 +10,7 @@ const STORE_LINKS = [
   { href: "/sales", title: "Vendas", text: "Todas as vendas, por mês" },
   { href: "/menu", title: "Cardápio", text: "Produtos, tamanhos e preços" },
   { href: "/cash", title: "Caixa", text: "Entradas, despesas e resultado do mês" },
+  { href: "/reports", title: "Relatórios", text: "Gráfico do mês, mais vendidos e planilhas" },
   { href: "/settings", title: "Ajustes da loja", text: "Dados da loja, vitrine, Pix e prazos" },
 ];
 

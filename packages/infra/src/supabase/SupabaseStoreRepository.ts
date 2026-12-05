@@ -24,13 +24,15 @@ interface StoreRow {
   default_delivery_fee_cents: number;
   accepts_customer_orders: boolean;
   auto_confirm_receipts: boolean;
+  send_payment_reminders: boolean;
+  auto_close_month: boolean;
   status: StoreStatus;
   /** readable only by members and admins (RLS); null for everyone else */
   suspension: { reason: string } | null;
 }
 
 const COLS =
-  "id, owner_user_id, slug, name, description, phone, city, neighborhood, visibility, cuisine_tags, brand_color, opening_hours, pix_key_type, pix_key, pix_receiver_name, pix_receiver_city, default_payment_term_days, default_delivery_fee_cents, accepts_customer_orders, auto_confirm_receipts, status, suspension:store_suspensions(reason)";
+  "id, owner_user_id, slug, name, description, phone, city, neighborhood, visibility, cuisine_tags, brand_color, opening_hours, pix_key_type, pix_key, pix_receiver_name, pix_receiver_city, default_payment_term_days, default_delivery_fee_cents, accepts_customer_orders, auto_confirm_receipts, send_payment_reminders, auto_close_month, status, suspension:store_suspensions(reason)";
 
 const toStore = (r: StoreRow): Store => ({
   id: r.id,
@@ -53,6 +55,8 @@ const toStore = (r: StoreRow): Store => ({
   defaultDeliveryFeeCents: r.default_delivery_fee_cents,
   acceptsCustomerOrders: r.accepts_customer_orders,
   autoConfirmReceipts: r.auto_confirm_receipts,
+  sendPaymentReminders: r.send_payment_reminders,
+  autoCloseMonth: r.auto_close_month,
   status: r.status,
   suspendedReason: r.status === "suspended" ? (r.suspension?.reason ?? null) : null,
 });
@@ -137,6 +141,8 @@ export class SupabaseStoreRepository implements StoreRepository {
           default_payment_term_days: input.defaultPaymentTermDays,
           default_delivery_fee_cents: input.defaultDeliveryFeeCents,
           auto_confirm_receipts: input.autoConfirmReceipts,
+          send_payment_reminders: input.sendPaymentReminders,
+          auto_close_month: input.autoCloseMonth,
         })
         .eq("id", id)
         .select(COLS)

@@ -126,6 +126,16 @@ describe("notifications", () => {
     expect(buildEmails("invoice.issued", { ...ctx, customerEmail: null })).toEqual([]);
   });
 
+  it("reminds the customer before and after the due date, only while something is owed", () => {
+    const soon = buildEmails("invoice.due_soon", { ...ctx, balanceCents: 4000 });
+    expect(soon[0]?.subject).toBe("Marmitas da Tia: sua fatura vence 31/12/2026");
+    expect(soon[0]?.text).toContain("Falta pagar: R$ 40,00");
+    expect(buildEmails("invoice.overdue", ctx)[0]?.text).toContain("venceu em 31/12/2026");
+    expect(buildEmails("invoice.due_soon", { ...ctx, balanceCents: 0 })).toEqual([]);
+    expect(buildInvoicePushes("invoice.overdue", { ...ctx, customerUserId: "u-ana" })[0]!.message.title).toBe("Fatura vencida");
+    expect(buildInvoicePushes("invoice.overdue", { ...ctx, customerUserId: "u-ana", balanceCents: 0 })).toEqual([]);
+  });
+
   it("pushes invoice events to users with an account", async () => {
     expect(buildInvoicePushes("invoice.issued", ctx)).toEqual([]);
     expect(buildInvoicePushes("invoice.issued", { ...ctx, customerUserId: "u-ana" })[0]).toMatchObject({

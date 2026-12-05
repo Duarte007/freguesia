@@ -152,6 +152,30 @@ export function SettingsForm({ store }: { store: Store }) {
 
       <Card className="grid gap-3">
         <div>
+          <h2 className="font-semibold">Cobrança</h2>
+          <p className="text-sm text-muted">O app cobra por você, com educação, por email e aviso no celular.</p>
+        </div>
+        <label className="flex items-start gap-3 rounded-xl border border-border p-3">
+          <input type="checkbox" name="sendPaymentReminders" defaultChecked={store.sendPaymentReminders} className="mt-1 size-4 accent-[var(--brand)]" />
+          <span className="grid gap-0.5">
+            <span className="text-sm font-medium">Lembrar o cliente de pagar</span>
+            <span className="text-xs text-muted">3 dias antes do vencimento e, se atrasar, uma vez por semana até pagar.</span>
+          </span>
+        </label>
+        <label className="flex items-start gap-3 rounded-xl border border-border p-3">
+          <input type="checkbox" name="autoCloseMonth" defaultChecked={store.autoCloseMonth} className="mt-1 size-4 accent-[var(--brand)]" />
+          <span className="grid gap-0.5">
+            <span className="text-sm font-medium">Fechar o mês sozinho</span>
+            <span className="text-xs text-muted">
+              No dia 1º, às 8h, o app fecha as faturas do mês anterior de todos os clientes e avisa cada um. Desligado, você fecha quando quiser
+              em Faturas.
+            </span>
+          </span>
+        </label>
+      </Card>
+
+      <Card className="grid gap-3">
+        <div>
           <h2 className="font-semibold">Comprovantes</h2>
           <p className="text-sm text-muted">
             Todo comprovante enviado pelo cliente é conferido sozinho: valor, data, quem recebeu e se já foi usado antes.

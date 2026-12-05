@@ -52,6 +52,31 @@ export function buildEmails(type: string, c: InvoiceNotificationContext): EmailM
         "Ver fatura",
       );
       break;
+    case "invoice.due_soon":
+      if (c.balanceCents > 0)
+        toCustomer(
+          `${c.storeName}: sua fatura vence ${day(c.dueDate)}`,
+          [
+            `Olá, ${c.customerName}!`,
+            `Lembrete: a fatura nº ${c.invoiceNumber} (${month(c.periodMonth)}) vence em ${day(c.dueDate)}.`,
+            `Falta pagar: ${brl(c.balanceCents)}.`,
+            "Na fatura você copia o Pix e envia o comprovante. Se já pagou, é só enviar o comprovante por lá.",
+          ],
+          "Pagar fatura",
+        );
+      break;
+    case "invoice.overdue":
+      if (c.balanceCents > 0)
+        toCustomer(
+          `${c.storeName}: fatura nº ${c.invoiceNumber} vencida`,
+          [
+            `Olá, ${c.customerName}.`,
+            `A fatura nº ${c.invoiceNumber} (${month(c.periodMonth)}) venceu em ${day(c.dueDate)} e ainda falta pagar ${brl(c.balanceCents)}.`,
+            "Se já pagou, envie o comprovante pela fatura. Qualquer dúvida, fale com a loja.",
+          ],
+          "Ver fatura",
+        );
+      break;
     case "payment.reported":
       if (c.payment)
         toOwner(
@@ -108,6 +133,12 @@ export function buildInvoicePushes(type: string, c: InvoiceNotificationContext, 
   switch (type) {
     case "invoice.issued":
       toCustomer(`Fatura de ${month(c.periodMonth)} chegou`, `${c.storeName}: ${brl(c.totalCents)}, vence ${day(c.dueDate)}.`);
+      break;
+    case "invoice.due_soon":
+      if (c.balanceCents > 0) toCustomer(`Fatura vence ${day(c.dueDate)}`, `${c.storeName}: falta pagar ${brl(c.balanceCents)}.`);
+      break;
+    case "invoice.overdue":
+      if (c.balanceCents > 0) toCustomer("Fatura vencida", `${c.storeName}: a fatura nº ${c.invoiceNumber} venceu em ${day(c.dueDate)}. Falta ${brl(c.balanceCents)}.`);
       break;
     case "payment.reported":
       if (c.payment) toOwner("Pagamento informado", `${c.customerName} enviou ${brl(c.payment.amountCents)}. Confira e confirme.`);

@@ -206,6 +206,8 @@ const storeSchema = z.object({
   defaultPaymentTermDays: z.coerce.number().int().min(0, "Prazo entre 0 e 365 dias.").max(365, "Prazo entre 0 e 365 dias."),
   defaultDeliveryFee: z.string().trim().optional(),
   autoConfirmReceipts: z.literal("on").optional(),
+  sendPaymentReminders: z.literal("on").optional(),
+  autoCloseMonth: z.literal("on").optional(),
   acceptsCustomerOrders: z.literal("on").optional(),
   brandColor: z
     .string()
@@ -221,7 +223,8 @@ export async function updateStoreAction(storeId: string, _: ActionState, form: F
     const { ctx } = await storeCtx(storeId);
     const parsed = storeSchema.safeParse(Object.fromEntries(form));
     if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Dados inválidos." };
-    const { defaultDeliveryFee, autoConfirmReceipts, acceptsCustomerOrders, opensAt, closesAt, ...d } = parsed.data;
+    const { defaultDeliveryFee, autoConfirmReceipts, sendPaymentReminders, autoCloseMonth, acceptsCustomerOrders, opensAt, closesAt, ...d } =
+      parsed.data;
     // multi-value fields (checkbox groups)
     const cuisineTags = form.getAll("cuisineTags").map(String).slice(0, 10);
     const days = form.getAll("openDays").map(Number);
@@ -235,6 +238,8 @@ export async function updateStoreAction(storeId: string, _: ActionState, form: F
       acceptsCustomerOrders: acceptsCustomerOrders === "on",
       defaultDeliveryFeeCents: parseMoneyInput(defaultDeliveryFee) ?? 0,
       autoConfirmReceipts: autoConfirmReceipts === "on",
+      sendPaymentReminders: sendPaymentReminders === "on",
+      autoCloseMonth: autoCloseMonth === "on",
     });
   } catch (e) {
     return toActionError(e);

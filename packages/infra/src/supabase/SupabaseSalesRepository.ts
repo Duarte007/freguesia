@@ -10,7 +10,7 @@ import type {
   SalesSummary,
 } from "@freguesia/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { check } from "./errors";
+import { check, readPaged } from "./errors";
 
 interface OrderRow {
   id: string;
@@ -126,6 +126,13 @@ export class SupabaseSalesRepository implements SalesRepository {
   }
 
   async list(filter: ListOrdersFilter): Promise<Order[]> {
+    const rows = await readPaged(filter.limit ?? 200, (from, to) =>
+      this.listQuery(filter).order("ordered_at", { ascending: false }).order("id").range(from, to),
+    );
+    return (rows as unknown as OrderRow[]).map(toOrder);
+  }
+
+  private listQuery(filter: ListOrdersFilter) {
     let q = this.db.from("orders").select(COLS);
     if (filter.storeId) q = q.eq("store_id", filter.storeId);
     if (filter.storeCustomerId) q = q.eq("store_customer_id", filter.storeCustomerId);
@@ -135,8 +142,7 @@ export class SupabaseSalesRepository implements SalesRepository {
     if (filter.source) q = q.eq("source", filter.source);
     if (filter.from) q = q.gte("ordered_at", filter.from);
     if (filter.to) q = q.lt("ordered_at", filter.to);
-    const rows = check(await q.order("ordered_at", { ascending: false }).limit(filter.limit ?? 200)) as unknown as OrderRow[];
-    return rows.map(toOrder);
+    return q;
   }
 
   async summary(storeId: string, from: string, to: string): Promise<SalesSummary> {

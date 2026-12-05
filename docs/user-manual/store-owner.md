@@ -74,6 +74,7 @@ Toque na engrenagem, no topo de qualquer tela (ou em **Mais → Ajustes da loja*
 - **Padrões das vendas**: prazo para pagar (em dias) e taxa de entrega sugerida em cada venda.
 - **Vitrine e pedidos**: quem pode ver a loja (qualquer pessoa na vitrine ou só clientes convidados), **Receber pedidos pelo app**, o que você vende, a cor da loja e o horário de funcionamento (a vitrine mostra "Aberta agora" ou "Fechada").
 - **Comprovantes**: **Confirmar sozinho quando tudo bater** (desligado). Veja [Conferência automática](#conferência-automática-dos-comprovantes).
+- **Cobrança**: **Lembrar o cliente de pagar** (ligado) e **Fechar o mês sozinho** (desligado). Veja [Cobrança automática](#cobrança-automática).
 
 Toque em **Salvar ajustes**. A mensagem "Loja atualizada." confirma.
 
@@ -166,6 +167,15 @@ A barra de baixo agora tem **Início · Clientes · Vender · Faturas · Mais**.
 |---|---|
 | ![Faturas](../images/phase-2/01-invoices-empty.png) | ![Mês fechado](../images/phase-2/04-close-month-done.png) |
 
+### Cobrança automática
+
+Em **Ajustes da loja → Cobrança**:
+
+- **Lembrar o cliente de pagar** (ligado em lojas novas; lojas criadas antes de 05/12/2026 começam desligadas e a dona liga se quiser): o app avisa o cliente por email e no celular **3 dias antes do vencimento** e, se a fatura vencer sem pagamento, **uma vez por semana** até pagar. A fatura vencida aparece como **Vencida**. Quem já pagou tudo não recebe lembrete.
+- **Fechar o mês sozinho** (desligado): no **dia 1º, por volta das 8h**, o app fecha as faturas do mês anterior de todos os clientes com vendas em aberto e avisa cada um. Se algo impedir no dia 1º, ele tenta de novo nos dias seguintes (até o dia 7), sem fechar duas vezes. Funciona mesmo com a loja suspensa. Se preferir conferir antes, deixe desligado e feche em **Faturas** quando quiser.
+
+![Cobrança](../images/phase-5/12-owner-billing-settings.png)
+
 ### Fechar a fatura de um cliente
 
 Na ficha do cliente, abra **Fechar fatura deste cliente**. Você pode dar um **Desconto** ou um **Acréscimo** (com motivo) e mudar o **Vencimento**. Em branco, vale o prazo do cliente.
@@ -243,7 +253,27 @@ O **Início** agora mostra em **A receber** o fiado ainda não faturado mais o q
 
 ![Início](../images/phase-2/14-dashboard.png)
 
-## 10. Pedidos pelo app
+## 10. Relatórios e planilhas
+
+Em **Mais → Relatórios** você vê como foi o mês. Use **←** e **→** para trocar de mês.
+
+- **Vendido (fiado e app)**: soma das vendas confirmadas no mês e quantas foram.
+- **Entrou no caixa**, **Saiu do caixa** e **Resultado do caixa** (entrou menos saiu), igual à tela Caixa.
+- **A receber agora**: quanto as faturas em aberto ainda devem e quanto disso já venceu. Toque para abrir Faturas.
+- **Entradas e saídas**: gráfico dos últimos 6 meses (azul = entrou, laranja = saiu). Toque numa barra para ver os valores do mês. A tabela logo abaixo tem os mesmos números, mais o vendido de cada mês.
+- **Mais vendidos no mês**: os 5 produtos que mais renderam, com a quantidade (valor dos itens antes de descontos e entrega, por isso pode somar mais que o vendido).
+
+| Relatórios | Valores de um mês |
+|---|---|
+| ![Relatórios](../images/phase-5/13-owner-reports.png) | ![Valores do mês](../images/phase-5/14-owner-reports-tooltip.png) |
+
+**Baixar planilhas:** no fim da tela, toque em **Vendas**, **Faturas** ou **Caixa** para baixar o arquivo CSV do mês escolhido. Ele abre no Excel, no Google Planilhas ou no Numbers, com acentos e valores em reais (ex.: `52,40`). Bom para guardar ou mandar para o contador.
+
+- **Vendas**: uma linha por venda (data, hora, cliente, se foi pela loja ou pelo app, situação, itens, subtotal, desconto, entrega, total, se já entrou em fatura e observação).
+- **Faturas**: faturas do mês (número, cliente, situação, emissão, vencimento, valores, quanto foi pago e quanto falta).
+- **Caixa**: cada entrada e despesa, com saída em valor negativo.
+
+## 11. Pedidos pelo app
 
 Com **Receber pedidos pelo app** ligado, o cliente monta o pedido no seu cardápio (pela vitrine ou pelo link **Mais → Ver minha página**). Os preços, o desconto do cliente e a taxa de entrega vêm dos seus cadastros.
 
@@ -257,7 +287,7 @@ Quando chega pedido, o **Início** mostra "pedido pelo app esperando você" e vo
 |---|---|---|
 | ![Início](../images/phase-4/11-owner-dashboard-pending.png) | ![Fila](../images/phase-4/12-owner-orders-queue.png) | ![Ajustar](../images/phase-4/13-owner-adjust.png) |
 
-## 11. Avisos no celular
+## 12. Avisos no celular
 
 Em **Mais → Avisos no celular**, ligue **Avisos neste aparelho** para ser avisada de pedido novo e de pagamento informado, mesmo com o app fechado. Instale o app na tela inicial (no iPhone é obrigatório para os avisos funcionarem). Veja os passos no [manual do cliente](customer.md#7-avisos-no-celular-e-instalar-o-app).
 
@@ -266,6 +296,10 @@ Em **Mais → Avisos no celular**, ligue **Avisos neste aparelho** para ser avis
 ## Perguntas frequentes
 
 **Apareceu "Esta loja está suspensa".** O suporte do Freguesia suspendeu a loja; o motivo aparece no aviso. Enquanto isso, a loja sai da vitrine e não registra vendas nem pedidos novos, mas você continua fechando faturas, confirmando pagamentos e usando o caixa. Fale com o suporte para resolver.
+
+**O gráfico está vazio.** Ele mostra o caixa. Pagamentos de faturas confirmados entram sozinhos; despesas e vendas à vista você lança em **Mais → Caixa**.
+
+**Por que o "Vendido" é diferente do "Entrou"?** Vendido é o fiado do mês; Entrou é o dinheiro que chegou de fato (pagamentos de faturas e entradas lançadas). O fiado de um mês costuma ser pago no mês seguinte.
 
 **Não quero pedidos pelo app.** Desligue **Receber pedidos pelo app** em Ajustes. A loja continua na vitrine, só com o cardápio.
 
@@ -279,4 +313,4 @@ Em **Mais → Avisos no celular**, ligue **Avisos neste aparelho** para ser avis
 
 **A conferência automática pode errar?** Pode. Ela pega erros comuns e comprovante repetido, mas um comprovante pode ser editado. Por isso o padrão é você confirmar; e, na dúvida, confira no banco.
 
-**O cliente recebe email?** Sim, se tiver email no cadastro (ou na conta do app) e o aviso por email ligado: quando a fatura é emitida, quando você recusa um pagamento e quando a fatura é quitada. Você recebe email quando um cliente informa pagamento.
+**O cliente recebe email?** Sim, se tiver email no cadastro (ou na conta do app) e o aviso por email ligado: quando a fatura é emitida, perto do vencimento e enquanto estiver vencida (se **Lembrar o cliente de pagar** estiver ligado), quando você recusa um pagamento e quando a fatura é quitada. Você recebe email quando um cliente informa pagamento.

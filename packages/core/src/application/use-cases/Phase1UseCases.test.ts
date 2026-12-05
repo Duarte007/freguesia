@@ -190,6 +190,8 @@ describe("UpdateStoreSettings", () => {
     defaultPaymentTermDays: 30,
     defaultDeliveryFeeCents: 0,
     autoConfirmReceipts: false,
+    sendPaymentReminders: true,
+    autoCloseMonth: false,
   };
 
   it("keeps only known cuisines and valid hours, and checks the color", async () => {

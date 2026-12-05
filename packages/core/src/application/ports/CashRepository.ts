@@ -15,8 +15,8 @@ export interface CashSummary {
 }
 
 export interface CashRepository {
-  /** Entries in [from, to) ("YYYY-MM-DD"), newest first. */
-  list(storeId: string, from: string, to: string): Promise<CashEntry[]>;
+  /** Entries in [from, to) ("YYYY-MM-DD"), newest first (default limit 500). */
+  list(storeId: string, from: string, to: string, limit?: number): Promise<CashEntry[]>;
   summary(storeId: string, from: string, to: string): Promise<CashSummary>;
   add(input: AddCashEntryInput): Promise<void>;
   /** Soft delete; the database refuses automatic entries. */
