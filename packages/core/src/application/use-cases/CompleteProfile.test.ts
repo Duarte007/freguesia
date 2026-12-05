@@ -56,12 +56,13 @@ describe("CompleteProfile", () => {
     const done = await uc.execute(user, { name: "Maria", phone: "31999990000" });
     const again = await uc.execute(done, { name: "Maria", phone: "31999990000", accountType: "store_owner" });
     expect(again.platformRole).toBe("customer");
-    let roleWrites = 0;
-    users.setPlatformRole = async () => void roleWrites++;
-    const admin = { ...user, phoneE164: null, platformRole: "super_admin" as const };
-    await uc.execute(admin, { name: "Ana", phone: "31999990000", accountType: "store_owner" });
-    await uc.execute(admin, { name: "Ana", phone: "31999990000", accountType: "customer" });
-    expect(roleWrites).toBe(0);
+    // even if the name goes back to a placeholder, the choice is not offered again
+    const placeholder = await uc.execute(done, { name: "maria+app", phone: "31999990000" });
+    const sneaky = await uc.execute(placeholder, { name: "Maria", phone: "31999990000", accountType: "store_owner" });
+    expect(sneaky.platformRole).toBe("customer");
+    users.rows.set("clerk_9", { id: "u-9", authUserId: "clerk_9", name: "ana", email: "ana@x.com", phoneE164: null, platformRole: "super_admin", locale: "pt" });
+    const admin = users.rows.get("clerk_9")!;
+    expect((await uc.execute(admin, { name: "Ana", phone: "31999990000", accountType: "customer" })).platformRole).toBe("super_admin");
     expect(directory.calls).toEqual([]);
   });
 

@@ -12,8 +12,15 @@ async function Form({ searchParams }: { searchParams: PageProps<"/[locale]/sign-
   const prefix = locale === routing.defaultLocale ? "" : `/${locale}`;
   // New accounts (email, Google or Apple) go through the welcome step to confirm name and phone and
   // to pick the account type; "Create a store account" on the home screen preselects "store owner".
-  const welcome = as === "owner" ? `${prefix}/welcome?as=owner` : `${prefix}/welcome`;
-  return <SignUp fallbackRedirectUrl={welcome} />;
+  // The choice also rides on the sign-up itself (unsafeMetadata), because Clerk's later steps
+  // (email code, Google/Apple callback) render this page again without the query string.
+  const owner = as === "owner";
+  return (
+    <SignUp
+      fallbackRedirectUrl={owner ? `${prefix}/welcome?as=owner` : `${prefix}/welcome`}
+      unsafeMetadata={owner ? { accountType: "store_owner" } : undefined}
+    />
+  );
 }
 
 export default function Page({ searchParams }: PageProps<"/[locale]/sign-up/[[...sign-up]]">) {

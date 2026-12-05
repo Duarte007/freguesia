@@ -10,7 +10,7 @@ export type { Store, StoreStatus, StoreVisibility, PixKeyType } from "./domain/e
 export type { Product, ProductVariant, ProductCategory } from "./domain/entities/Catalog";
 export type { StoreCustomer, CustomerBalance } from "./domain/entities/StoreCustomer";
 export type { Order, OrderItem, OrderStatus, OrderSource } from "./domain/entities/Order";
-export type { UserRepository, UpsertUserInput } from "./application/ports/UserRepository";
+export type { UserRepository, UpsertUserInput, CompleteProfileInput } from "./application/ports/UserRepository";
 export type { AuthDirectory } from "./application/ports/AuthDirectory";
 export type { StoreRepository, CreateStoreInput, UpdateStoreInput } from "./application/ports/StoreRepository";
 export type { CatalogRepository, SaveProductInput, VariantInput } from "./application/ports/CatalogRepository";
