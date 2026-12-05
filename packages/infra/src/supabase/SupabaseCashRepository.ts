@@ -2,7 +2,7 @@ import { DateTime } from "@freguesia/core/date";
 import { DomainError } from "@freguesia/core";
 import type { AddCashEntryInput, CashCategory, CashEntry, CashKind, CashRepository, CashSummary } from "@freguesia/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { check } from "./errors";
+import { check, readPaged } from "./errors";
 
 interface CashRow {
   id: string;
@@ -18,8 +18,8 @@ export class SupabaseCashRepository implements CashRepository {
   constructor(private readonly db: SupabaseClient) {}
 
   async list(storeId: string, from: string, to: string, limit = 500): Promise<CashEntry[]> {
-    const rows = check(
-      await this.db
+    const rows = (await readPaged(limit, (from_, to_) =>
+      this.db
         .from("cash_entries")
         .select("id, kind, category, amount_cents, occurred_on, description, payment_id")
         .eq("store_id", storeId)
@@ -28,8 +28,9 @@ export class SupabaseCashRepository implements CashRepository {
         .lt("occurred_on", to)
         .order("occurred_on", { ascending: false })
         .order("created_at", { ascending: false })
-        .limit(limit),
-    ) as CashRow[];
+        .order("id")
+        .range(from_, to_),
+    )) as CashRow[];
     return rows.map((r) => ({
       id: r.id,
       kind: r.kind,

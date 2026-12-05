@@ -18,7 +18,7 @@ import type {
   RuleResult,
 } from "@freguesia/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { check } from "./errors";
+import { readPaged, check } from "./errors";
 
 interface InvoiceRow {
   id: string;
@@ -167,13 +167,19 @@ export class SupabaseInvoiceRepository implements InvoiceRepository {
   }
 
   async list(filter: ListInvoicesFilter): Promise<Invoice[]> {
+    const rows = await readPaged(filter.limit ?? 200, (from, to) =>
+      this.listQuery(filter).order("number", { ascending: false }).range(from, to),
+    );
+    return (rows as unknown as InvoiceRow[]).map(toInvoice);
+  }
+
+  private listQuery(filter: ListInvoicesFilter) {
     let q = this.db.from("invoices").select(COLS);
     if (filter.storeId) q = q.eq("store_id", filter.storeId);
     if (filter.storeCustomerId) q = q.eq("store_customer_id", filter.storeCustomerId);
     if (filter.statuses?.length) q = q.in("status", filter.statuses);
     if (filter.periodMonth) q = q.eq("period_month", filter.periodMonth);
-    const rows = check(await q.order("number", { ascending: false }).limit(filter.limit ?? 200)) as unknown as InvoiceRow[];
-    return rows.map(toInvoice);
+    return q;
   }
 
   async findById(id: string): Promise<Invoice | null> {

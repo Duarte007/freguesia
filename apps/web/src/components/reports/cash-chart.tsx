@@ -55,7 +55,7 @@ export function CashChart({ data }: { data: CashChartPoint[] }) {
 
   return (
     <div className="relative" onPointerLeave={() => setActive(null)}>
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="Gráfico de entradas e saídas por mês. Os mesmos números estão na tabela abaixo.">
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="group" aria-label="Gráfico de entradas e saídas por mês. Os mesmos números estão na tabela abaixo.">
         {ticks.map((t) => (
           <g key={t}>
             <line x1={PAD.left} x2={W - PAD.right} y1={y(t)} y2={y(t)} className={t === 0 ? "stroke-muted/60" : "stroke-border"} strokeWidth={1} />

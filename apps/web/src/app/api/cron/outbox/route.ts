@@ -3,6 +3,11 @@ import { connection } from "next/server";
 import { serverEnv } from "@/server/env";
 import { serviceDb, useCases } from "@/server/container";
 
+// Vercel stops the function at maxDuration; the outbox loop stops earlier and leaves the rest for tomorrow
+// (and for the actions that process the outbox right after responding).
+export const maxDuration = 300;
+const OUTBOX_BUDGET_MS = 200_000;
+
 function authorized(req: Request): boolean {
   const secret = serverEnv().CRON_SECRET;
   if (!secret) return false;
@@ -12,7 +17,7 @@ function authorized(req: Request): boolean {
 }
 
 /**
- * Daily job (Vercel Cron, 8:00 in São Paulo): closes last month on the 1st for stores that opted in, marks
+ * Daily job (Vercel Cron, 8:00 in São Paulo): closes last month in the first week for stores that opted in, marks
  * overdue invoices, queues payment reminders, sends pending notifications and validates receipts left pending.
  * Actions also process the outbox right after responding; this retries what failed.
  */
@@ -28,15 +33,16 @@ export async function GET(req: Request) {
   const autoClosed = await step("auto_close_months");
   const overdue = await step("refresh_overdue_invoices");
   const reminders = await step("queue_payment_reminders");
+  const staleReceipts = await useCases.validateReceipt().executeStale();
   // several batches: the 1st of the month can queue many invoice emails at once
+  const started = performance.now();
   let done = 0;
   let failed = 0;
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 5 && performance.now() - started < OUTBOX_BUDGET_MS; i++) {
     const r = await useCases.processOutbox().execute(100);
     done += r.done;
     failed += r.failed;
     if (r.done + r.failed < 100) break;
   }
-  const staleReceipts = await useCases.validateReceipt().executeStale();
   return Response.json({ autoClosed, overdue, reminders, done, failed, staleReceipts });
 }

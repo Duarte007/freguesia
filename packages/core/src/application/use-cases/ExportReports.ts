@@ -1,5 +1,5 @@
 import { DateTime } from "../../shared/date";
-import { centsToDecimalBr, toCsv } from "../../shared/csv";
+import { centsToDecimalBr, toCsv, type CsvCell } from "../../shared/csv";
 import { DomainError } from "../../shared/result";
 import { invoiceBalanceCents, type CashCategory, type InvoiceStatus } from "../../domain/entities/Invoice";
 import type { OrderSource, OrderStatus } from "../../domain/entities/Order";
@@ -14,8 +14,11 @@ export interface ExportFile {
   content: string;
 }
 
-/** Enough for a small store's month; the export says so when it is cut. */
+/** Enough for a small store's month; the last line says so when the file is cut. */
 export const EXPORT_ROW_LIMIT = 5000;
+
+const withCutNotice = (rows: CsvCell[][], fetched: number): CsvCell[][] =>
+  fetched >= EXPORT_ROW_LIMIT ? [...rows, [`Planilha cortada em ${EXPORT_ROW_LIMIT} linhas. Fale com o suporte para receber o mês completo.`]] : rows;
 const MONTH_RE = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 // Spreadsheet text is user-facing, so it is in Portuguese.
@@ -93,7 +96,7 @@ export class ExportMonthCsv {
       });
     return toCsv(
       ["Data", "Hora", "Cliente", "Origem", "Situação", "Itens", "Subtotal", "Desconto", "Entrega", "Total", "Na fatura", "Observação"],
-      rows,
+      withCutNotice(rows, orders.length),
     );
   }
 
@@ -116,7 +119,7 @@ export class ExportMonthCsv {
       ]);
     return toCsv(
       ["Número", "Cliente", "Situação", "Emitida em", "Vencimento", "Vendas", "Ajuste", "Total", "Pago", "Falta pagar", "Paga em"],
-      rows,
+      withCutNotice(rows, invoices.length),
     );
   }
 
@@ -132,7 +135,7 @@ export class ExportMonthCsv {
         e.description,
         centsToDecimalBr(e.kind === "in" ? e.amountCents : -e.amountCents),
       ]);
-    return toCsv(["Data", "Tipo", "Categoria", "Descrição", "Valor"], rows);
+    return toCsv(["Data", "Tipo", "Categoria", "Descrição", "Valor"], withCutNotice(rows, entries.length));
   }
 }
 

@@ -86,4 +86,17 @@ Os meses de julho a novembro do gráfico usam lançamentos de caixa de teste ("T
 
 Testes automáticos: `pnpm check` (lint, tipos, 105 testes do core e 4 do infra) e `pnpm test:db` (pgTAP, inclusive `rls_billing_automation` com 12 e `rls_reports` com 11 testes), todos passando.
 
-**Banco de dados:** migrations `billing_automation` e `store_reports` aplicadas no Supabase de desenvolvimento (o mesmo da produção) pelo MCP.
+### Revisão de código (parte 2)
+
+A revisão achou 9 pontos, todos corrigidos (migration `billing_review_fixes`):
+
+- As planilhas paravam em 1000 linhas (limite do Supabase por consulta) sem avisar. Agora a leitura é feita em páginas até 5000 linhas, e a última linha avisa se o mês passou disso.
+- O lembrete semanal de fatura vencida podia sair a cada 8 dias (comparava horários exatos). Agora conta pela data em São Paulo.
+- Se o cron falhasse no dia 1º, o mês não fechava sozinho. Agora o job tenta de novo até o dia 7, uma vez por loja e mês (`stores.auto_closed_month`), e também fecha lojas suspensas (faturas continuam funcionando na suspensão).
+- O cron diário ganhou tempo máximo (300 s), confere os comprovantes parados antes da fila e para a fila antes do limite.
+- Lojas que já existiam começam com o lembrete desligado (não mandar cobrança que a dona não escolheu); lojas novas começam ligado.
+- O lembrete "vence em breve" não sai no mesmo dia em que a fatura é emitida.
+- "Mais vendidos" explica que o valor é antes de descontos e entrega.
+- O gráfico passou a expor os meses para leitores de tela (`role="group"`).
+
+**Banco de dados:** migrations `billing_automation`, `store_reports` e `billing_review_fixes` aplicadas no Supabase de desenvolvimento (o mesmo da produção) pelo MCP.

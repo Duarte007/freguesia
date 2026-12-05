@@ -4,7 +4,7 @@ import type { CashEntry, Invoice } from "../../domain/entities/Invoice";
 import type { Order } from "../../domain/entities/Order";
 import type { ListInvoicesFilter } from "../ports/InvoiceRepository";
 import type { ListOrdersFilter } from "../ports/SalesRepository";
-import { ExportMonthCsv } from "./ExportReports";
+import { EXPORT_ROW_LIMIT, ExportMonthCsv } from "./ExportReports";
 
 const order = (o: Partial<Order>): Order => ({
   id: "o1",
@@ -102,6 +102,16 @@ describe("ExportMonthCsv", () => {
     const lines = file.content.split("\r\n");
     expect(lines[1]).toBe("05/11/2026;Entrada;Fatura recebida;;10,00");
     expect(lines[2]).toBe("20/11/2026;Saída;Gás;'=HYPERLINK(1);-120,00");
+  });
+
+  it("says so in the last line when the month hits the row limit", async () => {
+    const many = Array.from({ length: EXPORT_ROW_LIMIT }, (_, i) => ({
+      id: `e${i}`, kind: "in" as const, category: "sale" as const, amountCents: 100, occurredOn: "2026-11-05", description: null, paymentId: null,
+    }));
+    const useCase = new ExportMonthCsv({ list: async () => [] }, { list: async () => [] }, { list: async () => many });
+    const lines = (await useCase.execute({ storeId: "s1", storeSlug: "tia", month: "2026-11", kind: "cash" })).content.trim().split("\r\n");
+    expect(lines).toHaveLength(EXPORT_ROW_LIMIT + 2);
+    expect(lines.at(-1)).toContain("Planilha cortada em 5000 linhas");
   });
 
   it("rejects an invalid month", async () => {

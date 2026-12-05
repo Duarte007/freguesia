@@ -171,8 +171,8 @@ A barra de baixo agora tem **Início · Clientes · Vender · Faturas · Mais**.
 
 Em **Ajustes da loja → Cobrança**:
 
-- **Lembrar o cliente de pagar** (ligado): o app avisa o cliente por email e no celular **3 dias antes do vencimento** e, se a fatura vencer sem pagamento, **uma vez por semana** até pagar. A fatura vencida aparece como **Vencida**. Quem já pagou tudo não recebe lembrete.
-- **Fechar o mês sozinho** (desligado): no **dia 1º, por volta das 8h**, o app fecha as faturas do mês anterior de todos os clientes com vendas em aberto e avisa cada um. Se preferir conferir antes, deixe desligado e feche em **Faturas** quando quiser.
+- **Lembrar o cliente de pagar** (ligado em lojas novas; lojas criadas antes de 05/12/2026 começam desligadas e a dona liga se quiser): o app avisa o cliente por email e no celular **3 dias antes do vencimento** e, se a fatura vencer sem pagamento, **uma vez por semana** até pagar. A fatura vencida aparece como **Vencida**. Quem já pagou tudo não recebe lembrete.
+- **Fechar o mês sozinho** (desligado): no **dia 1º, por volta das 8h**, o app fecha as faturas do mês anterior de todos os clientes com vendas em aberto e avisa cada um. Se algo impedir no dia 1º, ele tenta de novo nos dias seguintes (até o dia 7), sem fechar duas vezes. Funciona mesmo com a loja suspensa. Se preferir conferir antes, deixe desligado e feche em **Faturas** quando quiser.
 
 ![Cobrança](../images/phase-5/12-owner-billing-settings.png)
 
@@ -261,7 +261,7 @@ Em **Mais → Relatórios** você vê como foi o mês. Use **←** e **→** par
 - **Entrou no caixa**, **Saiu do caixa** e **Resultado do caixa** (entrou menos saiu), igual à tela Caixa.
 - **A receber agora**: quanto as faturas em aberto ainda devem e quanto disso já venceu. Toque para abrir Faturas.
 - **Entradas e saídas**: gráfico dos últimos 6 meses (azul = entrou, laranja = saiu). Toque numa barra para ver os valores do mês. A tabela logo abaixo tem os mesmos números, mais o vendido de cada mês.
-- **Mais vendidos no mês**: os 5 produtos que mais renderam, com a quantidade.
+- **Mais vendidos no mês**: os 5 produtos que mais renderam, com a quantidade (valor dos itens antes de descontos e entrega, por isso pode somar mais que o vendido).
 
 | Relatórios | Valores de um mês |
 |---|---|

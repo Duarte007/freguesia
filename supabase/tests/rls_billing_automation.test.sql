@@ -50,13 +50,13 @@ select lives_ok($$ update public.stores set send_payment_reminders = false, auto
 reset role;
 set local role service_role;
 select pg_temp.backend();
-select is(public.auto_close_months('2026-12-02'), 0, 'the month job only closes on the 1st');
-select is(public.auto_close_months('2026-12-01'), 2, 'on the 1st it closes last month for the stores that opted in');
+select is(public.auto_close_months('2026-12-08'), 0, 'after the first week the month job does nothing');
+select is(public.auto_close_months('2026-12-02'), 2, 'a missed 1st is caught up: last month closes for the stores that opted in');
 select is((select count(*)::int from public.invoices where period_month = '2026-11'), 2, 'one invoice per store customer');
-select is(public.auto_close_months('2026-12-01'), 0, 'running it again changes nothing');
+select is(public.auto_close_months('2026-12-03'), 0, 'each store closes a month once, even if the job runs again');
 
 reset role;
-update public.invoices set due_date = (now() at time zone 'America/Sao_Paulo')::date + 2
+update public.invoices set due_date = (now() at time zone 'America/Sao_Paulo')::date + 2, issued_at = now() - interval '2 days'
   where store_id = '10000000-0000-0000-0000-000000000001';
 update public.invoices set due_date = (now() at time zone 'America/Sao_Paulo')::date - 1, status = 'overdue'
   where store_id = '10000000-0000-0000-0000-000000000002';

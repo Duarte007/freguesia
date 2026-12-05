@@ -117,7 +117,10 @@ async function Reports({ storeId, month }: { storeId: string; month: string }) {
       </Card>
 
       <section className="grid gap-2">
-        <h2 className="font-semibold">Mais vendidos no mês</h2>
+        <div>
+          <h2 className="font-semibold">Mais vendidos no mês</h2>
+          <p className="text-xs text-muted">Valor dos itens antes de descontos e entrega.</p>
+        </div>
         {top.length === 0 ? (
           <EmptyState title="Nenhuma venda neste mês" />
         ) : (
