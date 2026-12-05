@@ -26,6 +26,10 @@ export interface Store {
   acceptsCustomerOrders: boolean;
   /** Confirm customer payments by itself when the receipt passes every check. */
   autoConfirmReceipts: boolean;
+  /** Email/push the customer 3 days before the due date and weekly while overdue. */
+  sendPaymentReminders: boolean;
+  /** Close last month's invoices for everyone on the 1st, by itself. */
+  autoCloseMonth: boolean;
   /** A suspended store is hidden from the storefront and takes no new sales (billing still works). */
   status: StoreStatus;
   suspendedReason: string | null;

@@ -7,6 +7,7 @@ import {
   BecomeStoreOwner,
   CancelSale,
   EnsureUserFromAuth,
+  ExportMonthCsv,
   ManageCash,
   ManageCatalog,
   ManageInvoices,
@@ -41,6 +42,7 @@ import {
   SupabaseOutboxRepository,
   SupabaseReceiptStorage,
   SupabaseReceiptValidationRepository,
+  SupabaseReportsRepository,
   SupabaseSalesRepository,
   SupabaseStoreRepository,
   SupabaseStorefrontRepository,
@@ -111,6 +113,7 @@ export interface AppContext {
   cash: SupabaseCashRepository;
   notifications: SupabaseNotificationPreferences;
   admin: SupabaseAdminRepository;
+  reports: SupabaseReportsRepository;
 }
 
 /**
@@ -148,6 +151,7 @@ export const appContext = cache(async (): Promise<AppContext | null> => {
     cash: new SupabaseCashRepository(db),
     notifications: new SupabaseNotificationPreferences(db),
     admin: new SupabaseAdminRepository(db),
+    reports: new SupabaseReportsRepository(db),
   };
 });
 
@@ -177,6 +181,7 @@ export const useCases = {
   manageInvoices: (ctx: AppContext) => new ManageInvoices(ctx.invoices, receipts(), newId),
   reportPayment: (ctx: AppContext) => new ReportPayment(ctx.invoices, receipts(), newId),
   manageCash: (ctx: AppContext) => new ManageCash(ctx.cash),
+  exportMonthCsv: (ctx: AppContext) => new ExportMonthCsv(ctx.sales, ctx.invoices, ctx.cash),
   changeUserRole: (ctx: AppContext) => new ChangeUserRole(ctx.admin, directory()),
   setStoreStatus: (ctx: AppContext) => new SetStoreStatus(ctx.admin),
   startImpersonation: (ctx: AppContext) => new StartImpersonation(ctx.admin, directory()),

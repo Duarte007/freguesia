@@ -30,6 +30,8 @@ export interface UpdateStoreInput {
   defaultPaymentTermDays: number;
   defaultDeliveryFeeCents: number;
   autoConfirmReceipts: boolean;
+  sendPaymentReminders: boolean;
+  autoCloseMonth: boolean;
 }
 
 export interface StoreRepository {

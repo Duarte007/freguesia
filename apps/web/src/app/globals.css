@@ -13,6 +13,9 @@
   --success-soft: #e8f6ec;
   --danger: #b91c1c;
   --danger-soft: #fdecec;
+  /* chart series (validated categorical pair, light surface) */
+  --series-1: #257de0;
+  --series-2: #f47230;
 }
 
 @theme inline {
@@ -28,6 +31,8 @@
   --color-success-soft: var(--success-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
+  --color-series-1: var(--series-1);
+  --color-series-2: var(--series-2);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -46,6 +51,8 @@
     --success-soft: #14301d;
     --danger: #f87171;
     --danger-soft: #3a1717;
+    --series-1: #338ced;
+    --series-2: #e76624;
   }
 }
 

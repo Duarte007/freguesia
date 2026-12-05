@@ -113,3 +113,6 @@ export type { StorefrontRepository, StorefrontSearch } from "./application/ports
 export type { NotificationPreferencesRepository, PushSubscriptionInput } from "./application/ports/NotificationPreferences";
 export type { AdminOverview, AdminRepository, AdminUserRow, AuditAction, AuditEntry } from "./application/ports/AdminRepository";
 export { ChangeUserRole, SetStoreStatus, StartImpersonation } from "./application/use-cases/AdminConsole";
+export type { ReportsRepository, MonthResult, TopProduct, Receivables } from "./application/ports/ReportsRepository";
+export { ExportMonthCsv, EXPORT_ROW_LIMIT, type ExportKind, type ExportFile } from "./application/use-cases/ExportReports";
+export { toCsv, centsToDecimalBr, type CsvCell } from "./shared/csv";

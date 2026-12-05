@@ -171,6 +171,7 @@ export class SupabaseInvoiceRepository implements InvoiceRepository {
     if (filter.storeId) q = q.eq("store_id", filter.storeId);
     if (filter.storeCustomerId) q = q.eq("store_customer_id", filter.storeCustomerId);
     if (filter.statuses?.length) q = q.in("status", filter.statuses);
+    if (filter.periodMonth) q = q.eq("period_month", filter.periodMonth);
     const rows = check(await q.order("number", { ascending: false }).limit(filter.limit ?? 200)) as unknown as InvoiceRow[];
     return rows.map(toInvoice);
   }

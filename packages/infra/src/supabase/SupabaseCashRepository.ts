@@ -17,7 +17,7 @@ interface CashRow {
 export class SupabaseCashRepository implements CashRepository {
   constructor(private readonly db: SupabaseClient) {}
 
-  async list(storeId: string, from: string, to: string): Promise<CashEntry[]> {
+  async list(storeId: string, from: string, to: string, limit = 500): Promise<CashEntry[]> {
     const rows = check(
       await this.db
         .from("cash_entries")
@@ -28,7 +28,7 @@ export class SupabaseCashRepository implements CashRepository {
         .lt("occurred_on", to)
         .order("occurred_on", { ascending: false })
         .order("created_at", { ascending: false })
-        .limit(500),
+        .limit(limit),
     ) as CashRow[];
     return rows.map((r) => ({
       id: r.id,

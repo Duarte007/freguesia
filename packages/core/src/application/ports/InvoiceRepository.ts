@@ -16,6 +16,8 @@ export interface ListInvoicesFilter {
   storeId?: string;
   storeCustomerId?: string;
   statuses?: InvoiceStatus[];
+  /** Competence month, "YYYY-MM". */
+  periodMonth?: string;
   limit?: number;
 }
 
