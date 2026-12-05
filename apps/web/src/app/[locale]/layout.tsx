@@ -33,6 +33,19 @@ export const viewport: Viewport = {
   ],
 };
 
+/** Provider logos are served from our own origin so they show even where img.clerk.com is blocked. */
+const clerkAppearance = {
+  elements: {
+    providerIcon__google: { backgroundImage: "url(/brand/google.svg)", width: "18px", height: "18px" },
+    providerIcon__apple: {
+      maskImage: "url(/brand/apple.svg)",
+      WebkitMaskImage: "url(/brand/apple.svg)",
+      width: "18px",
+      height: "18px",
+    },
+  },
+};
+
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const locale = await rootLocale();
   if (!hasLocale(routing.locales, locale)) notFound();
@@ -45,6 +58,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             localization={locale === "en" ? enUS : ptBR}
             signInUrl={`${prefix}/sign-in`}
             signUpUrl={`${prefix}/sign-up`}
+            appearance={clerkAppearance}
           >
             <ImpersonationBanner />
             {children}
