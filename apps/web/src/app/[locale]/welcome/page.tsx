@@ -1,12 +1,13 @@
 import { placeholderNames } from "@freguesia/core";
-import { currentUser } from "@clerk/nextjs/server";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ProfileForm } from "@/components/profile/profile-form";
 import { Card } from "@/components/ui/card";
 import { phoneBr } from "@/lib/format";
+import { OWNER_INTENT_COOKIE } from "@/lib/owner-intent";
 import { safeNext } from "@/lib/safe-next";
 import { appContext } from "@/server/container";
 
@@ -23,8 +24,8 @@ async function Step({ searchParams }: PageProps<"/[locale]/welcome">) {
   // the email-based placeholder is not a name: leave the field empty
   const t = await getTranslations("welcome");
   const name = placeholderNames(ctx.user.email).includes(ctx.user.name) ? "" : ctx.user.name;
-  // "Create a store account" preselects "I run a store" (query string, or the sign-up's metadata)
-  const wantsStore = as === "owner" || (await currentUser())?.unsafeMetadata?.accountType === "store_owner";
+  // "Create a store account" preselects "I run a store" (query string, or the cookie set at sign-up)
+  const wantsStore = as === "owner" || (await cookies()).has(OWNER_INTENT_COOKIE);
   return (
     <Card className="grid gap-4">
       <ProfileForm
