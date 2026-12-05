@@ -5,14 +5,23 @@ import { Suspense } from "react";
 import { Show, SignInButton, UserButton } from "@clerk/nextjs";
 import { appContext } from "@/server/container";
 
-async function AdminLink() {
+/** "My store" for store accounts and the admin panel for super admins; customers see neither. */
+async function RoleLinks() {
   const ctx = await appContext();
-  if (ctx?.user.platformRole !== "super_admin") return null;
+  const role = ctx?.user.platformRole;
+  if (!role || role === "customer") return null;
   const t = await getTranslations("home");
   return (
-    <Link href="/admin" className="flex h-12 items-center justify-center rounded-xl border border-foreground/20 font-medium">
-      {t("adminPanel")}
-    </Link>
+    <>
+      <Link href="/s" className="flex h-12 items-center justify-center rounded-xl border border-foreground/20 font-medium">
+        {t("myStore")}
+      </Link>
+      {role === "super_admin" ? (
+        <Link href="/admin" className="flex h-12 items-center justify-center rounded-xl border border-foreground/20 font-medium">
+          {t("adminPanel")}
+        </Link>
+      ) : null}
+    </>
   );
 }
 
@@ -50,15 +59,18 @@ export default async function Home() {
               {t("signIn")}
             </button>
           </SignInButton>
+          <p className="pt-1 text-center text-sm text-foreground/70">
+            {t("haveStore")}{" "}
+            <Link href="/sign-up?as=owner" className="font-medium text-brand underline-offset-2 hover:underline">
+              {t("createStoreAccount")}
+            </Link>
+          </p>
         </Show>
         <Show when="signed-in">
           <Link href="/c" className="flex h-12 items-center justify-center rounded-xl bg-foreground font-medium text-background">
             {t("myPurchases")}
           </Link>
-          <Link href="/s" className="flex h-12 items-center justify-center rounded-xl border border-foreground/20 font-medium">
-            {t("myStore")}
-          </Link>
-          <AdminLink />
+          <RoleLinks />
         </Show>
       </nav>
       </Suspense>

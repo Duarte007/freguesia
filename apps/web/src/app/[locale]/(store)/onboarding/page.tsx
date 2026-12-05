@@ -9,8 +9,8 @@ import { BackLink } from "@/components/ui/back-link";
 export const generateMetadata = metaTitle("onboarding", "title");
 
 async function Content() {
-  const ctx = await requireArea("customer");
-  const stores = ctx.user.platformRole === "customer" ? [] : await ctx.stores.listMine();
+  const ctx = await requireArea("store");
+  const stores = await ctx.stores.listMine();
   const t = await getTranslations("onboarding");
   return (
     <>

@@ -251,7 +251,12 @@
     "namePlaceholder": "Ex.: Maria da Silva",
     "phone": "Telefone (WhatsApp)",
     "phoneHint": "Com DDD. A loja usa para falar sobre pedidos e faturas.",
-    "save": "Salvar"
+    "save": "Salvar",
+    "accountType": "Como você vai usar o Freguesia?",
+    "asCustomer": "Quero comprar",
+    "asCustomerHint": "Pedir nas lojas, acompanhar compras e pagar as faturas.",
+    "asOwner": "Tenho uma loja",
+    "asOwnerHint": "Criar sua loja, anotar vendas e cobrar os clientes."
   },
   "actions": {
     "signInAgain": "Entre na sua conta de novo.",
@@ -294,7 +299,8 @@
     "storeCount": "{count, plural, one {# loja} other {# lojas}}",
     "stores": "Lojas",
     "title": "Explorar",
-    "signIn": "Entrar"
+    "signIn": "Entrar",
+    "home": "Página inicial"
   },
   "locale": {
     "switchTo": "Switch to English",
@@ -371,7 +377,9 @@
     "explore": "Explorar lojas",
     "signIn": "Entrar",
     "myPurchases": "Minhas compras",
-    "myStore": "Minha loja"
+    "myStore": "Minha loja",
+    "haveStore": "Tem uma loja?",
+    "createStoreAccount": "Crie sua conta de loja"
   },
   "welcome": {
     "metaTitle": "Seus dados",
@@ -410,7 +418,9 @@
     "language": "Idioma",
     "languageHint": "Vale para o app, os e-mails e os avisos no celular.",
     "title": "Conta",
-    "subtitle": "Seus dados e como você quer ser avisado"
+    "subtitle": "Seus dados e como você quer ser avisado",
+    "sellTitle": "Tem uma loja?",
+    "sellHint": "Sua conta é de cliente. Para vender pelo Freguesia, fale com o suporte para liberar a conta de loja."
   },
   "purchases": {
     "title": "Minhas compras",

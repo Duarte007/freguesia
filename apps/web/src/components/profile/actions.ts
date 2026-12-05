@@ -11,6 +11,7 @@ import { appContext, useCases } from "@/server/container";
 const schema = z.object({
   name: z.string().max(200),
   phone: z.string().max(40),
+  accountType: z.enum(["customer", "store_owner"]).optional(),
 });
 
 /**
@@ -19,17 +20,20 @@ const schema = z.object({
  */
 export async function saveProfileAction(next: string | null, _: ActionState, form: FormData): Promise<ActionState> {
   const t = await getTranslations("actions");
+  let becameOwner = false;
   try {
     const ctx = await appContext();
     if (!ctx) return { error: t("signInAgain") };
     assertNotImpersonating(ctx);
     const parsed = schema.safeParse(Object.fromEntries(form));
     if (!parsed.success) return { error: t("invalidData") };
-    await useCases.completeProfile().execute(ctx.user, parsed.data);
+    const saved = await useCases.completeProfile().execute(ctx.user, parsed.data);
+    becameOwner = saved.platformRole === "store_owner" && ctx.user.platformRole === "customer";
   } catch (e) {
     return toActionError(e);
   }
   revalidatePath("/", "layout");
-  if (next !== null) redirect(safeNext(next));
+  // a new store account with nowhere specific to go starts by creating the store
+  if (next !== null) redirect(becameOwner && safeNext(next) === "/" ? "/onboarding" : safeNext(next));
   return { ok: true, message: t("profileSaved") };
 }

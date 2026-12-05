@@ -14,7 +14,8 @@ export async function requireArea(area: AppArea): Promise<AppContext> {
   if (!ctx) redirect("/sign-in");
   // name and phone first (support sessions only look around, so they are not asked)
   if (!ctx.profileComplete && !ctx.impersonatorId) redirect(await welcomeUrl());
-  if (!canAccessArea(ctx.user.platformRole, area)) redirect(area === "store" ? "/onboarding" : "/");
+  // customers never reach the store area (no "create store" for them): back to the home screen
+  if (!canAccessArea(ctx.user.platformRole, area)) redirect("/");
   return ctx;
 }
 

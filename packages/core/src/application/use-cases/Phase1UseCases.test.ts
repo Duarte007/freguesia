@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FakeDirectory, FakeSales, InMemoryCatalog, InMemoryCustomers, InMemoryStores, InMemoryUsers } from "../../test/fakes";
-import { BecomeStoreOwner } from "./BecomeStoreOwner";
+import { CreateStore } from "./CreateStore";
 import { EnsureUserFromAuth } from "./EnsureUserFromAuth";
 import { RegisterSale } from "./RegisterSale";
 import { SaveCustomer } from "./SaveCustomer";
@@ -39,32 +39,26 @@ describe("EnsureUserFromAuth", () => {
   });
 });
 
-describe("BecomeStoreOwner", () => {
+describe("CreateStore", () => {
   const setup = async () => {
     const users = new InMemoryUsers();
-    const user = await users.upsertProfile(profile);
-    const dir = new FakeDirectory();
+    const customer = await users.upsertProfile(profile);
+    const user = { ...customer, platformRole: "store_owner" as const };
     const stores = new InMemoryStores();
-    return { users, user, dir, stores, uc: new BecomeStoreOwner(users, dir, () => stores) };
+    return { customer, user, stores, uc: new CreateStore(() => stores) };
   };
 
-  it("promotes a customer to owner in the database and the provider", async () => {
-    const { users, user, dir, uc } = await setup();
-    await uc.promote(user);
-    expect((await users.findByAuthId("user_1"))?.platformRole).toBe("store_owner");
-    expect(dir.calls).toEqual([["user_1", "store_owner"]]);
-  });
-
-  it("does not demote or repeat for existing owners/admins", async () => {
-    const { dir, uc, user } = await setup();
-    await uc.promote({ ...user, platformRole: "super_admin" });
-    expect(dir.calls).toEqual([]);
+  it("rejects customers: only store owners and admins create stores", async () => {
+    const { customer, stores, uc } = await setup();
+    await expect(uc.execute(customer, { name: "Marmitas da Tia" })).rejects.toThrow(/contas de loja/);
+    expect(await stores.isSlugTaken("marmitas-da-tia")).toBe(false);
+    await expect(uc.execute({ ...customer, platformRole: "super_admin" }, { name: "Loja do admin" })).resolves.toBeTruthy();
   });
 
   it("creates a store with an automatic slug and resolves collisions", async () => {
     const { uc, user } = await setup();
-    const a = await uc.createStore(user, { name: "Marmitas da Tia", phone: "(31) 99999-0000" });
-    const b = await uc.createStore(user, { name: "Marmitas da Tia" });
+    const a = await uc.execute(user, { name: "Marmitas da Tia", phone: "(31) 99999-0000" });
+    const b = await uc.execute(user, { name: "Marmitas da Tia" });
     expect([a.slug, b.slug]).toEqual(["marmitas-da-tia", "marmitas-da-tia-2"]);
     expect(a.phone).toBe("+5531999990000");
     expect(a.visibility).toBe("customers_only");
@@ -72,9 +66,9 @@ describe("BecomeStoreOwner", () => {
 
   it("taken custom slug and empty name fail", async () => {
     const { uc, user } = await setup();
-    await uc.createStore(user, { name: "Loja", slug: "minha-loja" });
-    await expect(uc.createStore(user, { name: "Outra", slug: "minha-loja" })).rejects.toThrow(/em uso/);
-    await expect(uc.createStore(user, { name: " " })).rejects.toThrow(/nome/);
+    await uc.execute(user, { name: "Loja", slug: "minha-loja" });
+    await expect(uc.execute(user, { name: "Outra", slug: "minha-loja" })).rejects.toThrow(/em uso/);
+    await expect(uc.execute(user, { name: " " })).rejects.toThrow(/nome/);
   });
 });
 

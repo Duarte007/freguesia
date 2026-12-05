@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Suspense } from "react";
 import { Show, SignInButton, UserButton } from "@clerk/nextjs";
+import { BrandMark } from "@/components/brand/brand-mark";
 import { SearchBox } from "@/components/storefront/search-box";
 import { StoreAvatar } from "@/components/storefront/store-avatar";
 import { StoreCard } from "@/components/storefront/store-card";
@@ -152,7 +153,13 @@ export default async function ExplorePage({ searchParams }: PageProps<"/[locale]
   return (
     <main className="mx-auto grid max-w-xl gap-5 px-4 py-6">
       <header className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+        <div className="flex items-center gap-2.5">
+          {/* the app icon goes back to the home screen */}
+          <Link href="/" aria-label={t("home")} title={t("home")} className="shrink-0 rounded-lg focus-visible:ring-2 focus-visible:ring-brand">
+            <BrandMark />
+          </Link>
+          <h1 className="text-2xl font-semibold tracking-tight">{t("title")}</h1>
+        </div>
         <div className="flex items-center gap-1">
         <LocaleSwitcher />
         <Suspense fallback={<span className="size-7" />}>

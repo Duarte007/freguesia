@@ -8,7 +8,7 @@ import type { CatalogRepository, SaveProductInput } from "../application/ports/C
 import type { CustomerRepository, SaveCustomerInput } from "../application/ports/CustomerRepository";
 import type { RegisterSaleInput, SalesRepository } from "../application/ports/SalesRepository";
 import type { CreateStoreInput, StoreRepository, UpdateStoreInput } from "../application/ports/StoreRepository";
-import type { UpsertUserInput, UserRepository } from "../application/ports/UserRepository";
+import type { CompleteProfileInput, UpsertUserInput, UserRepository } from "../application/ports/UserRepository";
 
 export class InMemoryUsers implements UserRepository {
   rows = new Map<string, User>();
@@ -34,10 +34,14 @@ export class InMemoryUsers implements UserRepository {
   async markDeleted(id: string) {
     this.deleted.push(id);
   }
-  async completeProfile(userId: string, input: { name: string; phoneE164: string; placeholderNames: string[] }) {
+  /** Ids whose profile was completed once (the database's profile_completed_at). */
+  completed = new Set<string>();
+  async completeProfile(userId: string, input: CompleteProfileInput) {
     for (const [k, u] of this.rows)
       if (u.id === userId) {
-        const user = { ...u, name: input.name, phoneE164: input.phoneE164 };
+        const promote = input.storeOwner && !this.completed.has(userId) && u.platformRole === "customer";
+        this.completed.add(userId);
+        const user = { ...u, name: input.name, phoneE164: input.phoneE164, platformRole: promote ? ("store_owner" as const) : u.platformRole };
         this.rows.set(k, user);
         return user;
       }

@@ -4,7 +4,14 @@
 
 ## 1. Criar sua loja
 
-1. Na tela inicial, toque em **Minha loja**. A tela "Quero vender" aparece.
+Só contas de loja criam lojas. Para ter uma:
+
+- **Conta nova:** na tela inicial, toque em **Crie sua conta de loja** (ou em Entrar > Criar conta). No passo "Falta pouco!", escolha **Tenho uma loja**. Depois de salvar, a tela "Quero vender" abre sozinha.
+- **Já tem conta de cliente:** peça ao suporte do Freguesia para liberar a conta de loja (o super admin muda o tipo da conta).
+
+Depois:
+
+1. Na tela inicial, toque em **Minha loja**. Sem loja ainda, a tela "Quero vender" aparece.
 2. Preencha o **Nome da loja**. O **Endereço da loja** é criado sozinho a partir do nome, e você pode trocá-lo.
 3. Se quiser, preencha o **WhatsApp da loja**, a **Cidade** e o **Bairro**. CPF/CNPJ não é pedido agora.
 4. Em **Quem pode ver a loja**, deixe "Só meus clientes" ou escolha "Qualquer pessoa (vitrine)". Dá para mudar depois.

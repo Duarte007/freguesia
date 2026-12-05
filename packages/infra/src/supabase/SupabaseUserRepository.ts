@@ -1,4 +1,4 @@
-import { DateTime, parsePlatformRole, parseUserLocale, type UserLocale, type PlatformRole, type UpsertUserInput, type User, type UserRepository } from "@freguesia/core";
+import { DateTime, parsePlatformRole, parseUserLocale, type UserLocale, type PlatformRole, type UpsertUserInput, type CompleteProfileInput, type User, type UserRepository } from "@freguesia/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 interface UserRow {
@@ -49,13 +49,14 @@ export class SupabaseUserRepository implements UserRepository {
     return toUser(data);
   }
 
-  async completeProfile(userId: string, input: { name: string; phoneE164: string; placeholderNames: string[] }): Promise<User> {
+  async completeProfile(userId: string, input: CompleteProfileInput): Promise<User> {
     const { data, error } = await this.db
       .rpc("complete_profile", {
         p_user_id: userId,
         p_name: input.name,
         p_phone: input.phoneE164,
         p_placeholder_names: input.placeholderNames,
+        p_store_owner: input.storeOwner,
       })
       .single<UserRow>();
     if (error) throw error;

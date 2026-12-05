@@ -1,4 +1,5 @@
 import { placeholderNames } from "@freguesia/core";
+import { currentUser } from "@clerk/nextjs/server";
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
@@ -14,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function Step({ searchParams }: PageProps<"/[locale]/welcome">) {
-  const { next } = await searchParams;
+  const { next, as } = await searchParams;
   const target = safeNext(next);
   const ctx = await appContext();
   if (!ctx) redirect("/sign-in");
@@ -22,9 +23,18 @@ async function Step({ searchParams }: PageProps<"/[locale]/welcome">) {
   // the email-based placeholder is not a name: leave the field empty
   const t = await getTranslations("welcome");
   const name = placeholderNames(ctx.user.email).includes(ctx.user.name) ? "" : ctx.user.name;
+  // "Create a store account" preselects "I run a store" (query string, or the sign-up's metadata)
+  const wantsStore = as === "owner" || (await currentUser())?.unsafeMetadata?.accountType === "store_owner";
   return (
     <Card className="grid gap-4">
-      <ProfileForm name={name} phone={phoneBr(ctx.user.phoneE164)} next={target} submitLabel={t("continue")} />
+      <ProfileForm
+        name={name}
+        phone={phoneBr(ctx.user.phoneE164)}
+        next={target}
+        submitLabel={t("continue")}
+        // the account type is asked once, here; owners and admins already have their role
+        accountType={ctx.user.platformRole === "customer" ? (wantsStore ? "store_owner" : "customer") : undefined}
+      />
     </Card>
   );
 }
