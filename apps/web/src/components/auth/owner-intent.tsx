@@ -1,5 +1,5 @@
 "use client";
-import { useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import { OWNER_INTENT_COOKIE } from "@/lib/owner-intent";
 
@@ -10,8 +10,12 @@ import { OWNER_INTENT_COOKIE } from "@/lib/owner-intent";
  */
 export function OwnerIntent() {
   const owner = useSearchParams().get("as") === "owner";
+  // the form's own page (/sign-up or /en/sign-up), not Clerk's later steps, which drop the query string
+  const entry = /^(\/en)?\/sign-up\/?$/.test(usePathname());
   useEffect(() => {
-    if (owner) document.cookie = `${OWNER_INTENT_COOKIE}=1; path=/; max-age=3600; samesite=lax`;
-  }, [owner]);
+    if (owner) document.cookie = `${OWNER_INTENT_COOKIE}=1; path=/; max-age=1800; samesite=lax`;
+    // the plain "Create account" entry: a store choice made earlier no longer applies
+    else if (entry) document.cookie = `${OWNER_INTENT_COOKIE}=; path=/; max-age=0; samesite=lax`;
+  }, [owner, entry]);
   return null;
 }

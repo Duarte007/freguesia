@@ -34,7 +34,8 @@ export async function saveProfileAction(next: string | null, _: ActionState, for
   } catch (e) {
     return toActionError(e);
   }
-  (await cookies()).delete(OWNER_INTENT_COOKIE);
+  // the welcome step is done: the sign-up's store preselection is no longer needed
+  if (next !== null) (await cookies()).delete(OWNER_INTENT_COOKIE);
   revalidatePath("/", "layout");
   // a new store account with nowhere specific to go starts by creating the store
   if (next !== null) redirect(becameOwner && safeNext(next) === "/" ? "/onboarding" : safeNext(next));
