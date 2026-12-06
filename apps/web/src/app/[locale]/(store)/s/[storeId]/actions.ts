@@ -89,7 +89,8 @@ export async function saveProductAction(storeId: string, payload: ProductPayload
     try {
       if (image) await useCases.manageProductImage(ctx).set(storeId, saved.id, image);
       else if (photo?.get("removeImage") === "1") await useCases.manageProductImage(ctx).remove(storeId, saved.id);
-    } catch {
+    } catch (e) {
+      console.error("product photo failed", e);
       target = `/s/${storeId}/menu/${saved.id}?photo=failed`;
     }
   } catch (e) {
@@ -112,7 +113,13 @@ export async function toggleProductAction(storeId: string, productId: string, ac
 export async function deleteProductAction(storeId: string, productId: string): Promise<ActionState> {
   try {
     const { ctx } = await storeCtx(storeId);
-    await useCases.manageCatalog(ctx).remove(id.parse(productId));
+    const pid = id.parse(productId);
+    // a removed product is no longer shown anywhere: take its public photo down too (best effort)
+    await useCases
+      .manageProductImage(ctx)
+      .remove(storeId, pid)
+      .catch((e) => console.error("product photo cleanup failed", e));
+    await useCases.manageCatalog(ctx).remove(pid);
   } catch (e) {
     return toActionError(e);
   }

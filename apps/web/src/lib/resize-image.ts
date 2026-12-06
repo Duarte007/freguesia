@@ -10,7 +10,8 @@ const encode = (canvas: HTMLCanvasElement, type: string, quality: number) =>
  * Throws when the browser cannot read the file (for example HEIC on some Android phones).
  */
 export async function resizeImage(file: Blob, maxSide = PRODUCT_PHOTO_MAX_SIDE): Promise<Blob> {
-  const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+  // older browsers reject the "from-image" option; they already apply the camera rotation by default
+  const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" }).catch(() => createImageBitmap(file));
   try {
     const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height));
     const canvas = document.createElement("canvas");

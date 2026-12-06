@@ -43,9 +43,10 @@ export function validateProductImage(file: ProductImageFile): string {
 }
 
 /**
- * Adds, replaces or removes a product photo. The product is read through RLS (only store members can
- * write it) and must belong to the store in the URL; the old file is removed only after the row points
- * at the new one, and a new file whose row update failed is removed, so no orphan stays behind.
+ * Adds, replaces or removes a product photo. The caller must already have checked that the user may
+ * write to the store (uploads use the service role); the product must belong to that store, and the
+ * row update still goes through RLS. The old file is removed only after the row points at the new one,
+ * and a new file whose row update failed is removed, so no orphan stays behind.
  */
 export class ManageProductImage {
   constructor(

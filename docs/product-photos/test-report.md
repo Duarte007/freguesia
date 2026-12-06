@@ -51,4 +51,4 @@ Date: 2026-12-06 · Environment: local build (`pnpm build && pnpm start`) agains
 
 - Migration `20261217000000_product_images` applied to dev Supabase (`lidlkkqwakbcoxsqwulw`) through the Supabase MCP.
 - The test photos are generated drawings, not real food photos.
-- Removing a product from the menu is a soft delete, so its photo file stays in storage (it is no longer shown anywhere).
+- Removing a product from the menu also deletes its photo from storage.
