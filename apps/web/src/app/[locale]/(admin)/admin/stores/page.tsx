@@ -14,7 +14,7 @@ async function Stores() {
   const [stores, t] = await Promise.all([ctx.stores.listReadable(STORE_LIMIT), getTranslations("admin")]);
   if (stores.length === 0) return <EmptyState title={t("noStores")} />;
   return (
-    <section className="grid gap-2">
+    <section className="grid grid-cols-1 gap-2">
       <p className="text-sm text-muted">
         {stores.length === STORE_LIMIT ? t("latestStores", { count: STORE_LIMIT }) : t("storeCount", { count: stores.length })}
       </p>

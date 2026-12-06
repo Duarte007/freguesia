@@ -127,7 +127,8 @@
     "adminUsers": "Usuários",
     "adminAudit": "Histórico",
     "myStores": "Minhas lojas",
-    "myStore": "Minha loja"
+    "myStore": "Minha loja",
+    "backToApp": "Voltar ao app"
   },
   "orders": {
     "saleCancelled": "Cancelada",
