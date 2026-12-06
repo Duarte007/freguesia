@@ -5,8 +5,8 @@ import { Suspense } from "react";
 import { LinkButton } from "@/components/ui/button";
 import { Badge, Card, EmptyState, PageHeader } from "@/components/ui/card";
 import { brl } from "@/lib/format";
-import { BackLink } from "@/components/ui/back-link";
 import { requireStore } from "@/server/auth";
+import { ProductThumb } from "@/components/catalog/product-thumb";
 import { ToggleActive } from "./toggle-active";
 
 export const generateMetadata = metaTitle("menu", "title");
@@ -40,12 +40,15 @@ async function Catalog({ storeId }: { storeId: string }) {
               const max = Math.max(...prices);
               return (
                 <div key={p.id} className="flex items-center justify-between gap-3 px-4 py-3">
-                  <Link href={`/s/${storeId}/menu/${p.id}`} className="min-w-0 flex-1">
+                  <Link href={`/s/${storeId}/menu/${p.id}`} className="flex min-w-0 flex-1 items-center gap-3">
+                    <ProductThumb url={p.imageUrl} className={p.isActive ? "" : "opacity-50"} />
+                    <span className="min-w-0">
                     <p className={`truncate font-medium ${p.isActive ? "" : "text-muted"}`}>{p.name}</p>
                     <p className="text-sm text-muted">
                       {prices.length ? (min === max ? brl(min) : t("priceRange", { min: brl(min), max: brl(max) })) : t("noActivePrice")}
                       {p.variants.length > 1 ? ` · ${p.variants.map((v) => v.name).join(", ")}` : ""}
                     </p>
+                    </span>
                   </Link>
                   {!p.isActive ? <Badge>{t("paused")}</Badge> : null}
                   <ToggleActive storeId={storeId} productId={p.id} active={p.isActive} />
@@ -60,10 +63,9 @@ async function Catalog({ storeId }: { storeId: string }) {
 }
 
 async function PageBody({ params }: PageProps<"/[locale]/s/[storeId]/menu">) {
-  const [{ storeId }, t, tm] = await Promise.all([params, getTranslations("menu"), getTranslations("more")]);
+  const [{ storeId }, t] = await Promise.all([params, getTranslations("menu")]);
   return (
     <div className="grid gap-5">
-      <BackLink href={`/s/${storeId}/more`}>{tm("title")}</BackLink>
       <PageHeader title={t("title")} action={<LinkButton href={`/s/${storeId}/menu/new`} size="sm">+ {t("product")}</LinkButton>} />
       <Suspense fallback={<div className="h-64 animate-pulse rounded-2xl bg-foreground/5" />}>
         <Catalog storeId={storeId} />

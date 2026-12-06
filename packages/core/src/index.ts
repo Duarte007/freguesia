@@ -23,6 +23,13 @@ export { CompleteProfile, splitName, type AccountType } from "./application/use-
 export { SetLocale } from "./application/use-cases/SetLocale";
 export { CreateStore, type CreateStoreCommand } from "./application/use-cases/CreateStore";
 export { SaveProduct } from "./application/use-cases/SaveProduct";
+export {
+  ManageProductImage,
+  PRODUCT_IMAGE_MAX_BYTES,
+  PRODUCT_IMAGE_TYPES,
+  validateProductImage,
+  type ProductImageFile,
+} from "./application/use-cases/ProductImage";
 export { SaveCustomer, type SaveCustomerCommand } from "./application/use-cases/SaveCustomer";
 export { RegisterSale } from "./application/use-cases/RegisterSale";
 export { ManageCatalog, ManageCustomers, CancelSale, UpdateStoreSettings, type UpdateStoreSettingsCommand } from "./application/use-cases/StoreAdmin";
@@ -67,6 +74,7 @@ export type {
 } from "./application/ports/InvoiceRepository";
 export type { CashRepository, AddCashEntryInput, CashSummary } from "./application/ports/CashRepository";
 export type { ReceiptStorage } from "./application/ports/ReceiptStorage";
+export type { ProductImageStorage } from "./application/ports/ProductImageStorage";
 export type {
   OutboxEvent,
   OutboxRepository,

@@ -110,6 +110,9 @@ export class InMemoryStores implements StoreRepository {
 
 export class InMemoryCatalog implements CatalogRepository {
   saved: SaveProductInput[] = [];
+  products = new Map<string, Product>();
+  /** Makes the next setProductImage fail. */
+  failImageUpdate = false;
   async listCategories() {
     return [];
   }
@@ -119,8 +122,8 @@ export class InMemoryCatalog implements CatalogRepository {
   async listProducts() {
     return [];
   }
-  async findProduct() {
-    return null;
+  async findProduct(id: string) {
+    return this.products.get(id) ?? null;
   }
   async saveProduct(input: SaveProductInput): Promise<Product> {
     this.saved.push(input);
@@ -130,12 +133,19 @@ export class InMemoryCatalog implements CatalogRepository {
       categoryId: input.categoryId,
       name: input.name,
       description: input.description,
+      imagePath: null,
+      imageUrl: null,
       isActive: input.isActive,
       sortOrder: 0,
       variants: input.variants.map((v, i) => ({ id: v.id ?? `v-${i}`, productId: "p-1", sortOrder: i, ...v })),
     };
   }
   async setProductActive() {}
+  async setProductImage(id: string, imagePath: string | null) {
+    if (this.failImageUpdate) throw new Error("update failed");
+    const p = this.products.get(id);
+    if (p) this.products.set(id, { ...p, imagePath, imageUrl: imagePath ? `https://cdn/${imagePath}` : null });
+  }
   async softDeleteProduct() {}
 }
 

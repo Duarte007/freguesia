@@ -28,5 +28,7 @@ export interface CatalogRepository {
   /** Atomically creates or updates the product and syncs its variants (missing ones are soft-deleted). */
   saveProduct(input: SaveProductInput): Promise<Product>;
   setProductActive(id: string, active: boolean): Promise<void>;
+  /** Points the product at a photo already uploaded to storage (null removes it). */
+  setProductImage(id: string, imagePath: string | null): Promise<void>;
   softDeleteProduct(id: string): Promise<void>;
 }

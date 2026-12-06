@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { actionMessage, localized, toActionError, type ActionState, validationError } from "@/lib/action-result";
-import { receiptFromForm } from "@/lib/form-file";
+import { fileFromForm } from "@/lib/form-file";
 import { parseMoneyInput } from "@/lib/format";
 import { assertNotImpersonating, requireArea } from "@/server/auth";
 import { useCases } from "@/server/container";
@@ -19,7 +19,7 @@ export async function reportPaymentAction(invoiceId: string, _: ActionState, for
     assertNotImpersonating(ctx);
     const parsed = schema.safeParse(Object.fromEntries(form));
     if (!parsed.success) return validationError(parsed.error);
-    const receipt = await receiptFromForm(form);
+    const receipt = await fileFromForm(form);
     if (!receipt) return { error: await localized("Anexe o comprovante (foto ou PDF).") };
     await useCases.reportPayment(ctx).execute({
       invoiceId: z.string().uuid().parse(invoiceId),

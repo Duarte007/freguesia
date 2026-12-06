@@ -117,6 +117,7 @@
     "purchases": "Compras",
     "account": "Conta",
     "home": "Início",
+    "menu": "Cardápio",
     "customers": "Clientes",
     "sell": "Vender",
     "invoices": "Faturas",
@@ -584,6 +585,10 @@
       "title": "Pedidos do app",
       "text": "Aceitar ou recusar pedidos dos clientes"
     },
+    "customers": {
+      "title": "Clientes",
+      "text": "Quem compra fiado, contas e convites"
+    },
     "sales": {
       "title": "Vendas",
       "text": "Todas as vendas, por mês"
@@ -836,7 +841,16 @@
     "removeConfirm": "Remover \"{name}\" do cardápio? As vendas antigas continuam no histórico.",
     "remove": "Remover do cardápio",
     "pause": "Pausar produto",
-    "reactivate": "Reativar produto"
+    "reactivate": "Reativar produto",
+    "photo": "Foto",
+    "photoPreview": "Foto do produto",
+    "addPhoto": "Adicionar foto",
+    "changePhoto": "Trocar foto",
+    "removePhoto": "Remover foto",
+    "preparingPhoto": "Preparando foto…",
+    "photoHint": "Opcional. Aparece na sua vitrine e na hora de vender.",
+    "photoUnreadable": "Não deu para abrir essa foto. Tente outra, em JPG ou PNG.",
+    "photoUploadFailed": "O produto foi salvo, mas a foto não foi enviada. Escolha a foto de novo e salve."
   },
   "cash": {
     "title": "Caixa",

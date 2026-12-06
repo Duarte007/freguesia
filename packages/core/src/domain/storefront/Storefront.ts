@@ -121,6 +121,8 @@ export interface StorefrontProduct {
   categoryId: string | null;
   name: string;
   description: string | null;
+  /** Public URL of the photo, null without a photo. */
+  imageUrl: string | null;
   variants: StorefrontVariant[];
 }
 

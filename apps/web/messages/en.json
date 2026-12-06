@@ -117,6 +117,7 @@
     "purchases": "Purchases",
     "account": "Account",
     "home": "Home",
+    "menu": "Menu",
     "customers": "Customers",
     "sell": "Sell",
     "invoices": "Invoices",
@@ -584,6 +585,10 @@
       "title": "App orders",
       "text": "Accept or reject customer orders"
     },
+    "customers": {
+      "title": "Customers",
+      "text": "Who buys on credit, balances and invites"
+    },
     "sales": {
       "title": "Sales",
       "text": "All sales, by month"
@@ -836,7 +841,16 @@
     "removeConfirm": "Remove \"{name}\" from the menu? Past sales stay in the history.",
     "remove": "Remove from menu",
     "pause": "Pause product",
-    "reactivate": "Reactivate product"
+    "reactivate": "Reactivate product",
+    "photo": "Photo",
+    "photoPreview": "Product photo",
+    "addPhoto": "Add photo",
+    "changePhoto": "Change photo",
+    "removePhoto": "Remove photo",
+    "preparingPhoto": "Preparing photo…",
+    "photoHint": "Optional. Shows on your storefront and when selling.",
+    "photoUnreadable": "Couldn’t open this photo. Try another one, in JPG or PNG.",
+    "photoUploadFailed": "The product was saved, but the photo wasn’t uploaded. Pick the photo again and save."
   },
   "cash": {
     "title": "Cash",

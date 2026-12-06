@@ -7,6 +7,7 @@ import {
 } from "@freguesia/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { check } from "./errors";
+import { productImageUrl } from "./SupabaseProductImageStorage";
 
 interface SearchRow {
   id: string;
@@ -34,6 +35,7 @@ interface PageJson extends Omit<SearchRow, "min_price_cents"> {
     category_id: string | null;
     name: string;
     description: string | null;
+    image_path: string | null;
     variants: { id: string; name: string; price_cents: number; is_default: boolean }[] | null;
   }[];
 }
@@ -88,6 +90,7 @@ export class SupabaseStorefrontRepository implements StorefrontRepository {
         categoryId: p.category_id,
         name: p.name,
         description: p.description,
+        imageUrl: productImageUrl(this.db, p.image_path ?? null),
         variants: (p.variants ?? []).map((v) => ({ id: v.id, name: v.name, priceCents: v.price_cents, isDefault: v.is_default })),
       })),
     };

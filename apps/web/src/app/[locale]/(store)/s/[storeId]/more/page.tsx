@@ -7,7 +7,7 @@ import { requireStore } from "@/server/auth";
 
 export const generateMetadata = metaTitle("more", "title");
 
-const STORE_LINKS = ["orders", "sales", "menu", "cash", "reports", "settings"] as const;
+const STORE_LINKS = ["orders", "customers", "sales", "cash", "reports", "settings"] as const;
 
 function LinkList({ links }: { links: { href: string; title: string; text: string }[] }) {
   return (

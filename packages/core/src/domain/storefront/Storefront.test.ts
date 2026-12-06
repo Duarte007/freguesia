@@ -35,7 +35,7 @@ describe("opening hours", () => {
 
 describe("menuSections", () => {
   it("groups by category and puts the rest last", () => {
-    const p = (id: string, categoryId: string | null) => ({ id, categoryId, name: id, description: null, variants: [] });
+    const p = (id: string, categoryId: string | null) => ({ id, categoryId, name: id, description: null, imageUrl: null, variants: [] });
     const s = menuSections({ categories: [{ id: "a", name: "Marmitas" }, { id: "b", name: "Vazia" }], products: [p("1", "a"), p("2", null)] });
     expect(s.map((x) => [x.title, x.products.length])).toEqual([["Marmitas", 1], ["Outros", 1]]);
     expect(menuSections({ categories: [], products: [p("1", null)] })[0]!.title).toBe("Cardápio");

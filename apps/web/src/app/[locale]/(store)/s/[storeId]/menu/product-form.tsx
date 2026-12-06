@@ -1,10 +1,12 @@
 "use client";
 import { useTranslations } from "next-intl";
 import type { Product, ProductCategory } from "@freguesia/core";
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { ProductThumb } from "@/components/catalog/product-thumb";
 import { Button } from "@/components/ui/button";
 import { Field, FormMessage, Input, Select, Textarea } from "@/components/ui/field";
 import { centsToInput } from "@/lib/format";
+import { resizeImage } from "@/lib/resize-image";
 import type { ActionState } from "@/lib/action-result";
 import { deleteProductAction, saveProductAction } from "../actions";
 
@@ -19,6 +21,9 @@ interface VariantDraft {
 
 /** Stored name of a product's only size; shown as an empty field and saved back when left empty. */
 const SINGLE = "Único";
+/** What happens to the photo on save. */
+type PhotoDraft = { kind: "keep" } | { kind: "new"; blob: Blob; preview: string } | { kind: "remove" };
+
 let seq = 0;
 const newVariant = (name = "", isDefault = false): VariantDraft => ({ key: `n${seq++}`, name, price: "", isActive: true, isDefault });
 
@@ -36,12 +41,46 @@ export function ProductForm({ storeId, product, categories }: { storeId: string;
   );
   const [state, setState] = useState<ActionState>();
   const [pending, start] = useTransition();
+  const [photo, setPhoto] = useState<PhotoDraft>({ kind: "keep" });
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const previewUrl = photo.kind === "new" ? photo.preview : photo.kind === "remove" ? null : (product?.imageUrl ?? null);
+
+  // free the local preview when it is replaced or the form goes away
+  useEffect(() => {
+    if (photo.kind !== "new") return;
+    return () => URL.revokeObjectURL(photo.preview);
+  }, [photo]);
+
+  const pickPhoto = async (file: File | undefined) => {
+    if (!file) return;
+    setPhotoError(null);
+    setPhotoBusy(true);
+    try {
+      const blob = await resizeImage(file);
+      setPhoto({ kind: "new", blob, preview: URL.createObjectURL(blob) });
+    } catch {
+      setPhotoError(t("photoUnreadable"));
+    } finally {
+      setPhotoBusy(false);
+      if (fileInput.current) fileInput.current.value = "";
+    }
+  };
 
   const update = (key: string, patch: Partial<VariantDraft>) =>
     setVariants((vs) => vs.map((v) => (v.key === key ? { ...v, ...patch } : patch.isDefault ? { ...v, isDefault: false } : v)));
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    let photoForm: FormData | undefined;
+    if (photo.kind === "new") {
+      photoForm = new FormData();
+      photoForm.set("image", photo.blob, photo.blob.type === "image/webp" ? "photo.webp" : "photo.jpg");
+    } else if (photo.kind === "remove") {
+      photoForm = new FormData();
+      photoForm.set("removeImage", "1");
+    }
     start(async () => {
       const res = await saveProductAction(storeId, {
         id: product?.id,
@@ -51,13 +90,53 @@ export function ProductForm({ storeId, product, categories }: { storeId: string;
         newCategory: categoryId === "__new" ? newCategory : "",
         isActive,
         variants: variants.map(({ id, name, price, isActive, isDefault }) => ({ id: id ?? "", name, price, isActive, isDefault })),
-      });
+      }, photoForm);
       setState(res);
     });
   };
 
   return (
     <form onSubmit={submit} className="grid gap-4">
+      <fieldset className="grid gap-2">
+        <legend className="mb-1 text-sm font-medium">{t("photo")}</legend>
+        <div className="flex items-center gap-4">
+          <ProductThumb url={previewUrl} name={t("photoPreview")} size="md" />
+          <div className="grid gap-2">
+            <input
+              ref={fileInput}
+              type="file"
+              accept="image/*"
+              // opened by the button below; hidden so screen readers see a single control
+              className="hidden"
+              tabIndex={-1}
+              data-testid="product-photo-input"
+              onChange={(e) => pickPhoto(e.target.files?.[0])}
+            />
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" variant="secondary" size="sm" disabled={photoBusy || pending} onClick={() => fileInput.current?.click()}>
+                {photoBusy ? t("preparingPhoto") : previewUrl ? t("changePhoto") : t("addPhoto")}
+              </Button>
+              {previewUrl ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  disabled={photoBusy || pending}
+                  onClick={() => setPhoto(product?.imageUrl ? { kind: "remove" } : { kind: "keep" })}
+                >
+                  {t("removePhoto")}
+                </Button>
+              ) : null}
+            </div>
+            <p className="text-xs text-muted">{t("photoHint")}</p>
+          </div>
+        </div>
+        {photoError ? (
+          <p role="alert" className="text-sm text-danger">
+            {photoError}
+          </p>
+        ) : null}
+      </fieldset>
       <Field label={t("productName")}>
         <Input value={name} onChange={(e) => setName(e.target.value)} required autoFocus={!product} placeholder={t("productNamePlaceholder")} />
       </Field>
@@ -122,7 +201,7 @@ export function ProductForm({ storeId, product, categories }: { storeId: string;
       </label>
 
       <FormMessage state={state} />
-      <Button type="submit" size="lg" disabled={pending}>
+      <Button type="submit" size="lg" disabled={pending || photoBusy}>
         {pending ? t("saving") : t("save")}
       </Button>
       {product ? (

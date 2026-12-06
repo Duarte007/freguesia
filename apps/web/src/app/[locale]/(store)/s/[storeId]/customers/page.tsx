@@ -2,6 +2,7 @@ import { metaTitle } from "@/lib/meta";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Suspense } from "react";
+import { BackLink } from "@/components/ui/back-link";
 import { LinkButton } from "@/components/ui/button";
 import { Badge, Card, EmptyState, PageHeader } from "@/components/ui/card";
 import { brl, phoneBr } from "@/lib/format";
@@ -46,9 +47,10 @@ async function Customers({ storeId, q }: { storeId: string; q: string }) {
 
 async function PageBody({ params, searchParams }: PageProps<"/[locale]/s/[storeId]/customers">) {
   const { storeId } = await params;
-  const [q, t] = await Promise.all([searchParams.then((s) => String(s.q ?? "")), getTranslations("customers")]);
+  const [q, t, tm] = await Promise.all([searchParams.then((s) => String(s.q ?? "")), getTranslations("customers"), getTranslations("more")]);
   return (
     <div className="grid gap-4">
+      <BackLink href={`/s/${storeId}/more`}>{tm("title")}</BackLink>
       <PageHeader title={t("title")} subtitle={t("subtitle")} action={<LinkButton href={`/s/${storeId}/customers/new`} size="sm">+ {t("customer")}</LinkButton>} />
       <form>
         <input

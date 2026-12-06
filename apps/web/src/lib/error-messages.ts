@@ -5,6 +5,11 @@
  */
 const EN: Record<string, string> = {
   // domain
+  "Produto não encontrado.": "Product not found.",
+  "Envie uma foto em JPG, PNG ou WebP.": "Send a JPG, PNG or WebP photo.",
+  "A foto está vazia.": "The photo is empty.",
+  "A foto passa de 2 MB.": "The photo is over 2 MB.",
+  "Não foi possível enviar a foto. Tente de novo.": "Couldn’t upload the photo. Try again.",
   "Desconto deve ser um número, por exemplo 10.": "Discount must be a number, for example 10.",
   "Horário inválido.": "Invalid time.",
   "Prazo deve ser um número de dias.": "Payment term must be a number of days.",

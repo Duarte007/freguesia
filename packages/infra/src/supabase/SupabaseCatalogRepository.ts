@@ -1,7 +1,8 @@
 import type { CatalogRepository, Product, ProductCategory, ProductVariant, SaveProductInput } from "@freguesia/core";
-import { DateTime } from "@freguesia/core";
+import { DateTime, DomainError } from "@freguesia/core";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { check, checkOne } from "./errors";
+import { productImageUrl } from "./SupabaseProductImageStorage";
 
 interface VariantRow {
   id: string;
@@ -19,6 +20,7 @@ interface ProductRow {
   category_id: string | null;
   name: string;
   description: string | null;
+  image_path: string | null;
   is_active: boolean;
   sort_order: number;
   product_variants: VariantRow[];
@@ -34,12 +36,14 @@ const toVariant = (v: VariantRow): ProductVariant => ({
   sortOrder: v.sort_order,
 });
 
-const toProduct = (r: ProductRow): Product => ({
+const toProduct = (db: SupabaseClient, r: ProductRow): Product => ({
   id: r.id,
   storeId: r.store_id,
   categoryId: r.category_id,
   name: r.name,
   description: r.description,
+  imagePath: r.image_path,
+  imageUrl: productImageUrl(db, r.image_path),
   isActive: r.is_active,
   sortOrder: r.sort_order,
   variants: r.product_variants
@@ -49,7 +53,7 @@ const toProduct = (r: ProductRow): Product => ({
 });
 
 const PRODUCT_COLS =
-  "id, store_id, category_id, name, description, is_active, sort_order, product_variants(id, product_id, name, price_cents, is_default, is_active, sort_order, deleted_at)";
+  "id, store_id, category_id, name, description, image_path, is_active, sort_order, product_variants(id, product_id, name, price_cents, is_default, is_active, sort_order, deleted_at)";
 
 export class SupabaseCatalogRepository implements CatalogRepository {
   constructor(private readonly db: SupabaseClient) {}
@@ -78,12 +82,12 @@ export class SupabaseCatalogRepository implements CatalogRepository {
     let q = this.db.from("products").select(PRODUCT_COLS).eq("store_id", storeId).is("deleted_at", null);
     if (opts?.onlyActive) q = q.eq("is_active", true);
     const rows = check(await q.order("sort_order").order("name")) as unknown as ProductRow[];
-    return rows.map(toProduct).map((p) => (opts?.onlyActive ? { ...p, variants: p.variants.filter((v) => v.isActive) } : p));
+    return rows.map((r) => toProduct(this.db, r)).map((p) => (opts?.onlyActive ? { ...p, variants: p.variants.filter((v) => v.isActive) } : p));
   }
 
   async findProduct(id: string): Promise<Product | null> {
     const row = check(await this.db.from("products").select(PRODUCT_COLS).eq("id", id).is("deleted_at", null).maybeSingle());
-    return row ? toProduct(row as unknown as ProductRow) : null;
+    return row ? toProduct(this.db, row as unknown as ProductRow) : null;
   }
 
   async saveProduct(input: SaveProductInput): Promise<Product> {
@@ -113,6 +117,12 @@ export class SupabaseCatalogRepository implements CatalogRepository {
 
   async setProductActive(id: string, active: boolean): Promise<void> {
     check(await this.db.from("products").update({ is_active: active }).eq("id", id));
+  }
+
+  async setProductImage(id: string, imagePath: string | null): Promise<void> {
+    const rows = check(await this.db.from("products").update({ image_path: imagePath }).eq("id", id).select("id"));
+    // RLS hides rows the user may not change: zero rows means the update did not happen
+    if (!rows?.length) throw new DomainError("product.not_found", "Produto não encontrado.");
   }
 
   async softDeleteProduct(id: string): Promise<void> {
