@@ -5,12 +5,13 @@ import { Link } from "@/i18n/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { ProductThumb } from "@/components/catalog/product-thumb";
 import { Field, FormMessage, Input, Select, Textarea } from "@/components/ui/field";
 import { brl, centsToInput, parseMoneyInput } from "@/lib/format";
 import { registerSaleAction, type SaleResult } from "../actions";
 
 type Variant = { id: string; name: string; priceCents: number; isDefault: boolean };
-type Product = { id: string; name: string; variants: Variant[] };
+type Product = { id: string; name: string; imageUrl: string | null; variants: Variant[] };
 type Customer = { id: string; name: string; discountPercent: number | null };
 type DiscountMode = "none" | "amount" | "percent";
 
@@ -47,6 +48,8 @@ export function QuickSale({
   const [state, setState] = useState<SaleResult>();
   const [pending, start] = useTransition();
 
+  // thumbnails (and placeholders, to keep names aligned) only once the store has some photo
+  const withPhotos = products.some((p) => p.imageUrl);
   const variants = useMemo(() => new Map(products.flatMap((p) => p.variants.map((v) => [v.id, { ...v, productName: p.name }] as const))), [products]);
   const lines = useMemo(() => Object.entries(cart).filter(([, q]) => q > 0), [cart]);
 
@@ -135,7 +138,10 @@ export function QuickSale({
       <section className="grid gap-2" aria-label={t("products")}>
         {products.map((p) => (
           <Card key={p.id} className="grid gap-2 p-3">
-            <p className="font-medium">{p.name}</p>
+            <div className="flex items-center gap-3">
+              {withPhotos ? <ProductThumb url={p.imageUrl} /> : null}
+              <p className="font-medium">{p.name}</p>
+            </div>
             <div className="grid gap-2">
               {p.variants.map((v) => {
                 const q = cart[v.id] ?? 0;

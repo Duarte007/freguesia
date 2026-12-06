@@ -12,7 +12,7 @@ async function Sale({ storeId, customerId }: { storeId: string; customerId?: str
   const { ctx, store } = await requireStore(storeId);
   const [products, customers] = await Promise.all([ctx.catalog.listProducts(storeId, { onlyActive: true }), ctx.customers.list(storeId)]);
   const sellable = products
-    .map((p) => ({ id: p.id, name: p.name, variants: p.variants.filter((v) => v.isActive).map((v) => ({ id: v.id, name: v.name, priceCents: v.priceCents, isDefault: v.isDefault })) }))
+    .map((p) => ({ id: p.id, name: p.name, imageUrl: p.imageUrl, variants: p.variants.filter((v) => v.isActive).map((v) => ({ id: v.id, name: v.name, priceCents: v.priceCents, isDefault: v.isDefault })) }))
     .filter((p) => p.variants.length > 0);
   const t = await getTranslations("sell");
   if (sellable.length === 0)

@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { actionMessage, localized, toActionError, type ActionState, validationError } from "@/lib/action-result";
-import { receiptFromForm } from "@/lib/form-file";
+import { fileFromForm } from "@/lib/form-file";
 import { parseMoneyInput } from "@/lib/format";
 import { MONTH_RE } from "@/lib/invoice";
 import { requireStoreForWrite } from "@/server/auth";
@@ -134,7 +134,7 @@ export async function registerPaymentAction(storeId: string, invoiceId: string, 
       paidOn: p.paidOn,
       method: p.method,
       note: p.note,
-      receipt: await receiptFromForm(form),
+      receipt: await fileFromForm(form),
     });
   } catch (e) {
     return toActionError(e);

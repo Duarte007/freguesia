@@ -3,7 +3,9 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { actionMessage, localized, toActionError, type ActionState, validationError } from "@/lib/action-result";
+import { validateProductImage } from "@freguesia/core";
 import { parseMoneyInput } from "@/lib/format";
+import { fileFromForm } from "@/lib/form-file";
 import { requireStoreForWrite } from "@/server/auth";
 import { useCases } from "@/server/container";
 
@@ -54,13 +56,21 @@ const productSchema = z.object({
 });
 export type ProductPayload = z.input<typeof productSchema>;
 
-export async function saveProductAction(storeId: string, payload: ProductPayload): Promise<ActionState> {
+/**
+ * Saves the product, then its photo. `photo` carries either an "image" file (already shrunk in the
+ * browser) or "removeImage", or nothing to keep the current photo. The photo is checked before the
+ * product is saved; if only the upload fails, the product stays saved and its page says so.
+ */
+export async function saveProductAction(storeId: string, payload: ProductPayload, photo?: FormData): Promise<ActionState> {
+  let target = `/s/${storeId}/menu`;
   try {
     const { ctx } = await storeCtx(storeId);
     const parsed = productSchema.safeParse(payload);
     if (!parsed.success) return validationError(parsed.error);
     const p = parsed.data;
-    await useCases.saveProduct(ctx).execute({
+    const image = photo ? await fileFromForm(photo, "image") : null;
+    if (image) validateProductImage(image);
+    const saved = await useCases.saveProduct(ctx).execute({
       id: p.id,
       storeId,
       categoryId: p.newCategory ? null : p.categoryId,
@@ -76,11 +86,17 @@ export async function saveProductAction(storeId: string, payload: ProductPayload
         isDefault: v.isDefault,
       })),
     });
+    try {
+      if (image) await useCases.manageProductImage(ctx).set(storeId, saved.id, image);
+      else if (photo?.get("removeImage") === "1") await useCases.manageProductImage(ctx).remove(storeId, saved.id);
+    } catch {
+      target = `/s/${storeId}/menu/${saved.id}?photo=failed`;
+    }
   } catch (e) {
     return toActionError(e);
   }
   revalidatePath(`/s/${storeId}/menu`);
-  redirect(`/s/${storeId}/menu`);
+  redirect(target);
 }
 
 export async function toggleProductAction(storeId: string, productId: string, active: boolean): Promise<ActionState> {

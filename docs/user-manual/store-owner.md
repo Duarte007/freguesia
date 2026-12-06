@@ -42,7 +42,7 @@ Com vendas, o Início mostra:
 
 ![Início com vendas](../images/phase-1/06-store-dashboard-with-sales.png)
 
-A barra de baixo leva a **Início**, **Clientes**, **Vender** (botão do meio), **Faturas** e **Mais** (Vendas, Cardápio, Caixa, Ajustes, Minhas compras e, se você tiver mais de uma loja, Trocar de loja). Toque no nome da loja, no topo, para voltar ao Início; a engrenagem ao lado abre os Ajustes. Telas internas têm o botão **‹ Voltar** no topo, com o nome da tela de onde você veio.
+A barra de baixo leva a **Início**, **Cardápio**, **Vender** (botão do meio), **Faturas** e **Mais** (Pedidos, Clientes, Vendas, Caixa, Relatórios, Ajustes, Minhas compras e, se você tiver mais de uma loja, Trocar de loja). Toque no nome da loja, no topo, para voltar ao Início; a engrenagem ao lado abre os Ajustes. Telas internas têm o botão **‹ Voltar** no topo, com o nome da tela de onde você veio.
 
 | Topo e Início | Mais |
 |---|---|
@@ -51,14 +51,21 @@ A barra de baixo leva a **Início**, **Clientes**, **Vender** (botão do meio), 
 ## 3. Montar o cardápio
 
 1. Abra **Cardápio** e toque em **+ Produto** (ou **Cadastrar primeiro produto**).
-2. Preencha o **Nome do produto** e, se quiser, a **Descrição**.
-3. Em **Categoria**, escolha uma existente ou **+ Nova categoria…** e digite o nome (ex.: Marmitas, Bebidas).
-4. Em **Tamanhos e preços**:
+2. Se quiser, toque em **Adicionar foto** e escolha uma foto do celular (ou tire na hora). O app diminui a foto antes de enviar, então pode usar a da câmera. Para mudar, toque em **Trocar foto**; para tirar, **Remover foto**.
+3. Preencha o **Nome do produto** e, se quiser, a **Descrição**.
+4. Em **Categoria**, escolha uma existente ou **+ Nova categoria…** e digite o nome (ex.: Marmitas, Bebidas).
+5. Em **Tamanhos e preços**:
    - Produto com um preço só: deixe o tamanho em branco ("Tamanho único") e digite o preço.
    - Produto com tamanhos: digite o primeiro tamanho (P) e toque em **+ Adicionar tamanho** para os outros.
    - Marque **Padrão** no tamanho que mais sai. Ele já vem escolhido na venda.
    - Desmarque **Disponível** num tamanho que acabou.
-5. Toque em **Salvar produto**.
+6. Toque em **Salvar produto**.
+
+A foto aparece no cardápio, na tela **Vender** e na sua vitrine. Produto sem foto mostra um prato desenhado no lugar (na vitrine, para os clientes, fica só o texto).
+
+| Foto no cadastro | Cardápio com fotos | Na vitrine |
+|---|---|---|
+| ![Foto no cadastro](../images/product-photos/04-edit-photo-preview.png) | ![Cardápio com fotos](../images/product-photos/05-menu-with-photos.png) | ![Vitrine com fotos](../images/product-photos/09-storefront-photos.png) |
 
 | Cadastro com tamanhos | Cardápio montado |
 |---|---|
@@ -91,7 +98,7 @@ Toque em **Salvar ajustes**. A mensagem "Loja atualizada." confirma.
 
 ## 5. Clientes
 
-1. Abra **Clientes** e toque em **+ Cliente**.
+1. Abra **Mais → Clientes** (ou **Ver clientes** no Início) e toque em **+ Cliente**.
 2. Preencha o **Nome** como você chama a pessoa (ex.: "Dona Maria (vizinha)").
 3. Opcional: **WhatsApp**, **Email**, **Prazo para pagar** (vazio usa o da loja), **Desconto padrão (%)** e **Observações** (ex.: endereço de entrega).
 4. Toque em **Cadastrar cliente**.
@@ -160,7 +167,7 @@ Para cancelar uma venda lançada por engano, toque em **Cancelar venda** e confi
 
 No fim do mês (ou quando quiser), você junta as vendas em aberto de cada cliente numa **fatura**. O cliente vê a fatura no app, com Pix para pagar.
 
-A barra de baixo agora tem **Início · Clientes · Vender · Faturas · Mais**. Vendas, Cardápio, Caixa e Ajustes ficam em **Mais**.
+A barra de baixo tem **Início · Cardápio · Vender · Faturas · Mais**. Clientes, Vendas, Caixa e Ajustes ficam em **Mais** (e os clientes também no atalho **Ver clientes** do Início).
 
 ![Mais](../images/phase-2/13-more.png)
 

@@ -16,12 +16,17 @@ async function Form({ storeId, productId }: { storeId: string; productId: string
   return <ProductForm storeId={storeId} product={product} categories={categories} />;
 }
 
-async function PageBody({ params }: PageProps<"/[locale]/s/[storeId]/menu/[productId]">) {
-  const [{ storeId, productId }, t] = await Promise.all([params, getTranslations("menu")]);
+async function PageBody({ params, searchParams }: PageProps<"/[locale]/s/[storeId]/menu/[productId]">) {
+  const [{ storeId, productId }, { photo }, t] = await Promise.all([params, searchParams, getTranslations("menu")]);
   return (
     <div className="grid gap-5">
       <BackLink href={`/s/${storeId}/menu`}>{t("title")}</BackLink>
       <PageHeader title={t("editProduct")} />
+      {photo === "failed" ? (
+        <p role="alert" className="rounded-2xl border border-danger/30 bg-danger-soft px-4 py-3 text-sm text-danger">
+          {t("photoUploadFailed")}
+        </p>
+      ) : null}
       <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-foreground/5" />}>
         <Form storeId={storeId} productId={productId} />
       </Suspense>

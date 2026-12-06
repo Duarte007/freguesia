@@ -5,10 +5,10 @@ import { Link, usePathname } from "@/i18n/navigation";
 
 const items = [
   { href: "", label: "home", icon: "M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z" },
-  { href: "/customers", label: "customers", icon: "M16 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6M22 19v-1a4 4 0 0 0-3-3.87M16 4.13a3 3 0 0 1 0 5.75" },
+  { href: "/menu", label: "menu", icon: "M4 4h11a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3zM4 17a3 3 0 0 1 3-3h11M8 8h6M8 11h4" },
   { href: "/sell", label: "sell", icon: "M12 5v14M5 12h14", primary: true },
   { href: "/invoices", label: "invoices", icon: "M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h5" },
-  { href: "/more", label: "more", icon: "M5 12h.01M12 12h.01M19 12h.01", also: ["/sales", "/menu", "/cash", "/settings", "/orders"] },
+  { href: "/more", label: "more", icon: "M5 12h.01M12 12h.01M19 12h.01", also: ["/sales", "/customers", "/cash", "/settings", "/orders", "/reports"] },
 ];
 
 export function StoreNav() {

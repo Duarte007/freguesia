@@ -21,6 +21,10 @@ export interface Product {
   categoryId: string | null;
   name: string;
   description: string | null;
+  /** Storage path of the product photo ("store/product/<random>.<ext>"), null without a photo. */
+  imagePath: string | null;
+  /** Public URL of the photo, null without a photo. */
+  imageUrl: string | null;
   isActive: boolean;
   sortOrder: number;
   variants: ProductVariant[];

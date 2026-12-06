@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { buttonClass } from "@/components/ui/button";
 import { useCart } from "@/lib/cart";
 import { brl } from "@/lib/format";
+import { ProductThumb } from "@/components/catalog/product-thumb";
 import { Stepper } from "./stepper";
 
 interface Props {
@@ -32,9 +33,13 @@ export function StoreMenu({ storeId, slug, sections, canOrder }: Props) {
             <ul className="divide-y divide-border rounded-2xl border border-border bg-surface">
               {s.products.map((p) => (
                 <li key={p.id} className="grid gap-2 p-4">
-                  <div>
-                    <p className="font-medium">{p.name}</p>
-                    {p.description ? <p className="text-sm text-muted">{p.description}</p> : null}
+                  <div className="flex items-start gap-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium">{p.name}</p>
+                      {p.description ? <p className="text-sm text-muted">{p.description}</p> : null}
+                    </div>
+                    {/* no placeholder here: a menu of empty boxes looks unfinished to visitors */}
+                    {p.imageUrl ? <ProductThumb url={p.imageUrl} name={p.name} size="md" /> : null}
                   </div>
                   <ul className="grid gap-2">
                     {p.variants.map((v) => (
