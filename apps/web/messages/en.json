@@ -127,7 +127,8 @@
     "adminUsers": "Users",
     "adminAudit": "History",
     "myStores": "My stores",
-    "myStore": "My store"
+    "myStore": "My store",
+    "backToApp": "Back to app"
   },
   "orders": {
     "saleCancelled": "Cancelled",
